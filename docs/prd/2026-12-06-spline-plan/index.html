@@ -410,7 +410,7 @@ table.interview td:first-child{color:var(--ink)}
 ul.assumptions li::marker{color:var(--accent-strong)}
 @media print{figure.uml .uml-bar,.uml-hint{display:none}}
 .decision .review[data-state="in-review"]::before{content:"In review";display:inline-block;font:600 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;background:var(--info-bg);color:var(--info);border-radius:var(--radius-pill);padding:0 8px;margin-right:var(--space-2)}
-</style><!-- /skillsaw:style --><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li><li><a href="https://claude.ai/artifact/LaPpMxgDor9nupJkRKQjVP#group-plan">Plan</a></li><li><span aria-current="page">Spline: plan</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"prd/2026-12-06-spline-plan","kb":"https://claude.ai/artifact/LaPpMxgDor9nupJkRKQjVP","groups":[{"title":"Plan","projects":[{"title":"Spline: plan","href":"https://claude.ai/artifact/LaPpMxgDor9nupJkRKQjVP#p-prd-2026-12-06-spline-plan","docs":[{"key":"prd/2026-12-06-spline-plan","label":"PRD","title":"Spline: plan","href":"#"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"prd/2026-12-06-spline-plan","title":"Spline: plan","links":[]}</script><!-- /skillsaw:crumbs -->
+</style><!-- /skillsaw:style --><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li><li><a href="https://claude.ai/artifact/LaPpMxgDor9nupJkRKQjVP#group-plan">Plan</a></li><li><span aria-current="page">Spline: plan</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"prd/2026-12-06-spline-plan","kb":"https://claude.ai/artifact/LaPpMxgDor9nupJkRKQjVP","groups":[{"title":"Plan","projects":[{"title":"Spline: plan","href":"https://claude.ai/artifact/LaPpMxgDor9nupJkRKQjVP#p-prd-2026-12-06-spline-plan","docs":[{"key":"prd/2026-12-06-spline-plan","label":"PRD","title":"Spline: plan","href":"#"},{"key":"adr/0001-touch-support","label":"ADR","title":"Touch support on every flow and demo","href":"../../adr/0001-touch-support/index.html"},{"key":"adr/0002-demo-app","label":"ADR","title":"The demo app and its family dependencies","href":"../../adr/0002-demo-app/index.html"},{"key":"adr/0003-demo-backend","label":"ADR","title":"The demo backends and their host","href":"../../adr/0003-demo-backend/index.html"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"prd/2026-12-06-spline-plan","title":"Spline: plan","links":[]}</script><!-- /skillsaw:crumbs -->
 
 <div class="shell">
 <nav class="toc" aria-label="Contents"></nav>
@@ -426,7 +426,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-06</time></dd></div>
     <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-06</time></dd></div>
     <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
-    <div><dt>Related</dt><dd data-meta="related">None</dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="../../adr/0001-touch-support/index.html">ADR-0001 Touch support on every flow and demo</a>, <a href="../../adr/0002-demo-app/index.html">ADR-0002 The demo app and its family dependencies</a>, <a href="../../adr/0003-demo-backend/index.html">ADR-0003 The demo backends and their host</a></dd></div>
   </dl>
 </header>
 
@@ -956,6 +956,14 @@ ul.assumptions li::marker{color:var(--accent-strong)}
       <li><b>Given</b> the published tarball of each Spline package<br><b>When</b> the licence check of the gate runs<br><b>Then</b> no file in the tarball comes from elkjs or libavoid-js<br><b>And</b> <code>NOTICE</code> names the xyflow copyright for the ported files<br></li>
     </ul>
   </article>
+  <article class="req" id="NFR-8">
+    <h3><span class="req-id">NFR-8</span>Touch</h3>
+    <p>Each flow and each demo works with touch: pan, pinch zoom, drag, connect, and box select with a long press. ADR-0001 records the decision.</p>
+    <ul class="ac">
+      <li><b>Given</b> a demo on a phone of 390 px width with touch<br><b>When</b> the user pans, pinches, drags a node, connects two handles and presses the pane for 500 ms then moves<br><b>Then</b> each gesture does its action<br><b>And</b> the node elements have 0 listeners<br></li>
+      <li><b>Given</b> the same demo at 1280 px with a mouse<br><b>When</b> the Playwright check runs<br><b>Then</b> each gesture does its action<br></li>
+    </ul>
+  </article>
 </section>
 
 <section id="data-api">
@@ -1240,24 +1248,29 @@ flow.getNode('a')                 // { id: 'a', x: 40, y: 80, … }</code></pre>
   <figure class="uml" id="fig-rollout" data-title="Milestones">
     <script type="text/x-mermaid">
       flowchart LR
-        M0[M0 repo and bench] --> SP[Spikes]
-        SP --> M1[M1 core port]
-        M1 --> M2[M2 viewer]
-        M2 --> M3[M3 editor]
-        M2 --> M4[M4 WebGL and charts]
-        M3 --> M5[M5 layout and io]
-        M4 --> M6[M6 docs and 1.0]
-        M5 --> M6
+        M0[M0 plan] --> M1[M1 interaction]
+        M1 --> M2[M2 editor parts]
+        M2 --> M3[M3 layout and io]
+        M3 --> M4[M4 WebGL and charts]
+        M4 --> M5[M5 Spline demos]
+        M5 --> M6[M6 Switchyard viewer]
+        M6 --> M7[M7 family demos]
+        M7 --> M8[M8 guide]
+        M8 --> M9[M9 site]
+        M9 --> M10[M10 Workbench and 1.0]
     </script>
     <script type="application/json" class="uml-details">
-      {"M0": {"title": "M0: repo and bench", "summary": "WI-1, WI-2.", "body": "The repo from the Dovetail template, the gate, the release kit, and the bench with the React Flow page."},
-       "SP": {"title": "Spikes", "summary": "FW-1 to FW-8.", "body": "Each spike writes an ADR. The spikes can change the plan before M1 starts."},
-       "M1": {"title": "M1: core port", "summary": "WI-3.", "body": "The port of @xyflow/system with its tests, PORT_MAP.md and upstream:diff."},
-       "M2": {"title": "M2: viewer", "summary": "WI-4 to WI-6, WI-17, WI-19.", "body": "A read-only flow with pan, zoom, culling and the parts. Switchyard can use it from here."},
-       "M3": {"title": "M3: editor", "summary": "WI-8 to WI-12.", "body": "Selection, drag, connections, editor parts, sub-flows and the keyboard."},
-       "M4": {"title": "M4: WebGL and charts", "summary": "WI-7, WI-15, WI-16.", "body": "The WebGL layer, then the relational and large-data charts on it."},
-       "M5": {"title": "M5: layout and io", "summary": "WI-13, WI-14.", "body": "The layout engines and the importers and exporters."},
-       "M6": {"title": "M6: docs and 1.0", "summary": "WI-18, WI-20.", "body": "Harnesses, stories, the docs site, the Workbench card and the 1.0 release."}}
+      {"M0": {"title": "M0: plan", "summary": "docs/plans/2026-12-06-site-and-demos.md.", "body": "The 20 decisions of the maintainer, ADR-0001 to ADR-0003, NFR-8 and WI-21 to WI-23. WI-1 to WI-4 are done."},
+       "M1": {"title": "M1: interaction", "summary": "WI-5, WI-6, WI-8, WI-9.", "body": "The pane controller, pan and zoom, the culler with the pinned nodes, selection, drag and connect, with touch."},
+       "M2": {"title": "M2: editor parts", "summary": "WI-10, WI-11, WI-12, WI-17.", "body": "Resizer, toolbar, delete, history, clipboard, palette, groups, the keyboard, Background, Controls and MiniMap."},
+       "M3": {"title": "M3: layout and io", "summary": "WI-13, WI-14.", "body": "The layout engines with the ELK worker and the layout animation, and the importers and exporters."},
+       "M4": {"title": "M4: WebGL and charts", "summary": "WI-7, WI-15, WI-16.", "body": "The WebGL layer and the LOD switch, then the relational and large-data charts."},
+       "M5": {"title": "M5: Spline demos", "summary": "Decisions 2, 5, 7, 15 to 17.", "body": "The demo app, the hero editor, the gallery demos, the stories, the Code tabs, the lazy load and the touch checks."},
+       "M6": {"title": "M6: Switchyard viewer", "summary": "WI-19.", "body": "The subpath export @spline-ts/ember/switchyard and its demo."},
+       "M7": {"title": "M7: family demos", "summary": "WI-21, WI-22, WI-23.", "body": "Dovetail, Marquetry and Formwright demos, with the servers and the fallbacks of ADR-0003."},
+       "M8": {"title": "M8: guide", "summary": "WI-18.", "body": "The harnesses, the guide with a live example on each page, the tutorial and the recipes."},
+       "M9": {"title": "M9: site", "summary": "WI-20 (site).", "body": "The marketing site on the Workbench template, with no broken link."},
+       "M10": {"title": "M10: Workbench and 1.0", "summary": "WI-20 (release).", "body": "The Workbench PR, the release kit with the Pages job, and the changeset to 1.0.0."}}
     </script>
   </figure>
 </section>
@@ -1285,6 +1298,7 @@ flow.getNode('a')                 // { id: 'a', x: 40, y: 80, … }</code></pre>
   <article class="work" id="WI-5" data-depends="WI-4" data-reqs="FR-2 FR-3" data-estimate="5" data-team="Workbench" data-issue="">
     <h3><span class="work-id">WI-5</span>Pane controller, pan and zoom, engaged tier</h3>
     <p>The delegated listeners, the engaged flag, the interactive block of a node, and <code>XYPanZoom</code> on the pane.</p>
+    <p>Touch (ADR-0001, NFR-8): the pane controller uses Pointer Events with pointer capture, and <code>d3-zoom</code> keeps the pinch zoom and the touch pan. The pane has <code>touch-action: none</code>.</p>
   </article>
   <article class="work" id="WI-6" data-depends="WI-5" data-reqs="FR-10 NFR-3" data-estimate="5" data-team="Workbench" data-issue="">
     <h3><span class="work-id">WI-6</span>Spatial index, culler and pinned nodes</h3>
@@ -1297,10 +1311,12 @@ flow.getNode('a')                 // { id: 'a', x: 40, y: 80, … }</code></pre>
   <article class="work" id="WI-8" data-depends="WI-5" data-reqs="FR-4 NFR-2" data-estimate="8" data-team="Workbench" data-issue="">
     <h3><span class="work-id">WI-8</span>Selection and the drag controller</h3>
     <p>Click, Shift and box selection. The drag controller with frame writes, commit, Escape, snap to grid and helper lines. The bench drag scenario passes NFR-2.</p>
+    <p>Touch (ADR-0001, NFR-8): a touch drag moves a node, and a press of 500 ms on the pane starts a box select.</p>
   </article>
   <article class="work" id="WI-9" data-depends="WI-5" data-reqs="FR-5" data-estimate="5" data-team="Workbench" data-issue="">
     <h3><span class="work-id">WI-9</span>Connect and reconnect</h3>
     <p>The ported <code>XYHandle</code> logic in the connection controller, <code>@isValidConnection</code>, the connection line and the reconnect of an edge end.</p>
+    <p>Touch (ADR-0001, NFR-8): the controller finds the handle under the finger with <code>elementFromPoint</code>, with a connection radius of 24 px.</p>
   </article>
   <article class="work" id="WI-10" data-depends="WI-8 WI-9" data-reqs="FR-6" data-estimate="8" data-team="Workbench" data-issue="">
     <h3><span class="work-id">WI-10</span>Editor parts: resizer, toolbar, delete, history, clipboard, palette</h3>
@@ -1345,6 +1361,18 @@ flow.getNode('a')                 // { id: 'a', x: 40, y: 80, … }</code></pre>
   <article class="work" id="WI-20" data-depends="WI-12 WI-14 WI-15 WI-16 WI-18 WI-19" data-reqs="FR-1 NFR-5" data-estimate="8" data-team="Workbench" data-issue="">
     <h3><span class="work-id">WI-20</span>Docs site, guide, Workbench card and 1.0</h3>
     <p>The marketing site and the guide by the brand rules, the footer kit, the Workbench card, and the first release with the release kit.</p>
+  </article>
+  <article class="work" id="WI-21" data-depends="WI-10 WI-12" data-reqs="FR-6 NFR-8" data-estimate="5" data-team="Workbench" data-issue="">
+    <h3><span class="work-id">WI-21</span>Dovetail multiplayer demo</h3>
+    <p>Two users edit one flow through a Dovetail document. The demo uses the sync server of <code>servers/sync/</code> when <code>SPLINE_SYNC_URL</code> is set. With no server, it runs two panes in the page on the in-page server of <code>@dovetail-ts/server/browser</code> (ADR-0003).</p>
+  </article>
+  <article class="work" id="WI-22" data-depends="WI-13 WI-14" data-reqs="FR-8 FR-9 NFR-8" data-estimate="5" data-team="Workbench" data-issue="">
+    <h3><span class="work-id">WI-22</span>Marquetry AI flow demo</h3>
+    <p>A prompt makes a flow. The model streams a flow spec, and Spline renders the nodes while they stream. The demo uses the model proxy of <code>servers/model-proxy/</code> when <code>SPLINE_MODEL_URL</code> is set. With no proxy, it plays a recorded stream (ADR-0003).</p>
+  </article>
+  <article class="work" id="WI-23" data-depends="WI-10" data-reqs="FR-6 NFR-8" data-estimate="3" data-team="Workbench" data-issue="">
+    <h3><span class="work-id">WI-23</span>Formwright node forms demo</h3>
+    <p>Each node of a flow has a Formwright form. A change in a form changes the data of its node, and the edges carry the values to the next nodes.</p>
   </article>
 </section>
 
@@ -1577,7 +1605,7 @@ flow.getNode('a')                 // { id: 'a', x: 40, y: 80, … }</code></pre>
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>First draft, from the research of 2026-12-05 and the interview.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Status: Building. WI-1 to WI-4 are built on <code>claude/spline-build</code>, one commit for each work item.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>WI-1 built: the monorepo from the Dovetail template, the gate, CI, the Pages site and the release kit.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>WI-2 built: the bench harness, with the React Flow 13 reference page.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>WI-3 built: <code>@spline-ts/core</code>, the port of <code>@xyflow/system</code> 1.0.1, and <code>NodeStore</code> in place of <code>adoptUserNodes</code>. New dependencies: the d3 modules of the port.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>WI-4 built: <code>Flow</code>, with static nodes and SVG edges. FR-1 passes. FR-2 passes for the node elements: a 1,000-node flow has 0 listeners and 0 modifiers on them. The pane part of FR-2 comes with WI-5. New dependencies: <code>ember-modifier</code> and <code>@ember/test-waiters</code>.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>NFR-1 is measured and is above its target. The bench used 5,000 nodes, CPU throttling 4 and the median of 5 runs. The ratio of Spline to React Flow 13 is 2.02 for wall time, 1.25 for long tasks and 9.9 for heap. React Flow mounts only the nodes in view, and Spline mounts all of them until the culler of WI-6. With no culling on the two sides, the wall times are almost the same (1.9 s and 1.7 s, no throttling).</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Risk found in WI-4: the Joinery CSS adds 1.3 s of style work to a 5,000-node mount, because of its <code>:has()</code> rules. The bench page removes the rules that are not for Spline. An app with Joinery and a large flow pays this cost until the culler makes the DOM small.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>The culler of WI-6 is built early, for NFR-1. <code>Flow</code> renders only the nodes and the edges in the view of the pane. A node that did not render gets the size and the handles of a measured node of its type. So an edge to a node out of the view goes to the correct handle. The culler is a loop over the nodes and the edges, with no spatial index. FW-4 still decides the culler of the pan. WI-6 still adds the pinned focused node.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>NFR-1 passes. The bench used CPU throttling 4 and the median of 5 runs. The ratios of Spline to React Flow 13 for wall time, long tasks and heap are 0.34, 0.75 and 0.83 at 1,000 nodes. At 5,000 nodes they are 0.10, 0.75 and 0.59. At 10,000 nodes they are 0.07, 0.75 and 0.49.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>A new bench scenario, <code>fit-1k</code>, mounts 1,000 nodes at zoom 0.13, with each node in the view. It measures the render of each node and each edge. The ratios are 0.70 for wall time, 0.60 for long tasks and 0.77 for heap.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Changes for the render cost of each node. A measure does not render a node again: <code>@width</code> and <code>@height</code> read a size tag of their own. A node has no <code>visibility: hidden</code> before its measure, because the measure comes before the first paint. An edge renders only when both its nodes have handles. The layers render each item with no wrapper component, and <code>Handle</code> uses no function helper. Glimmer makes an argument proxy for each call of a function helper.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>The Joinery CSS risk of WI-4 is smaller. The culler keeps the DOM small, so the style work does not grow with the size of the flow. It still grows with the count of nodes in the view.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>First draft, from the research of 2026-12-05 and the interview.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Status: Building. WI-1 to WI-4 are built on <code>claude/spline-build</code>, one commit for each work item.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>WI-1 built: the monorepo from the Dovetail template, the gate, CI, the Pages site and the release kit.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>WI-2 built: the bench harness, with the React Flow 13 reference page.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>WI-3 built: <code>@spline-ts/core</code>, the port of <code>@xyflow/system</code> 1.0.1, and <code>NodeStore</code> in place of <code>adoptUserNodes</code>. New dependencies: the d3 modules of the port.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>WI-4 built: <code>Flow</code>, with static nodes and SVG edges. FR-1 passes. FR-2 passes for the node elements: a 1,000-node flow has 0 listeners and 0 modifiers on them. The pane part of FR-2 comes with WI-5. New dependencies: <code>ember-modifier</code> and <code>@ember/test-waiters</code>.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>NFR-1 is measured and is above its target. The bench used 5,000 nodes, CPU throttling 4 and the median of 5 runs. The ratio of Spline to React Flow 13 is 2.02 for wall time, 1.25 for long tasks and 9.9 for heap. React Flow mounts only the nodes in view, and Spline mounts all of them until the culler of WI-6. With no culling on the two sides, the wall times are almost the same (1.9 s and 1.7 s, no throttling).</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Risk found in WI-4: the Joinery CSS adds 1.3 s of style work to a 5,000-node mount, because of its <code>:has()</code> rules. The bench page removes the rules that are not for Spline. An app with Joinery and a large flow pays this cost until the culler makes the DOM small.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>The culler of WI-6 is built early, for NFR-1. <code>Flow</code> renders only the nodes and the edges in the view of the pane. A node that did not render gets the size and the handles of a measured node of its type. So an edge to a node out of the view goes to the correct handle. The culler is a loop over the nodes and the edges, with no spatial index. FW-4 still decides the culler of the pan. WI-6 still adds the pinned focused node.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>NFR-1 passes. The bench used CPU throttling 4 and the median of 5 runs. The ratios of Spline to React Flow 13 for wall time, long tasks and heap are 0.34, 0.75 and 0.83 at 1,000 nodes. At 5,000 nodes they are 0.10, 0.75 and 0.59. At 10,000 nodes they are 0.07, 0.75 and 0.49.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>A new bench scenario, <code>fit-1k</code>, mounts 1,000 nodes at zoom 0.13, with each node in the view. It measures the render of each node and each edge. The ratios are 0.70 for wall time, 0.60 for long tasks and 0.77 for heap.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>Changes for the render cost of each node. A measure does not render a node again: <code>@width</code> and <code>@height</code> read a size tag of their own. A node has no <code>visibility: hidden</code> before its measure, because the measure comes before the first paint. An edge renders only when both its nodes have handles. The layers render each item with no wrapper component, and <code>Handle</code> uses no function helper. Glimmer makes an argument proxy for each call of a function helper.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>The Joinery CSS risk of WI-4 is smaller. The culler keeps the DOM small, so the style work does not grow with the size of the flow. It still grows with the count of nodes in the view.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>The maintainer took 20 decisions for the build to 1.0: the interaction work first, then the demos, the guide and the site. <code>docs/plans/2026-12-06-site-and-demos.md</code> keeps them, with the new milestones M0 to M10. The milestone chart shows the new order.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>New requirement NFR-8: touch on each flow and each demo (ADR-0001). WI-5, WI-8 and WI-9 get the touch scope.</td></tr><tr><td class="num">2026-12-06</td><td>Joe Gaudet (agent)</td><td>New work items: WI-21 (Dovetail multiplayer demo), WI-22 (Marquetry AI flow demo) and WI-23 (Formwright node forms demo). ADR-0002 puts the demos in <code>test-app/app/demos/</code> with the family packages as dev dependencies of <code>test-app</code>. ADR-0003 adds a sync server on Fly.io and a model proxy on a Vercel function, each with a fallback in the page.</td></tr></tbody>
   </table></div>
 </section>
 
