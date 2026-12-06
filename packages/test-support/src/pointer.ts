@@ -315,3 +315,26 @@ export function pageScaleAt(point: PagePoint): number {
   if (!(flow instanceof HTMLElement) || flow.offsetWidth === 0) return 1
   return flow.getBoundingClientRect().width / flow.offsetWidth
 }
+
+/** Moves a mouse to `point` with no button down: `pointermove` and `mousemove`. */
+export async function moveTo(point: PagePoint): Promise<void> {
+  const target = elementAt(point)
+  const init = {
+    bubbles: true,
+    cancelable: true,
+    composed: true,
+    view: window,
+    clientX: point.x,
+    clientY: point.y,
+  }
+  target.dispatchEvent(
+    new PointerEvent('pointermove', { ...init, pointerType: 'mouse', pointerId: 1 }),
+  )
+  target.dispatchEvent(new MouseEvent('mousemove', init))
+  await settle()
+}
+
+/** The `data-id` of the node element with focus, or null. */
+export function focusedNodeId(): string | null {
+  return document.activeElement?.closest('.spline-node[data-id]')?.getAttribute('data-id') ?? null
+}

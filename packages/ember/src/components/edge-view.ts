@@ -49,8 +49,9 @@ export function edgeView<NodeType extends NodeBase, EdgeType extends EdgeBase>(
     id,
     sourceNode,
     targetNode,
-    sourceHandle: edge.sourceHandle ?? null,
-    targetHandle: edge.targetHandle ?? null,
+    // An end in a collapsed group goes to a handle of the group.
+    sourceHandle: flow.collapsedGroupOf(edge.source) ? null : (edge.sourceHandle ?? null),
+    targetHandle: flow.collapsedGroupOf(edge.target) ? null : (edge.targetHandle ?? null),
     connectionMode: ConnectionMode.Strict,
   })
   if (!position) return null

@@ -43,13 +43,21 @@ export interface PaneControllerHost<NodeType extends NodeBase, EdgeType extends 
   isValidConnection(connection: Connection): boolean
   /** Stops (true) or starts again (false) the pan of d3-zoom, for a selection box. */
   pausePan(paused: boolean): void
-  /** Called for each key press on the pane that the controller does not use. */
+  /** Called for each key press on the pane, out of a gesture. */
   onKeyDown?(event: KeyboardEvent): void
+  /** Called before a user action changes the flow: one step of the history. */
+  record(): void
+  /** A click on an element with `data-spline-action` in the node `nodeId`. */
+  onAction(action: string, nodeId: string | null, event: Event): void
+  /** A message for the live region. */
+  announce(kind: 'moved' | 'connected' | 'resized', ids: readonly string[]): void
 }
 
 /** The events of the pane. One listener for each (FR-2). */
 export const PANE_EVENTS = [
   'pointerdown',
+  'pointermove',
+  'click',
   'pointerover',
   'pointerout',
   'keydown',
@@ -90,6 +98,17 @@ interface ConnectFrom {
 }
 
 type Gesture =
+  | {
+      kind: 'resize'
+      id: string
+      control: string
+      element: HTMLElement | null
+      start: Rect
+      absoluteStart: XYPosition
+      min: { width: number; height: number }
+      max: { width: number; height: number }
+      next: Rect
+    }
   | { kind: 'node'; id: string; additive: boolean; items: DragItem[] | null; cancelled: boolean }
   | { kind: 'edge'; id: string; additive: boolean }
   | { kind: 'pane'; additive: boolean; timer: ReturnType<typeof setTimeout> | null }
@@ -154,6 +173,21 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
       case 'pointerdown':
         this.#pointerDown(event as PointerEvent)
         break
+      case 'pointermove': {
+        const pointer = event as PointerEvent
+        if (!this.#gesture)
+          this.#state.pointer = this.#flowPoint({ x: pointer.clientX, y: pointer.clientY }, true)
+        break
+      }
+      case 'click': {
+        const target = event.target instanceof Element ? event.target : null
+        const action = target?.closest('[data-spline-action]')
+        if (action && this.#pane.contains(action)) {
+          const node = nodeElementOf(action)?.dataset['id'] ?? null
+          this.#host.onAction(action.getAttribute('data-spline-action') ?? '', node, event)
+        }
+        break
+      }
       case 'pointerover':
         this.#state.setHovered(nodeElementOf(event.target)?.dataset['id'] ?? null)
         break
@@ -162,9 +196,12 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
         this.#state.setHovered(nodeElementOf(related)?.dataset['id'] ?? null)
         break
       }
-      case 'focusin':
-        this.#state.setFocused(nodeElementOf(event.target)?.dataset['id'] ?? null)
+      case 'focusin': {
+        const id = nodeElementOf(event.target)?.dataset['id'] ?? null
+        this.#state.setFocused(id)
+        if (id !== null) this.#state.setActive(id)
         break
+      }
       case 'focusout':
         this.#state.setFocused(
           nodeElementOf((event as FocusEvent).relatedTarget)?.dataset['id'] ?? null,
@@ -223,7 +260,18 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
     for (const type of GESTURE_EVENTS) this.#document.addEventListener(type, this.#onGestureEvent)
     this.#document.addEventListener('touchmove', this.#onTouchMove, { capture: true })
     if (gesture.kind === 'box') this.#updateBox()
-    if (gesture.kind !== 'pane' && gesture.kind !== 'box') this.#focusPane()
+    if (gesture.kind === 'node' || gesture.kind === 'resize') this.#focusNode(gesture.id)
+    else if (gesture.kind !== 'pane' && gesture.kind !== 'box') this.#focusPane()
+  }
+
+  /** Puts the focus on a node element, as a click on a node does in the roving model (FR-13). */
+  #focusNode(id: string): void {
+    const element = this.#nodeElement(id)
+    if (element && this.#document.activeElement !== element) element.focus({ preventScroll: true })
+  }
+
+  #nodeElement(id: string): HTMLElement | null {
+    return this.#pane.querySelector<HTMLElement>(`.spline-nodes > [data-id="${CSS.escape(id)}"]`)
   }
 
   #gestureFor(target: Element, event: PointerEvent): Gesture | null {
@@ -241,6 +289,14 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
       }
     }
     const node = nodeElementOf(target)
+    const resize = target.closest('[data-spline-resize]')
+    if (resize && node) return this.#resizeGesture(node, resize)
+    // A control in a node (a button, a field, a toolbar) keeps its own pointer events.
+    if (
+      node &&
+      target.closest('.nodrag, [data-spline-action], input, textarea, select, [contenteditable]')
+    )
+      return null
     const handle = target.closest('.spline-handle')
     if (handle && node && host.nodesConnectable && handle.classList.contains('connectable')) {
       const type: HandleType = handle.classList.contains('target') ? 'target' : 'source'
@@ -270,6 +326,35 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
       gesture.timer = setTimeout(() => this.#longPress(), LONG_PRESS_MS)
     }
     return gesture
+  }
+
+  #resizeGesture(node: HTMLElement, control: Element): Gesture | null {
+    const id = node.dataset['id'] ?? ''
+    const internal = this.#state.store.nodeLookup.get(id)
+    const box = this.#state.nodeBox(id)
+    if (!internal || !box) return null
+    const resizer = control.closest('.spline-resizer')
+    const read = (name: string, fallback: number) => {
+      const value = Number(resizer?.getAttribute(`data-${name}`))
+      return Number.isFinite(value) && value > 0 ? value : fallback
+    }
+    const start = {
+      x: internal.position.x,
+      y: internal.position.y,
+      width: box.width,
+      height: box.height,
+    }
+    return {
+      kind: 'resize',
+      id,
+      control: control.getAttribute('data-spline-resize') ?? 'bottom-right',
+      element: node,
+      start,
+      absoluteStart: { ...internal.internals.positionAbsolute },
+      min: { width: read('min-width', 10), height: read('min-height', 10) },
+      max: { width: read('max-width', Infinity), height: read('max-height', Infinity) },
+      next: { ...start },
+    }
   }
 
   #connectGesture(from: ConnectFrom): Gesture | null {
@@ -321,6 +406,7 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
     const gesture = this.#gesture
     if (!gesture) return
     if (gesture.kind === 'node') this.#dragFrame(gesture)
+    else if (gesture.kind === 'resize') this.#resizeFrame(gesture)
     else if (gesture.kind === 'box') this.#updateBox()
     else if (gesture.kind === 'connect') this.#connectFrame(gesture)
   }
@@ -335,6 +421,7 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
     if (gesture) {
       if (!this.#moved) this.#click(gesture)
       else if (gesture.kind === 'node') this.#commitDrag(gesture)
+      else if (gesture.kind === 'resize') this.#commitResize(gesture)
       else if (gesture.kind === 'box') this.#endBox()
       else if (gesture.kind === 'connect') this.#endConnect(gesture)
     }
@@ -344,7 +431,11 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
   /** Escape, a cancelled pointer or a second finger: undo what the gesture showed. */
   #cancel(ended = false): void {
     const gesture = this.#gesture
-    if (gesture?.kind === 'node' && gesture.items) {
+    if (gesture?.kind === 'resize') {
+      this.#resetResize(gesture)
+      this.#moved = false
+      this.#gesture = { kind: 'pane', additive: false, timer: null }
+    } else if (gesture?.kind === 'node' && gesture.items) {
       this.#resetDrag(gesture.items)
       gesture.items = null
       gesture.cancelled = true
@@ -387,6 +478,79 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
     if (this.#gesture?.kind === 'box') event.stopPropagation()
   }
 
+  // --- Resize ------------------------------------------------------------------------------
+
+  #resizeFrame(gesture: Extract<Gesture, { kind: 'resize' }>): void {
+    const zoom = this.#state.viewport.zoom
+    const dx = (this.#last.x - this.#start.x) / this.#scale / zoom
+    const dy = (this.#last.y - this.#start.y) / this.#scale / zoom
+    const { start, min, max, control } = gesture
+    const clampW = (w: number) => Math.min(max.width, Math.max(min.width, w))
+    const clampH = (h: number) => Math.min(max.height, Math.max(min.height, h))
+    let { x, y, width, height } = start
+    if (control.includes('right')) width = clampW(start.width + dx)
+    if (control.includes('left')) {
+      width = clampW(start.width - dx)
+      x = start.x + start.width - width
+    }
+    if (control.includes('bottom')) height = clampH(start.height + dy)
+    if (control.includes('top')) {
+      height = clampH(start.height - dy)
+      y = start.y + start.height - height
+    }
+    gesture.next = { x, y, width, height }
+    const absolute = {
+      x: gesture.absoluteStart.x + x - start.x,
+      y: gesture.absoluteStart.y + y - start.y,
+    }
+    const element = gesture.element
+    if (element) {
+      element.style.width = `${width}px`
+      element.style.height = `${height}px`
+      element.style.transform = `translate(${absolute.x}px,${absolute.y}px)`
+    }
+    this.#state.setLiveSize(gesture.id, { width, height })
+    this.#state.setLivePositions(new Map([[gesture.id, absolute]]))
+  }
+
+  /** Puts the node element back at the size and the position of the store. */
+  #resetResize(gesture: Extract<Gesture, { kind: 'resize' }>): void {
+    const element = gesture.element
+    const node = this.#state.store.nodeLookup.get(gesture.id)
+    if (element && node) {
+      const user = node.internals.userNode
+      const width = user.width ?? user.initialWidth
+      const height = user.height ?? user.initialHeight
+      element.style.width = width === undefined ? '' : `${width}px`
+      element.style.height = height === undefined ? '' : `${height}px`
+      const { x, y } = node.internals.positionAbsolute
+      element.style.transform = `translate(${x}px,${y}px)`
+    }
+    this.#state.setLiveSize(gesture.id, null)
+    this.#state.clearLivePositions()
+  }
+
+  /** The end of a resize: one step of the history, and a size change (and a move). */
+  #commitResize(gesture: Extract<Gesture, { kind: 'resize' }>): void {
+    this.#resetResize(gesture)
+    const { start, next } = gesture
+    if (start.width === next.width && start.height === next.height) return
+    this.#host.record()
+    const changes: NodeChange<NodeType>[] = [
+      {
+        type: 'dimensions',
+        id: gesture.id,
+        dimensions: { width: next.width, height: next.height },
+        resizing: false,
+        setAttributes: true,
+      },
+    ]
+    if (next.x !== start.x || next.y !== start.y)
+      changes.push({ type: 'position', id: gesture.id, position: { x: next.x, y: next.y } })
+    this.#host.onNodesChange(changes)
+    this.#host.announce('resized', [gesture.id])
+  }
+
   #focusPane(): void {
     if (!this.#pane.contains(this.#document.activeElement))
       this.#pane.focus({ preventScroll: true })
@@ -398,9 +562,13 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
     return { x: (point.x - box.left) / this.#scale, y: (point.y - box.top) / this.#scale }
   }
 
-  /** A pointer point in flow units. */
-  #flowPoint(point: XYPosition): XYPosition {
-    const { x, y, zoom } = this.#state.viewport
+  /** A pointer point in flow units. `fresh` reads the box of the pane now. */
+  #flowPoint(point: XYPosition, fresh = false): XYPosition {
+    const { x, y, zoom } = this.#state.peekViewport()
+    if (fresh) {
+      this.#paneBox = this.#pane.getBoundingClientRect()
+      this.#scale = this.#pane.offsetWidth > 0 ? this.#paneBox.width / this.#pane.offsetWidth : 1
+    }
     const pane = this.#panePoint(point)
     return { x: (pane.x - x) / zoom, y: (pane.y - y) / zoom }
   }
@@ -408,6 +576,9 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
   // --- Selection ---------------------------------------------------------------------------
 
   #click(gesture: Gesture): void {
+    // A click on the empty pane takes the focus from a node, so the node is static again.
+    if (gesture.kind === 'pane' && this.#document.activeElement !== this.#pane)
+      this.#pane.focus({ preventScroll: true })
     if (!this.#host.elementsSelectable) return
     if (gesture.kind === 'node' && !gesture.cancelled)
       this.#select(gesture.id, null, gesture.additive)
@@ -563,12 +734,27 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
     }
     const live = new Map<string, XYPosition>()
     for (const item of items) {
-      item.next = { x: item.start.x + delta.x, y: item.start.y + delta.y }
-      const absolute = { x: item.absoluteStart.x + delta.x, y: item.absoluteStart.y + delta.y }
+      item.next = this.#inParent(item, { x: item.start.x + delta.x, y: item.start.y + delta.y })
+      const absolute = {
+        x: item.absoluteStart.x + item.next.x - item.start.x,
+        y: item.absoluteStart.y + item.next.y - item.start.y,
+      }
       if (item.element) item.element.style.transform = `translate(${absolute.x}px,${absolute.y}px)`
       live.set(item.id, absolute)
     }
     this.#state.setLivePositions(live)
+  }
+
+  /** A position in the parent of the node, for a node with `extent: 'parent'` (FR-7). */
+  #inParent(item: DragItem, position: XYPosition): XYPosition {
+    const node = this.#state.store.nodeLookup.get(item.id)
+    if (node?.extent !== 'parent' || !node.parentId) return position
+    const parent = this.#state.nodeBox(node.parentId)
+    if (!parent) return position
+    return {
+      x: Math.min(Math.max(0, position.x), Math.max(0, parent.width - item.width)),
+      y: Math.min(Math.max(0, position.y), Math.max(0, parent.height - item.height)),
+    }
   }
 
   /** Puts the node elements back at the positions of the store. */
@@ -595,7 +781,13 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
         position: item.next,
         dragging: false,
       }))
-    if (changes.length > 0) this.#host.onNodesChange(changes as NodeChange<NodeType>[])
+    if (changes.length === 0) return
+    this.#host.record()
+    this.#host.onNodesChange(changes as NodeChange<NodeType>[])
+    this.#host.announce(
+      'moved',
+      changes.map(change => change.id),
+    )
   }
 
   // --- Connect -----------------------------------------------------------------------------
@@ -710,7 +902,9 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
     this.#state.setConnection(null)
     if (!gesture.started || !gesture.valid || !gesture.connection) return
     const reconnect = gesture.from.reconnect
+    this.#host.record()
     if (reconnect) this.#host.onReconnect(reconnect.edge as EdgeType, gesture.connection)
     else this.#host.onConnect(gesture.connection)
+    this.#host.announce('connected', [gesture.connection.source, gesture.connection.target])
   }
 }

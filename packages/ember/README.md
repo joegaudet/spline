@@ -93,3 +93,41 @@ Flow yields an instance API: `fitView`, `zoomIn`, `zoomOut`, `zoomTo`, `setViewp
 `toObject`. `@fitView` fits the view once, when the nodes have their sizes.
 
 The flow fills its parent: give the parent a size.
+
+## The editor (WI-10, WI-11, WI-12)
+
+Each user action is one step of the undo history. The flow gives the changes of each step to
+`@onNodesChange` and `@onEdgesChange`, as for a gesture.
+
+| Key                            | Action                                                      |
+| ------------------------------ | ----------------------------------------------------------- |
+| Arrow keys                     | Move the focus to the nearest node in that direction.       |
+| Shift and an arrow key         | Move the selected nodes (or the focused node) a grid step.  |
+| Enter or Space                 | Select the focused node. With Shift, add it.                |
+| Delete or Backspace            | Delete the selection, with the edges of the deleted nodes.  |
+| Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y | Undo, redo. Cmd on macOS.                                   |
+| Ctrl+C, Ctrl+X, Ctrl+V         | Copy, cut, and paste at the pointer.                        |
+| Ctrl+A                         | Select all the nodes.                                       |
+| Ctrl+G, Ctrl+Shift+G           | Put the selection in a group, take the nodes out of a group |
+| Escape                         | Clear the selection, or cancel a gesture.                   |
+
+- **NodeResizer.** Put it in a node component, in `{{#if @engaged}}`. A drag of a corner or a
+  side resizes the node. `@minWidth`, `@minHeight`, `@maxWidth` and `@maxHeight` limit it. It has
+  no listener: the pane controller does the resize.
+- **NodeToolbar.** Put it in a node component, in `{{#if @engaged}}`. Its buttons can have
+  listeners, because only an engaged node mounts them. A press in the toolbar does not start a
+  drag. `@position` is `top` (default), `right`, `bottom` or `left`.
+- **Palette.** `<Palette @flow={{flow}} @items={{this.items}} />` in the block of Flow. A drag of
+  an item to the pane drops a new node there, with a mouse or a finger. Enter, Space or a tap
+  adds the node in the middle of the view. `@createNode` makes the node of an item.
+- **Groups and sub-flows (FR-7).** A node with `parentId` moves with its parent. With `extent:
+'parent'`, it stays in its parent. The built-in `group` node has a button that collapses it.
+  A collapsed group (`data.collapsed`) hides its children, and an edge to a child goes to the
+  group.
+- **Keyboard and screen readers (FR-13).** The flow is one tab stop: one node has
+  `tabindex="0"`. Each node has `role="group"` and an accessible name (`ariaLabel`, then
+  `data.label`, then the id). A live region tells each move, connection, deletion and paste.
+  `@texts` changes these texts, for a translation.
+- **API.** The yielded flow has `undo`, `redo`, `canUndo`, `canRedo`, `recordHistory`,
+  `addNodes`, `deleteSelection`, `updateNodeData`, `copy`, `paste`, `groupSelection`,
+  `ungroupSelection`, `toggleCollapse`, `uniqueId`, `setCenter` and `viewCenter`.

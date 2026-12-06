@@ -17,3 +17,5 @@ export {
 } from './pointer'
 export type { GestureOptions, PagePoint, PointerKind } from './pointer'
 export { WatchHarness, watch } from './watch'
+export { PaletteHarness } from './palette-harness'
+export { focusedNodeId, moveTo } from './pointer'

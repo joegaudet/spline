@@ -8,7 +8,9 @@
 // the pane or a measured size changes, and it dirties a list tag only when its list changed.
 import { consumeTag, createTag, dirtyTag } from '@glimmer/validator'
 import {
+  FlowHistory,
   NodeStore,
+  collapsedAncestors,
   ShapeCache,
   cullEdges,
   cullNodes,
@@ -104,6 +106,18 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   #connection: ConnectionLine | null = null
   #helperLines: HelperLineState | null = null
   #selectionRect: Rect | null = null
+  #activeTag = createTag()
+  #liveTag = createTag()
+  #historyTag = createTag()
+  /** The node in the tab order (the roving tabindex), or null for the first node. */
+  #active: string | null = null
+  #liveMessage = ''
+  /** For each node in a collapsed group, the outermost collapsed group around it. */
+  #collapsed = new Map<string, string>()
+  /** The last pointer position over the pane, in flow units. */
+  pointer: XYPosition | null = null
+  /** The undo history of the user actions (WI-10). */
+  readonly history = new FlowHistory<NodeType, EdgeType>()
 
   /** The ids that the culler keeps. */
   #nodeIds: readonly string[] = []
@@ -138,6 +152,15 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
         this.#sizeTags.delete(id)
       }
     }
+    const collapsed = collapsedAncestors(nodes)
+    if (collapsed.size > 0 || this.#collapsed.size > 0) {
+      for (const id of new Set([...collapsed.keys(), ...this.#collapsed.keys()])) {
+        if (collapsed.get(id) !== this.#collapsed.get(id)) this.#nodeTags.dirty(id)
+      }
+      for (const edge of this.#edges.values()) this.#edgeTags.dirty(edge.id)
+      this.#collapsed = collapsed
+    }
+    if (this.#active !== null && !this.store.nodeLookup.has(this.#active)) this.setActive(null)
     const hasNodes = this.store.nodeLookup.size > 0
     if (hasNodes !== this.#hasNodes) {
       this.#hasNodes = hasNodes
@@ -177,7 +200,7 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
    * node changes, and when the shapes change.
    */
   edgeNode(id: string): InternalNodeBase<NodeType> | undefined {
-    const node = this.node(id)
+    const node = this.node(this.#collapsed.get(id) ?? id)
     this.#sizeTags.consume(id)
     this.#liveTags.consume(id)
     if (!node) return node
@@ -217,6 +240,76 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
     if (id) this.#engagedTags.dirty(id)
   }
 
+  /**
+   * The node in the tab order: the last node with focus, or the first node. A reader runs again
+   * when it changes.
+   */
+  get activeId(): string | null {
+    consumeTag(this.#activeTag)
+    if (this.#active !== null) return this.#active
+    for (const id of this.store.nodeLookup.keys()) if (!this.isCollapsedChild(id)) return id
+    return null
+  }
+
+  setActive(id: string | null): void {
+    if (id === this.#active) return
+    this.#active = id
+    dirtyTag(this.#activeTag)
+    this.#cull()
+  }
+
+  /** The group that hides the node `id` (collapsed), or undefined. */
+  collapsedGroupOf(id: string): string | undefined {
+    return this.#collapsed.get(id)
+  }
+
+  isCollapsedChild(id: string): boolean {
+    return this.#collapsed.has(id)
+  }
+
+  /** The text of the live region (WI-12). A reader runs again when it changes. */
+  get liveMessage(): string {
+    consumeTag(this.#liveTag)
+    return this.#liveMessage
+  }
+
+  /** Tells `message` to a screen reader through the live region. */
+  announce(message: string): void {
+    this.#liveMessage = message
+    dirtyTag(this.#liveTag)
+  }
+
+  #lockedTag = createTag()
+  #locked = false
+
+  /** True when the user locked the flow (Controls): no drag, no connect, no select. */
+  get locked(): boolean {
+    consumeTag(this.#lockedTag)
+    return this.#locked
+  }
+
+  setLocked(locked: boolean): void {
+    if (locked === this.#locked) return
+    this.#locked = locked
+    dirtyTag(this.#lockedTag)
+  }
+
+  /** True when undo has a step. A reader runs again after each record, undo and redo. */
+  get canUndo(): boolean {
+    consumeTag(this.#historyTag)
+    return this.history.canUndo
+  }
+
+  get canRedo(): boolean {
+    consumeTag(this.#historyTag)
+    return this.history.canRedo
+  }
+
+  /** Tells the readers of `canUndo` and `canRedo` that the history changed. */
+  historyChanged(): void {
+    dirtyTag(this.#historyTag)
+  }
+
   /** The node with focus, or null. */
   get focused(): string | null {
     return this.#focused
@@ -241,6 +334,24 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
       this.#live.set(id, position)
       this.#liveTags.dirty(id)
     }
+  }
+
+  /** The sizes of the nodes of a resize: the node layer reads them when it renders a node. */
+  #liveSizes = new Map<string, { width: number; height: number }>()
+
+  setLiveSize(id: string, size: { width: number; height: number } | null): void {
+    if (size) this.#liveSizes.set(id, size)
+    else this.#liveSizes.delete(id)
+  }
+
+  /**
+   * The position and the size of a node in a gesture, with no read of a tag: when the app renders
+   * a node again during a drag or a resize, the node keeps the box of the gesture.
+   */
+  peekLive(id: string): { position?: XYPosition; size?: { width: number; height: number } } | null {
+    const position = this.#live.get(id)
+    const size = this.#liveSizes.get(id)
+    return position || size ? { position, size } : null
   }
 
   /** Clears the positions of a drag. */
@@ -360,12 +471,15 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
     const lookup = this.store.nodeLookup
     const pinned = new Set(this.#live.keys())
     if (this.#focused) pinned.add(this.#focused)
-    const nodeIds = view ? cullNodes(lookup, view, this.#shapes, pinned) : []
+    const active = this.#active
+    if (active !== null) pinned.add(active)
+    let nodeIds = view ? cullNodes(lookup, view, this.#shapes, pinned) : []
+    if (this.#collapsed.size > 0) nodeIds = nodeIds.filter(id => !this.#collapsed.has(id))
     if (!sameOrder(nodeIds, this.#nodeIds)) {
       this.#nodeIds = nodeIds
       dirtyTag(this.#nodeList)
     }
-    const edgeIds = view ? cullEdges(this.#shownEdges, lookup, view, this.#shapes) : []
+    const edgeIds = view ? cullEdges(this.#visibleEdges(), lookup, view, this.#shapes) : []
     if (!sameOrder(edgeIds, this.#edgeIds)) {
       this.#edgeIds = edgeIds
       dirtyTag(this.#edgeList)
@@ -380,6 +494,24 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
       this.#initialized = initialized
       dirtyTag(this.#initializedTag)
     }
+  }
+
+  /**
+   * The edges to cull: with a collapsed group, an edge to a hidden node goes to the group, and an
+   * edge inside one collapsed group is not shown.
+   */
+  #visibleEdges(): EdgeBase[] {
+    if (this.#collapsed.size === 0) return this.#shownEdges
+    const edges: EdgeBase[] = []
+    for (const edge of this.#shownEdges) {
+      const source = this.#collapsed.get(edge.source) ?? edge.source
+      const target = this.#collapsed.get(edge.target) ?? edge.target
+      if (source === target) continue
+      edges.push(
+        source === edge.source && target === edge.target ? edge : { ...edge, source, target },
+      )
+    }
+    return edges
   }
 
   // --- Edges -------------------------------------------------------------------------------

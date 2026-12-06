@@ -49,6 +49,10 @@ export default class NodeLayer<NodeType extends NodeBase> extends Component<
               class='{{view.className}}{{if view.status.engaged " engaged"}}'
               style={{view.style}}
               data-id={{id}}
+              role='group'
+              aria-roledescription='node'
+              aria-label={{view.label}}
+              tabindex={{view.status.tabIndex}}
               data-test-spline-node
             ><view.Component
                 @node={{view.node}}

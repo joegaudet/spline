@@ -97,13 +97,34 @@ export function snapMove(start: XYPosition, delta: XYPosition, grid: [number, nu
 
 /**
  * Applies an array of node changes, as `onNodesChange` gives them, to `nodes`. Returns a new
- * array. A node with no change keeps its object, so Glimmer keeps its component.
+ * array. A node with no change keeps its object, so Glimmer keeps its component. An add change
+ * with an `index` puts its node at that index.
  */
 export function updateNodes<NodeType extends NodeBase>(
   nodes: NodeType[],
   changes: NodeChange<NodeType>[],
 ): NodeType[] {
-  return applyNodeChanges(nodes, new NodeChangeset<NodeType>(changes))
+  return placeAdded(applyNodeChanges(nodes, new NodeChangeset<NodeType>(changes)), changes)
+}
+
+/**
+ * Moves each added item to the `index` of its add change. The port appends each added item at
+ * the end; undo puts a deleted item back at its old place.
+ */
+function placeAdded<T extends { id: string }>(
+  items: T[],
+  changes: readonly { type: string; id: string; index?: number }[],
+): T[] {
+  const placed = changes
+    .filter(change => change.type === 'add' && change.index !== undefined)
+    .sort((a, b) => a.index! - b.index!)
+  for (const change of placed) {
+    const from = items.findIndex(item => item.id === change.id)
+    if (from < 0 || from === change.index) continue
+    const [item] = items.splice(from, 1)
+    items.splice(Math.min(change.index!, items.length), 0, item!)
+  }
+  return items
 }
 
 /** Applies an array of edge changes, as `onEdgesChange` gives them, to `edges`. */
@@ -111,5 +132,5 @@ export function updateEdges<EdgeType extends EdgeBase>(
   edges: EdgeType[],
   changes: EdgeChange<EdgeType>[],
 ): EdgeType[] {
-  return applyEdgeChanges(edges, new EdgeChangeset<EdgeType>(changes))
+  return placeAdded(applyEdgeChanges(edges, new EdgeChangeset<EdgeType>(changes)), changes)
 }
