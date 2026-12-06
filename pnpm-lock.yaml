@@ -431,6 +431,12 @@ importers:
       '@spline-ts/core':
         specifier: workspace:*
         version: link:../core
+      '@ts-graphviz/ast':
+        specifier: 3.0.11
+        version: 3.0.11
+      pele:
+        specifier: 1.13.0
+        version: 1.13.0
     devDependencies:
       tsup:
         specifier: ^8.5.1
@@ -2720,6 +2726,14 @@ packages:
     engines: {node: '>=12', npm: '>=6'}
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
+
+  '@ts-graphviz/ast@3.0.11':
+    resolution: {integrity: sha512-qvMIq3PnsKZSHagT036G7eKlnDEF/jev4+oIzb7zL9N8BaLMgEQBYhxNeAh7fbjJVccpztXP6ogt4wSigJ1yug==}
+    engines: {node: '>=20'}
+
+  '@ts-graphviz/common@3.0.7':
+    resolution: {integrity: sha512-WCaTR5dai3lL8vOzmb0NLQ13kZiW3jYNdnp0G8sLcGGAntzTBFr8vO/qO+5AII+cjXZWwnO5uX9RazPetonfPA==}
+    engines: {node: '>=20'}
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
@@ -5960,6 +5974,10 @@ packages:
 
   pattern-key-compare@2.0.1:
     resolution: {integrity: sha512-U7TlQh5UNim9KG3hTPj1nb13OF+qlpMOOuUrCDyF0yV1qCl83hLOIwPnx6JJ2QQJAzFiZfYyfbeFsIVp+SgKHQ==}
+    engines: {node: '>=20'}
+
+  pele@1.13.0:
+    resolution: {integrity: sha512-Ie8UKY9x00MsuR3jO6AzUwzK2Z6MIV3Tf4EDdITiuk8Uaz8K7g0R082WqsqNaSU8DdgkrRvZThzhit83mi/uiw==}
     engines: {node: '>=20'}
 
   picocolors@1.1.1:
@@ -9916,6 +9934,12 @@ snapshots:
   '@testing-library/user-event@14.6.14(@testing-library/dom@10.4.2)':
     dependencies:
       '@testing-library/dom': 10.4.2
+
+  '@ts-graphviz/ast@3.0.11':
+    dependencies:
+      '@ts-graphviz/common': 3.0.7
+
+  '@ts-graphviz/common@3.0.7': {}
 
   '@tybys/wasm-util@0.10.5':
     dependencies:
@@ -13884,6 +13908,8 @@ snapshots:
   pathe@2.0.3: {}
 
   pattern-key-compare@2.0.1: {}
+
+  pele@1.13.0: {}
 
   picocolors@1.1.1: {}
 
