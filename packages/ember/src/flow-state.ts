@@ -12,6 +12,7 @@ import {
   ShapeCache,
   cullEdges,
   cullNodes,
+  hasHandles,
   nodeHasDimensions,
   viewRect,
   type DimensionChange,
@@ -128,7 +129,7 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
    */
   edgeNode(id: string): InternalNodeBase<NodeType> | undefined {
     const node = this.node(id)
-    if (!node || nodeHasDimensions(node)) return node
+    if (!node || hasHandles(node)) return node
     consumeTag(this.#shapesTag)
     return this.#shapes.resolve(node)
   }

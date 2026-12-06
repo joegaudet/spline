@@ -39,8 +39,10 @@ type Shape = Size & { handleBounds: NodeHandleBounds }
 const keyOf = (node: InternalNodeBase) =>
   `${node.type ?? 'default'}|${node.sourcePosition ?? ''}|${node.targetPosition ?? ''}`
 
-const isMeasured = (node: InternalNodeBase) =>
-  node.measured.width !== undefined && node.measured.height !== undefined
+/** True when a node has its own handles and a width: an edge can go to it (`getEdgePosition`). */
+export const hasHandles = (node: InternalNodeBase): boolean =>
+  !!(node.internals.handleBounds || node.handles?.length) &&
+  !!(node.measured.width || node.width || node.initialWidth)
 
 /** The handle bounds of a shape, for the node `nodeId`. */
 const rebase = (bounds: HandleBounds[] | null, nodeId: string) =>
@@ -70,12 +72,17 @@ export class ShapeCache {
     return shape && { width: shape.width, height: shape.height }
   }
 
+  /** True when an edge can go to a node: it has handles, or the cache has its shape. */
+  placeable(node: InternalNodeBase): boolean {
+    return hasHandles(node) || this.#shapes.has(keyOf(node))
+  }
+
   /**
-   * A node that is not measured, with the size and the handle bounds of its shape. A measured
-   * node, and a node with no shape, come back as they are.
+   * A node with no handles, with the size and the handle bounds of its shape. A node with
+   * handles, and a node with no shape, come back as they are.
    */
   resolve<NodeType extends NodeBase>(node: InternalNodeBase<NodeType>): InternalNodeBase<NodeType> {
-    if (isMeasured(node) && node.internals.handleBounds) return node
+    if (hasHandles(node)) return node
     const shape = this.#shapes.get(keyOf(node))
     if (!shape) return node
     return {
@@ -139,7 +146,8 @@ export function cullNodes(nodeLookup: NodeLookup, view: Rect, shapes: ShapeCache
 
 /**
  * The ids of the edges whose box meets `view`, in the order of `edges`. The box of an edge is the
- * box around its two nodes. An edge with a missing or hidden node is not in the list.
+ * box around its two nodes. An edge is not in the list when a node is missing or hidden, or when
+ * a node has no handles yet (`ShapeCache.placeable`): it could not draw.
  */
 export function cullEdges(
   edges: Iterable<EdgeBase>,
@@ -154,6 +162,7 @@ export function cullEdges(
     const source = nodeLookup.get(edge.source)
     const target = nodeLookup.get(edge.target)
     if (!source || !target || source.hidden || target.hidden) continue
+    if (!shapes.placeable(source) || !shapes.placeable(target)) continue
     const a = source.internals.positionAbsolute
     const b = target.internals.positionAbsolute
     if (Math.min(a.x, b.x) > right || Math.min(a.y, b.y) > bottom) continue

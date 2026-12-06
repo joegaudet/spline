@@ -100,6 +100,18 @@ describe('cullNodes', () => {
 })
 
 describe('ShapeCache', () => {
+  it('tells when a node has handles: measured, given, or of its shape', () => {
+    const nodes = lookup([
+      measured('a', 0, 0),
+      node('b', 0, 0, { type: 'task' }),
+      node('c', 0, 0, { type: 'other' }),
+    ])
+    const shapes = new ShapeCache()
+    expect([...nodes.values()].map(n => shapes.placeable(n))).toEqual([true, false, false])
+    shapes.learn(nodes.get('a')!)
+    expect([...nodes.values()].map(n => shapes.placeable(n))).toEqual([true, true, false])
+  })
+
   it('learns a shape once, from a node with a size and handle bounds', () => {
     const nodes = lookup([
       measured('a', 0, 0),
@@ -173,6 +185,24 @@ describe('cullEdges', () => {
       edge('out', 'b', 'east'),
     ]
     expect(cullEdges(edges, nodes, view, new ShapeCache())).toEqual(['ab', 'across', 'out'])
+  })
+
+  it('leaves out an edge until both its nodes have handles, measured or of their shape', () => {
+    const nodes = lookup([
+      measured('a', 0, 0),
+      node('b', 200, 0, { type: 'task' }),
+      node('c', 200, 100, { type: 'other' }),
+      node('given', 300, 0, {
+        width: 100,
+        height: 40,
+        handles: [{ type: 'target', position: Position.Left, x: 0, y: 20 }],
+      }),
+    ])
+    const edges = [edge('ab', 'a', 'b'), edge('ac', 'a', 'c'), edge('ag', 'a', 'given')]
+    const shapes = new ShapeCache()
+    expect(cullEdges(edges, nodes, view, shapes)).toEqual(['ag'])
+    shapes.learn(nodes.get('a')!)
+    expect(cullEdges(edges, nodes, view, shapes)).toEqual(['ab', 'ag'])
   })
 
   it('leaves out an edge with a missing or hidden node', () => {

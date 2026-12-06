@@ -4,11 +4,21 @@
 // Glimmer caches, as a template does.
 import { describe, expect, it } from 'vitest'
 import { createCache, getValue } from '@glimmer/tracking/primitives/cache'
-import type { EdgeBase, NodeBase } from '@spline-ts/core'
+import { Position, type EdgeBase, type NodeBase } from '@spline-ts/core'
 import { FlowState, type FlowStateOptions } from '../src/flow-state.ts'
 
 const node = (id: string, x = 0, y = 0): NodeBase => ({ id, data: {}, position: { x, y } })
 const edge = (id: string, source: string, target: string): EdgeBase => ({ id, source, target })
+
+/** A node with a size and handles, as an app gives it: an edge can go to it. */
+const placed = (id: string): NodeBase => ({
+  ...node(id),
+  measured: { width: 100, height: 40 },
+  handles: [
+    { type: 'target', position: Position.Left, x: 0, y: 20 },
+    { type: 'source', position: Position.Right, x: 100, y: 20 },
+  ],
+})
 
 /** A state with a pane of 1,000 by 1,000 pixels, so the culler has a view. */
 const withPane = (options?: FlowStateOptions) => {
@@ -176,7 +186,7 @@ describe('FlowState culler', () => {
     expect(ids.runs).toBe(3)
   })
 
-  it('culls the edges to the edges whose box meets the view', () => {
+  it('culls the edges to the edges whose box meets the view, once their nodes have handles', () => {
     const state = withPane()
     state.setNodes([
       node('a', 10, 10),
@@ -185,7 +195,11 @@ describe('FlowState culler', () => {
       node('d', 3_000, 900),
     ])
     state.setEdges([edge('ab', 'a', 'b'), edge('bc', 'b', 'c'), edge('cd', 'c', 'd')])
-    expect(state.edgeIds()).toEqual(['ab', 'bc'])
+    const ids = counted(() => state.edgeIds())
+    expect(ids.read()).toEqual([])
+    state.measure([{ id: 'a', element: element(100, 40) }], 1)
+    expect(ids.read()).toEqual(['ab', 'bc'])
+    expect(ids.runs).toBe(2)
   })
 
   it('gives a node out of the view the shape of a measured node of its type', () => {
@@ -212,7 +226,7 @@ describe('FlowState culler', () => {
 describe('FlowState edges and viewport', () => {
   it('runs a reader of an edge again only when that edge changes', () => {
     const state = withPane()
-    state.setNodes([node('a'), node('b'), node('c'), node('d')])
+    state.setNodes(['a', 'b', 'c', 'd'].map(placed))
     const [ab, bc] = [edge('ab', 'a', 'b'), edge('bc', 'b', 'c')]
     state.setEdges([ab, bc])
     const readAb = counted(() => state.edge('ab')?.target)
