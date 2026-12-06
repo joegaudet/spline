@@ -104,6 +104,19 @@ export interface FlowInstance<
   toggleCollapse(id: string): void
   /** An id from `base` that no node and no edge has. */
   uniqueId(base: string): string
+  /**
+   * Moves the nodes to the positions of a layout (the result of `layout()` of
+   * `@spline-ts/layout`, or any map of positions) in an animation of `duration` ms (default 300;
+   * 0 with `prefers-reduced-motion`). One step of the history: undo puts the nodes back. The
+   * promise ends with the animation.
+   */
+  applyLayout(
+    result: {
+      positions: ReadonlyMap<string, XYPosition>
+      sizes?: ReadonlyMap<string, { width: number; height: number }>
+    },
+    options?: { duration?: number },
+  ): Promise<void>
 }
 
 /** The parts of Flow, with the flow bound: `<flow.Background />`. */
@@ -400,6 +413,83 @@ export default class Flow<
     tryFocus(10)
   }
 
+  /** The layout animation: transforms in each frame, one commit at the end (as a drag). */
+  async #animateLayout(
+    result: {
+      positions: ReadonlyMap<string, XYPosition>
+      sizes?: ReadonlyMap<string, { width: number; height: number }>
+    },
+    duration: number,
+  ): Promise<void> {
+    const state = this.state
+    const lookup = state.store.nodeLookup
+    const reduced =
+      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    const time = reduced ? 0 : duration
+    // The absolute target of each node: its new position, plus the target of its parent.
+    const targets = new Map<string, XYPosition>()
+    const absoluteOf = (id: string, depth = 0): XYPosition => {
+      const known = targets.get(id)
+      if (known) return known
+      const node = lookup.get(id)
+      if (!node) return { x: 0, y: 0 }
+      const own = result.positions.get(id) ?? node.position
+      const parent = node.parentId && depth < 50 ? absoluteOf(node.parentId, depth + 1) : null
+      const absolute = parent ? { x: parent.x + own.x, y: parent.y + own.y } : { ...own }
+      targets.set(id, absolute)
+      return absolute
+    }
+    const moving = [...lookup.values()].filter(node => {
+      const next = result.positions.get(node.id)
+      return next && (next.x !== node.position.x || next.y !== node.position.y)
+    })
+    for (const node of lookup.values()) absoluteOf(node.id)
+    if (time > 0 && moving.length > 0) {
+      const starts = new Map(
+        [...lookup.values()].map(node => [node.id, { ...node.internals.positionAbsolute }]),
+      )
+      const layer = this.#pane?.querySelector('.spline-nodes')
+      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+      await new Promise<void>(resolve => {
+        const begin = performance.now()
+        const frame = (now: number) => {
+          const t = Math.min(1, (now - begin) / time)
+          const k = ease(t)
+          const live = new Map<string, XYPosition>()
+          for (const [id, target] of targets) {
+            const start = starts.get(id)
+            if (!start || (start.x === target.x && start.y === target.y)) continue
+            const at = {
+              x: start.x + (target.x - start.x) * k,
+              y: start.y + (target.y - start.y) * k,
+            }
+            live.set(id, at)
+            const element = layer?.querySelector<HTMLElement>(
+              `:scope > [data-id="${CSS.escape(id)}"]`,
+            )
+            if (element) element.style.transform = `translate(${at.x}px,${at.y}px)`
+          }
+          state.setLivePositions(live)
+          if (t < 1) requestAnimationFrame(frame)
+          else resolve()
+        }
+        requestAnimationFrame(frame)
+      })
+      state.clearLivePositions()
+    }
+    const changes: NodeChange<NodeType>[] = []
+    for (const node of moving) {
+      changes.push({ type: 'position', id: node.id, position: result.positions.get(node.id)! })
+    }
+    for (const [id, size] of result.sizes ?? []) {
+      if (lookup.has(id))
+        changes.push({ type: 'dimensions', id, dimensions: size, setAttributes: true })
+    }
+    if (changes.length === 0) return
+    this.editor.record()
+    this.args.onNodesChange?.(changes)
+  }
+
   #controllerHost(): PaneControllerHost<NodeType, EdgeType> {
     // The getters read the arguments of Flow on each gesture, so a change applies at once.
     const flow = this as Flow<NodeType, EdgeType>
@@ -612,6 +702,7 @@ export default class Flow<
       ungroupSelection: () => flow.editor.ungroupSelection(),
       toggleCollapse: id => flow.editor.toggleCollapse(id),
       uniqueId: base => flow.editor.uniqueId(base),
+      applyLayout: (result, options) => flow.#animateLayout(result, options?.duration ?? 300),
     }
   }
 
