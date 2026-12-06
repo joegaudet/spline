@@ -203,6 +203,12 @@ export interface FlowSignature<NodeType extends NodeBase, EdgeType extends EdgeB
     lodThreshold?: number
     /** Called for each key press on the pane that the flow does not use. */
     onKeyDown?: (event: KeyboardEvent) => void
+    /**
+     * A click (or Enter) on an element with `data-spline-action` in a node: a button of a node
+     * component with no listener of its own. The built-in `toggle-collapse` of a group node does
+     * not come here.
+     */
+    onAction?: (action: string, nodeId: string | null, event: Event) => void
     /** Called after the Delete key or `deleteSelection` removed nodes and edges. */
     onDelete?: (deleted: { nodes: NodeType[]; edges: EdgeType[] }) => void
     /** The texts of the live region, for a translation (WI-12). */
@@ -551,8 +557,9 @@ export default class Flow<
         if (!flow.editor.keyDown(event)) flow.args.onKeyDown?.(event)
       },
       record: () => flow.editor.record(),
-      onAction: (action, nodeId) => {
+      onAction: (action, nodeId, event) => {
         if (action === 'toggle-collapse' && nodeId) flow.editor.toggleCollapse(nodeId)
+        else flow.args.onAction?.(action, nodeId, event)
       },
       announce: (kind, ids) => {
         const texts = { ...DEFAULT_TEXTS, ...flow.args.texts }

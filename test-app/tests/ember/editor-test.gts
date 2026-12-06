@@ -387,4 +387,32 @@ module('Ember | Flow editor', function (hooks) {
     await flow.press('z', { ctrlKey: true })
     await (await flow.nodeWithId('a')).position.should.deep.equal({ x: 0, y: 100 })
   })
+
+  test('WI-10: a button with data-spline-action calls @onAction, with no listener on the node', async function () {
+    const actions: string[] = []
+    const onAction = (action: string, nodeId: string | null) => actions.push(`${action}:${nodeId}`)
+    const ActionNode: TOC<{ Args: NodeProps<TaskNode> }> = <template>
+      <span style={{LABEL_STYLE}}>{{@data.label}}</span>
+      <button type="button" class="nodrag" data-spline-action="expand">Expand</button>
+    </template>
+    const types = { task: ActionNode }
+    const app = new App([task('a', 0, 0, { width: 160 })])
+    const probe = new ElementProbe().install()
+    try {
+      await render(
+        <template>
+          <div style="width: 800px; height: 400px">
+            <Flow @nodes={{app.nodes}} @nodeTypes={{types}} @onAction={{onAction}} />
+          </div>
+        </template>,
+      )
+      const flow = new FlowHarness(ember())
+      await flow.state.should.equal('ready')
+      await (await flow.nodeWithId('a')).clickToolbarButton('Expand')
+      await watch(ember(), () => [...actions]).value.should.deep.equal(['expand:a'])
+      await flow.nodeListeners(probe).should.equal(0)
+    } finally {
+      probe.uninstall()
+    }
+  })
 })
