@@ -1,6 +1,6 @@
 {
   "name": "@spline-ts/charts",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Charts on the Spline engine: Sankey, Treemap, Sunburst, Chord, Gantt, and large-data Scatter and Line on WebGL.",
   "license": "MIT",
   "author": "Joe Gaudet <joe@joegaudet.com>",
