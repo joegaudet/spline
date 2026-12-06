@@ -1,0 +1,35 @@
+.lg-demo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.lg-demo .spline {
+  --spline-background: var(--background, #fff);
+  --spline-node-background: var(--card, #fff);
+  --spline-node-color: var(--card-foreground, #18181b);
+  --spline-node-border: var(--border, #e4e4e7);
+  --spline-lod-node: #db2777;
+}
+
+.dark .lg-demo .spline {
+  --spline-lod-node: #f472b6;
+}
+
+.lg-panel {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  max-width: calc(100% - 16px);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--card-foreground);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}

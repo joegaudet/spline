@@ -162,7 +162,7 @@ yielded API: `<Background @flow={{flow}} />`. The parts add no listener to a nod
   - Zoom in is disabled at `@maxZoom` of Flow. Zoom out is disabled at `@minZoom`.
   - The fit view button calls `fitView(@fitViewOptions)`.
   - The lock button is a toggle (`aria-pressed`). When the lock is on, the user cannot drag,
-    connect or select. `@onInteractiveChange` gets the new value. `flow.state.locked` has it.
+    connect or select. `@onInteractiveChange` gets true when the flow is editable again, and false when it is locked. `flow.state.locked` has it.
   - `@position`: `bottom-left` (the default), `top-left`, `top-right` or `bottom-right`.
   - `@showZoom`, `@showFitView` and `@showInteractive` remove buttons. The block adds buttons.
   - A tap with a finger acts at once, on `pointerup`. A press on a button does not pan.

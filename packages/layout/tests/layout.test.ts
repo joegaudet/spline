@@ -1,12 +1,16 @@
 // The checks that each engine passes through `layout()` (FR-8).
 import { describe, expect, it } from 'vitest'
 import { layout, type LayoutDirection, type LayoutEngine } from '@spline-ts/layout'
+import { elk } from '@spline-ts/layout/elk'
+import { dag } from '@spline-ts/layout/dag'
+import { tree } from '@spline-ts/layout/tree'
+import { force } from '@spline-ts/layout/force'
 import { center, chain, diamond, overlaps, randomDag } from './graphs'
 
 /** The size of the random DAG for each engine: the FR-8 size for ELK, less for the others. */
-const SIZES: Record<LayoutEngine, number> = { elk: 500, dag: 150, tree: 300, force: 60 }
+const SIZES: Record<string, number> = { elk: 500, dag: 150, tree: 300, force: 60 }
 
-describe.each<LayoutEngine>(['elk', 'dag', 'tree', 'force'])('layout() with %s', engine => {
+describe.each<LayoutEngine>([elk, dag, tree, force])('layout() with $name', engine => {
   it('gives a position to each node', async () => {
     const { nodes, edges } = diamond()
     const result = await layout(nodes, edges, { engine })
@@ -17,8 +21,8 @@ describe.each<LayoutEngine>(['elk', 'dag', 'tree', 'force'])('layout() with %s',
     }
   })
 
-  it(`puts no node on another in a random DAG of ${SIZES[engine]} nodes`, async () => {
-    const { nodes, edges } = randomDag(SIZES[engine], 7)
+  it(`puts no node on another in a random DAG of ${SIZES[engine.name]} nodes`, async () => {
+    const { nodes, edges } = randomDag(SIZES[engine.name]!, 7)
     const result = await layout(nodes, edges, { engine })
     expect(result.positions.size).toBe(nodes.length)
     expect(overlaps(nodes, result)).toEqual([])
@@ -77,7 +81,7 @@ describe.each<LayoutEngine>(['elk', 'dag', 'tree', 'force'])('layout() with %s',
   })
 })
 
-describe.each<LayoutEngine>(['elk', 'dag', 'tree'])('the spacing of %s', engine => {
+describe.each<LayoutEngine>([elk, dag, tree])('the spacing of $name', engine => {
   it('puts the layers further apart for a larger layer spacing', async () => {
     const { nodes, edges } = chain()
     const near = await layout(nodes, edges, { engine, spacing: { layer: 20 } })
@@ -96,9 +100,10 @@ describe.each<LayoutEngine>(['elk', 'dag', 'tree'])('the spacing of %s', engine 
   })
 })
 
-describe('layout()', () => {
-  it('refuses an unknown engine', async () => {
-    const engine = 'dagre' as LayoutEngine
-    await expect(layout([], [], { engine })).rejects.toThrow(/unknown layout engine "dagre"/)
+describe.each(['elk', 'dag', 'tree', 'force'])('layout() with the name %s', name => {
+  it('uses the engine that the import of the subpath registered', async () => {
+    const { nodes, edges } = chain()
+    const result = await layout(nodes, edges, { engine: name })
+    expect(result.positions.size).toBe(3)
   })
 })

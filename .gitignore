@@ -23,6 +23,8 @@ docs/site/404.html
 # The stories page (Jig), built by `pnpm stories:build` and `pnpm site:build`.
 test-app/dist-jig/
 docs/site/stories/
+# The demo page, built by `pnpm demo:build` and `pnpm site:build` (ADR-0002).
+docs/site/demo/
 # Copied in by `pnpm site:css`.
 docs/site/joinery/
 

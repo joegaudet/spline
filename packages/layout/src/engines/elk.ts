@@ -5,7 +5,7 @@ import { createElkClient, type ElkClient, type ElkGraph, type ElkWorkerLike } fr
 import { emptyResult, knownEdges, resolve } from '../graph'
 import { loadPeer, type Peer } from '../peer'
 import { nodeSize } from '../size'
-import type { LayoutEdge, LayoutNode, LayoutOptions, LayoutResult } from '../types'
+import type { LayoutEdge, LayoutEngine, LayoutNode, LayoutOptions, LayoutResult } from '../types'
 
 const PACKAGE = 'elkjs'
 const importElk = (): Promise<unknown> => import('elkjs/lib/elk-worker.min.js')
@@ -152,4 +152,10 @@ export async function layoutElk(
   } finally {
     if (own) elk.dispose()
   }
+}
+
+/** The ELK engine: ELK layered, in a module worker in the browser. */
+export const elk: LayoutEngine = {
+  name: 'elk',
+  layout: (nodes, edges, options) => layoutElk(nodes, edges, options),
 }

@@ -4,6 +4,8 @@ import { babel } from '@rollup/plugin-babel'
 import { jig } from '@jig-ts/vite'
 
 export default defineConfig({
+  // The demo page (`pnpm demo:build`, ADR-0002) is served from joegaudet.com/spline/demo/.
+  base: process.env.SPLINE_DEMO ? '/spline/demo/' : '/',
   plugins: [
     // The stories page: `pnpm start` serves it at /jig/, `pnpm build:jig` builds it to dist-jig.
     jig(),

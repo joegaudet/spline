@@ -1,7 +1,7 @@
 import Component from '@glimmer/component'
 import { htmlSafe, type SafeString } from '@ember/template'
 import type Owner from '@ember/owner'
-import { buildWaiter } from '@ember/test-waiters'
+import { buildWaiter, waitForPromise } from '@ember/test-waiters'
 import { modifier } from 'ember-modifier'
 import type { WithBoundArgs } from '@glint/template'
 import {
@@ -84,6 +84,8 @@ export interface FlowInstance<
   containsScreenPoint(point: XYPosition): boolean
   /** Undoes the last user action. */
   undo(): void
+  /** Clears the undo and redo steps, for a reset or a new document. */
+  clearHistory(): void
   redo(): void
   readonly canUndo: boolean
   readonly canRedo: boolean
@@ -201,6 +203,12 @@ export interface FlowSignature<NodeType extends NodeBase, EdgeType extends EdgeB
     lodThreshold?: number
     /** Called for each key press on the pane that the flow does not use. */
     onKeyDown?: (event: KeyboardEvent) => void
+    /**
+     * A click (or Enter) on an element with `data-spline-action` in a node: a button of a node
+     * component with no listener of its own. The built-in `toggle-collapse` of a group node does
+     * not come here.
+     */
+    onAction?: (action: string, nodeId: string | null, event: Event) => void
     /** Called after the Delete key or `deleteSelection` removed nodes and edges. */
     onDelete?: (deleted: { nodes: NodeType[]; edges: EdgeType[] }) => void
     /** The texts of the live region, for a translation (WI-12). */
@@ -549,8 +557,9 @@ export default class Flow<
         if (!flow.editor.keyDown(event)) flow.args.onKeyDown?.(event)
       },
       record: () => flow.editor.record(),
-      onAction: (action, nodeId) => {
+      onAction: (action, nodeId, event) => {
         if (action === 'toggle-collapse' && nodeId) flow.editor.toggleCollapse(nodeId)
+        else flow.args.onAction?.(action, nodeId, event)
       },
       announce: (kind, ids) => {
         const texts = { ...DEFAULT_TEXTS, ...flow.args.texts }
@@ -704,6 +713,10 @@ export default class Flow<
         )
       },
       undo: () => flow.editor.undo(),
+      clearHistory: () => {
+        state.history.clear()
+        state.historyChanged()
+      },
       redo: () => flow.editor.redo(),
       get canUndo() {
         return state.canUndo
@@ -721,7 +734,9 @@ export default class Flow<
       ungroupSelection: () => flow.editor.ungroupSelection(),
       toggleCollapse: id => flow.editor.toggleCollapse(id),
       uniqueId: base => flow.editor.uniqueId(base),
-      applyLayout: (result, options) => flow.#animateLayout(result, options?.duration ?? 300),
+      // A test waiter: `settled()` waits for the end of the animation.
+      applyLayout: (result, options) =>
+        waitForPromise(flow.#animateLayout(result, options?.duration ?? 300)),
     }
   }
 

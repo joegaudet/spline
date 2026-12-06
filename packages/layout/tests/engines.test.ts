@@ -1,12 +1,15 @@
 // The parts of d3-dag, d3-hierarchy and d3-force that the shared checks do not cover.
 import { describe, expect, it } from 'vitest'
 import { layout, type LayoutEngine } from '@spline-ts/layout'
+import { dag } from '@spline-ts/layout/dag'
+import { tree } from '@spline-ts/layout/tree'
+import { force } from '@spline-ts/layout/force'
 import { center, chain, diamond, overlaps } from './graphs'
 
 describe('layout() with dag', () => {
   it('gives the points of each edge, from the source to the target', async () => {
     const { nodes, edges } = diamond()
-    const result = await layout(nodes, edges, { engine: 'dag' })
+    const result = await layout(nodes, edges, { engine: dag })
     expect([...result.edges.keys()].sort()).toEqual(['a-b', 'a-c', 'b-d', 'c-d'])
     const route = result.edges.get('a-b')!
     expect(route[0]).toEqual(center(result, nodes[0]!))
@@ -16,7 +19,7 @@ describe('layout() with dag', () => {
   it('lays out a graph with a cycle', async () => {
     const { nodes, edges } = chain()
     const result = await layout(nodes, [...edges, { id: 'c-a', source: 'c', target: 'a' }], {
-      engine: 'dag',
+      engine: dag,
     })
     expect(result.positions.size).toBe(3)
     expect(overlaps(nodes, result)).toEqual([])
@@ -30,7 +33,7 @@ describe('layout() with tree', () => {
       { id: 'a-a1', source: 'a', target: 'a1' },
       { id: 'b-b1', source: 'b', target: 'b1' },
     ]
-    const result = await layout(nodes, edges, { engine: 'tree' })
+    const result = await layout(nodes, edges, { engine: tree })
     expect(result.positions.get('a')!.y).toBe(result.positions.get('b')!.y)
     expect(result.positions.get('a1')!.y).toBeGreaterThan(result.positions.get('a')!.y)
     expect(overlaps(nodes, result)).toEqual([])
@@ -40,7 +43,7 @@ describe('layout() with tree', () => {
   it('uses the first parent of a node with two parents, and survives a cycle', async () => {
     const { nodes, edges } = diamond()
     const result = await layout(nodes, [...edges, { id: 'd-a', source: 'd', target: 'a' }], {
-      engine: 'tree',
+      engine: tree,
     })
     expect(result.positions.size).toBe(4)
     expect(result.positions.get('d')!.y).toBeGreaterThan(result.positions.get('b')!.y)
@@ -51,12 +54,12 @@ describe('layout() with tree', () => {
 describe('layout() with force', () => {
   it('gives no edge routes', async () => {
     const { nodes, edges } = diamond()
-    const result = await layout(nodes, edges, { engine: 'force' })
+    const result = await layout(nodes, edges, { engine: force })
     expect(result.edges.size).toBe(0)
   })
 })
 
-describe.each<LayoutEngine>(['dag', 'tree', 'force'])('the sub-flows of %s', engine => {
+describe.each<LayoutEngine>([dag, tree, force])('the sub-flows of $name', engine => {
   it('moves only the top nodes, and an edge to a child counts for its group', async () => {
     const nodes = [
       { id: 'a', width: 100, height: 40 },

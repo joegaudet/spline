@@ -1,7 +1,7 @@
 {
   "name": "@spline-ts/layout",
   "version": "0.1.0",
-  "description": "Automatic layout for Spline: ELK in a worker, d3-dag, d3-hierarchy and d3-force, each an optional peer.",
+  "description": "Automatic layout for Spline: ELK in a worker, d3-dag, d3-hierarchy and d3-force. Each engine is a subpath with an optional peer.",
   "license": "MIT",
   "author": "Joe Gaudet <joe@joegaudet.com>",
   "repository": {
@@ -24,11 +24,53 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./elk": {
+      "types": "./dist/elk.d.ts",
+      "default": "./dist/elk.js"
+    },
+    "./dag": {
+      "types": "./dist/dag.d.ts",
+      "default": "./dist/dag.js"
+    },
+    "./tree": {
+      "types": "./dist/tree.d.ts",
+      "default": "./dist/tree.js"
+    },
+    "./force": {
+      "types": "./dist/force.d.ts",
+      "default": "./dist/force.js"
+    },
+    "./all": {
+      "types": "./dist/all.d.ts",
+      "default": "./dist/all.js"
+    },
     "./elk-worker": {
       "types": "./dist/elk-worker.d.ts",
       "default": "./dist/elk-worker.js"
     },
     "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "elk": [
+        "./dist/elk.d.ts"
+      ],
+      "dag": [
+        "./dist/dag.d.ts"
+      ],
+      "tree": [
+        "./dist/tree.d.ts"
+      ],
+      "force": [
+        "./dist/force.d.ts"
+      ],
+      "all": [
+        "./dist/all.d.ts"
+      ],
+      "elk-worker": [
+        "./dist/elk-worker.d.ts"
+      ]
+    }
   },
   "files": [
     "dist",
@@ -37,9 +79,15 @@
     "LICENSE",
     "NOTICE"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/elk.js",
+    "./dist/dag.js",
+    "./dist/tree.js",
+    "./dist/force.js",
+    "./dist/all.js"
+  ],
   "scripts": {
-    "build": "tsc --build --force && tsup",
+    "build": "tsc --build && tsup",
     "prepack": "node ../../scripts/legal-files.mjs . && tsup"
   },
   "dependencies": {

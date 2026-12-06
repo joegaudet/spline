@@ -24,13 +24,15 @@
     "guide:build": "pnpm --filter docs-app build",
     "stories:build": "pnpm --filter test-app build:jig",
     "site:css": "node scripts/site-css.mjs",
-    "site:build": "pnpm site:css && pnpm stories:build && rm -rf docs/site/stories && cp -R test-app/dist-jig docs/site/stories",
+    "site:build": "pnpm site:css && pnpm demo:build && pnpm stories:build && rm -rf docs/site/stories && cp -R test-app/dist-jig docs/site/stories",
     "site:check": "node scripts/site-links.mjs",
-    "site:gate": "pnpm guide:build && pnpm site:build && pnpm site:check",
+    "site:gate": "pnpm guide:build && pnpm site:build && pnpm site:check && pnpm demo:touch",
     "site:serve": "node scripts/site-links.mjs --serve",
     "bench": "node bench/run.mjs",
     "bench:build": "pnpm --filter bench-react-flow build",
-    "upstream:diff": "node scripts/upstream-diff.mjs"
+    "upstream:diff": "node scripts/upstream-diff.mjs",
+    "demo:build": "pnpm --filter test-app build:demo",
+    "demo:touch": "node test-app/touch/check.mjs"
   },
   "devDependencies": {
     "@babel/core": "^7.29.16",

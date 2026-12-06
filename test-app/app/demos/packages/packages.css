@@ -1,0 +1,51 @@
+.pk-demo {
+  width: 100%;
+  height: 100%;
+}
+
+.pk-demo .spline {
+  --spline-background: var(--background, #fff);
+  --spline-node-background: var(--card, #fff);
+  --spline-node-color: var(--card-foreground, #18181b);
+  --spline-node-border: var(--border, #e4e4e7);
+}
+
+.spline-node-pkg {
+  width: 210px;
+  border: 1px solid var(--spline-node-border);
+  border-radius: 10px;
+  background: var(--spline-node-background);
+}
+
+.pk-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  color: var(--spline-node-color);
+  text-decoration: none;
+}
+
+.pk-link:hover .pk-name,
+.pk-link:focus-visible .pk-name {
+  color: #be185d;
+}
+
+.dark .pk-link:hover .pk-name {
+  color: #f9a8d4;
+}
+
+.pk-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pk-kind {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.pk-text {
+  font-size: 12px;
+}

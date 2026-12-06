@@ -1,0 +1,176 @@
+/* The workflow editor demo. It takes the Joinery tokens, so it follows the theme of the page. */
+.wf-demo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+}
+
+.wf-demo .spline {
+  --spline-background: var(--background, #fff);
+  --spline-node-background: var(--card, #fff);
+  --spline-node-color: var(--card-foreground, #18181b);
+  --spline-node-border: var(--border, #e4e4e7);
+}
+
+.wf-bar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: calc(100% - 180px);
+}
+
+.wf-demo .spline-palette {
+  gap: 4px;
+  width: 132px;
+  padding: 6px;
+  font-size: 12px;
+}
+
+.wf-demo .spline-palette-item {
+  padding: 5px 8px;
+}
+
+.spline-node-step {
+  min-width: 190px;
+  border: 1px solid var(--spline-node-border);
+  border-radius: 10px;
+  background: var(--spline-node-background);
+  color: var(--spline-node-color);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+}
+
+.wf-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.wf-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.wf-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wf-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wf-detail {
+  overflow: hidden;
+  color: var(--muted-foreground, #71717a);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wf-status {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #16a34a 15%, transparent);
+  color: #15803d;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.dark .wf-status {
+  color: #4ade80;
+}
+
+.wf-step[data-status='running'] .wf-status {
+  background: color-mix(in srgb, #db2777 15%, transparent);
+  color: #be185d;
+}
+
+.dark .wf-step[data-status='running'] .wf-status {
+  color: #f9a8d4;
+}
+
+.spline-node-step:has(.wf-step[data-status='running']) {
+  box-shadow:
+    0 0 0 2px #db2777,
+    0 0 18px rgb(219 39 119 / 45%);
+}
+
+/* The typed ports: json and text have their own color. */
+.wf-port.spline-handle {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--spline-node-background);
+}
+
+.wf-port-json.spline-handle {
+  background: #0ea5e9;
+}
+
+.wf-port-text.spline-handle {
+  background: #8b5cf6;
+}
+
+.wf-port-label {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  color: var(--muted-foreground, #71717a);
+  font-size: 10px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.wf-toolbar-text {
+  padding: 2px 4px;
+  font-size: 11px;
+}
+
+@media (width <= 640px) {
+  .wf-demo .spline-palette {
+    top: auto;
+    bottom: 8px;
+    left: 50%;
+    flex-direction: row;
+    width: auto;
+    max-width: calc(100% - 16px);
+    overflow-x: auto;
+    transform: translateX(-50%);
+  }
+
+  .wf-demo .spline-palette-description {
+    display: none;
+  }
+
+  .wf-demo .spline-palette-item {
+    white-space: nowrap;
+  }
+
+  .wf-bar {
+    left: 8px;
+    max-width: none;
+    justify-content: flex-start;
+  }
+
+  .wf-demo .spline-minimap {
+    display: none;
+  }
+}
