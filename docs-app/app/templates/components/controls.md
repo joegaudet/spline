@@ -26,14 +26,14 @@
 
 ## Arguments
 
-| Argument               | Default       | Use                                                                     |
-| ---------------------- | ------------- | ----------------------------------------------------------------------- |
-| `@position`            | `bottom-left` | `top-left`, `top-right`, `bottom-left` or `bottom-right`.               |
-| `@fitViewOptions`      | none          | The options of the fit view button.                                     |
-| `@showZoom`            | `true`        | Show the zoom buttons.                                                  |
-| `@showFitView`         | `true`        | Show the fit view button.                                               |
-| `@showInteractive`     | `true`        | Show the lock button.                                                   |
-| `@onInteractiveChange` | none          | Called with `true` when the lock goes on, and `false` when it goes off. |
+| Argument               | Default       | Use                                                                                    |
+| ---------------------- | ------------- | -------------------------------------------------------------------------------------- |
+| `@position`            | `bottom-left` | `top-left`, `top-right`, `bottom-left` or `bottom-right`.                              |
+| `@fitViewOptions`      | none          | The options of the fit view button.                                                    |
+| `@showZoom`            | `true`        | Show the zoom buttons.                                                                 |
+| `@showFitView`         | `true`        | Show the fit view button.                                                              |
+| `@showInteractive`     | `true`        | Show the lock button.                                                                  |
+| `@onInteractiveChange` | none          | Called with `true` when the flow is editable again, and `false` when the lock goes on. |
 
 The block of `Controls` adds buttons after the built-in buttons.
 

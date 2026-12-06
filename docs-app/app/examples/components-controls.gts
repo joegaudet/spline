@@ -14,8 +14,8 @@ export default class ControlsExample extends Component {
     this.nodes = updateNodes(this.nodes, changes)
   }
 
-  onInteractiveChange = (locked: boolean) => {
-    this.locked = locked
+  onInteractiveChange = (interactive: boolean) => {
+    this.locked = !interactive
   }
 
   <template>

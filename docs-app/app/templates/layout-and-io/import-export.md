@@ -14,6 +14,7 @@ Each importer returns the nodes and the edges in the shape of Spline:
 ```ts
 import { importMermaid } from '@spline-ts/io'
 import { layout } from '@spline-ts/layout'
+import { elk } from '@spline-ts/layout/elk'
 
 const graph = importMermaid('flowchart LR\n  A[Start] --> B{OK?}')
 // graph.nodes: A (type 'rect') and B (type 'diamond'), each with `unplaced: true`
@@ -22,7 +23,7 @@ const graph = importMermaid('flowchart LR\n  A[Start] --> B{OK?}')
 
 if (graph.needsLayout) {
   const { positions } = await layout(graph.nodes, graph.edges, {
-    engine: 'dag',
+    engine: elk,
     direction: 'RIGHT',
   })
   // Give each node its position, then give the nodes to Flow.

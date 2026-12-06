@@ -25,18 +25,23 @@ const arrange = (flow: FlowApi<Node>) =>
   waitForPromise(flow.applyLayout(rowLayout(flow.toObject().nodes)))
 ```
 
-The animation uses `requestAnimationFrame`, and no test waiter waits for it. Wrap the promise of
-`applyLayout` in `waitForPromise` of `@ember/test-waiters`. Then `settled()` and the clicks of a
-test wait for the end of the animation.
+`applyLayout` has a test waiter, so `settled()` and the clicks of a test wait for the end of the
+animation. The example also wraps it in `waitForPromise`: the result is the same.
 
 ## Compute a layout with layout()
 
 ```ts
 import { layout } from '@spline-ts/layout'
+import { elk } from '@spline-ts/layout/elk'
 
-const result = await layout(nodes, edges, { engine: 'elk', direction: 'RIGHT' })
+const result = await layout(nodes, edges, { engine: elk, direction: 'RIGHT' })
 await flow.applyLayout(result)
 ```
+
+Each engine is a subpath: `@spline-ts/layout/elk`, `/dag`, `/tree` and `/force`. Import only the
+engines that you use. The main entry imports no engine, so a bundler adds only the engines of
+your imports. `@spline-ts/layout/all` registers the four engines by name, for an app that installs
+each peer: then `engine: 'elk'` works.
 
 `layout(nodes, edges, options)` returns a `Promise<LayoutResult>`:
 
@@ -51,7 +56,7 @@ The layout reads `node.measured`, then `width` and `height`, then the initial si
 
 | Option       | Default                   | Use                                                  |
 | ------------ | ------------------------- | ---------------------------------------------------- |
-| `engine`     | (necessary)               | `'elk'`, `'dag'`, `'tree'` or `'force'`.             |
+| `engine`     | (necessary)               | An engine of a subpath, or a registered name.        |
 | `direction`  | `'DOWN'`                  | `'RIGHT'`, `'LEFT'`, `'DOWN'` or `'UP'`.             |
 | `spacing`    | `{ node: 40, layer: 60 }` | The gap between nodes, and between layers.           |
 | `elkOptions` | none                      | ELK options. They replace the options of Spline.     |
