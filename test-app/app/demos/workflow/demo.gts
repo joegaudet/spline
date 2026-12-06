@@ -121,9 +121,13 @@ export default class WorkflowDemo extends Component<WorkflowDemoSignature> {
   }
 
   layout = async (flow: FlowApi<Step>) => {
-    const { layout } = await import('@spline-ts/layout')
+    // ELK, not d3-dag: d3-dag 2.0.0 bundles quote-js-string, and terser cannot minify it.
+    const [{ layout }, { elk }] = await Promise.all([
+      import('@spline-ts/layout'),
+      import('@spline-ts/layout/elk'),
+    ])
     const result = await layout(this.nodes, this.edges, {
-      engine: 'dag',
+      engine: elk,
       direction: 'RIGHT',
       spacing: { node: 40, layer: 80 },
     })
