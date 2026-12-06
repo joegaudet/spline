@@ -1,0 +1,44 @@
+# Spline
+
+> Flowcharts, node editors, layouts and relational charts for Ember, on the Glimmer renderer.
+> The flow engine is a port of @xyflow/system (MIT). A static node has no event listener: the
+> pane has one listener for each event type, and the interactive parts of a node (handles,
+> toolbar, resizer) mount only when the node is engaged (hover or focus) or active (drag).
+> Spline is on the bench: 0.1.0 is the first release, and 1.0 is not out.
+
+Install `@spline-ts/ember` and `@spline-ts/core`. Add the other packages when you need them:
+
+- `@spline-ts/core`: the store, the changes (`updateNodes`, `updateEdges`, `addEdge`) and the
+  geometry. Plain TypeScript, with no Ember import.
+- `@spline-ts/ember`: `Flow`, `Handle`, `Background`, `Controls`, `MiniMap`, `Palette`,
+  `NodeToolbar`, `NodeResizer` and the editor (undo, copy and paste, groups). A v2 add-on.
+- `@spline-ts/layout`: ELK in a worker, d3-dag, tree and force layouts, and the layout
+  animation.
+- `@spline-ts/io`: Mermaid, DOT, JSON Canvas and ELK JSON in; SVG, PNG, JSON Canvas and ELK
+  JSON out.
+- `@spline-ts/webgl`: the canvas layer for large graphs and large scatters.
+- `@spline-ts/charts`: Sankey, treemap, sunburst, chord and Gantt. A v2 add-on.
+- `@spline-ts/test-support`: a harness for each component, for `@harnessed-ts/should`.
+
+Site: https://joegaudet.com/spline/
+Guide: https://joegaudet.com/spline/guide/
+Stories: https://joegaudet.com/spline/stories/
+Live demos: https://joegaudet.com/spline/demo/
+Source: https://github.com/joegaudet/spline
+npm: https://www.npmjs.com/org/spline-ts
+
+## Rules for writing code with Spline
+
+1. `Flow` is controlled. It does not change `@nodes` or `@edges`. Apply the changes in
+   `@onNodesChange` and `@onEdgesChange` with `updateNodes` and `updateEdges` of
+   `@spline-ts/core`, and add an edge in `@onConnect` with `addEdge`.
+2. Give a new array when the graph changes. Flow finds the changed nodes by object identity.
+3. Give the parent of `Flow` a size. The flow fills its parent.
+4. Do not add `{{on}}` or a modifier to a node component. Mount the interactive parts of a node
+   (`NodeToolbar`, `NodeResizer`, extra buttons) only in `{{#if @engaged}}`.
+5. A drag writes `style.transform` in each frame. The positions come to `@onNodesChange` one
+   time, at the end of the drag. Do not write the store in each frame.
+6. Import a layout engine from its own subpath of `@spline-ts/layout`, so ELK loads only where
+   you use it. Each engine is an optional peer dependency. `elkjs` is EPL-2.0.
+7. Test components with the harnesses of `@spline-ts/test-support` and the
+   `@harnessed-ts/should` matchers.
