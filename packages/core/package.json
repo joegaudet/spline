@@ -1,0 +1,49 @@
+{
+  "name": "@spline-ts/core",
+  "version": "0.0.0",
+  "description": "The flow engine of Spline: the node store, geometry, edge paths, viewport math, the spatial index and the input controllers. A port of @xyflow/system.",
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/spline.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://joegaudet.com/spline/",
+  "bugs": "https://github.com/joegaudet/spline/issues",
+  "keywords": [
+    "flow",
+    "diagram",
+    "graph",
+    "xyflow"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc --build --force && tsup",
+    "prepack": "node ../../scripts/legal-files.mjs . && tsup"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

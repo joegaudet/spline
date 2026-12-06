@@ -1,0 +1,51 @@
+{
+  "name": "@spline-ts/webgl",
+  "version": "0.0.0",
+  "description": "The WebGL2 layer of Spline: instanced boxes, lines, curves and points for large graphs and large-data charts.",
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/spline.git",
+    "directory": "packages/webgl"
+  },
+  "homepage": "https://joegaudet.com/spline/",
+  "bugs": "https://github.com/joegaudet/spline/issues",
+  "keywords": [
+    "webgl",
+    "flow",
+    "chart"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc --build --force && tsup",
+    "prepack": "node ../../scripts/legal-files.mjs . && tsup"
+  },
+  "dependencies": {
+    "@spline-ts/core": "workspace:*"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "Spline",
+  "logo": "logo.svg",
+  "links": [
+    ["Guide", "guide/"],
+    ["Stories", "stories/"],
+    ["GitHub", "https://github.com/joegaudet/spline"]
+  ],
+  "notice": "The flow engine is a port of @xyflow/system (MIT), by webkid GmbH.",
+  "targets": [
+    {
+      "type": "html",
+      "root": "docs/site",
+      "pages": ["index.html"]
+    },
+    {
+      "type": "gts",
+      "file": "docs-app/app/components/workbench-footer.gts",
+      "base": "https://joegaudet.com/spline/",
+      "css": "docs-app/app/styles/workbench-footer.css"
+    }
+  ]
+}

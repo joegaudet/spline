@@ -1,0 +1,53 @@
+{
+  "name": "@spline-ts/io",
+  "version": "0.0.0",
+  "description": "Import and export for Spline: Mermaid, DOT, JSON Canvas and ELK JSON in, SVG, PNG, JSON Canvas and ELK JSON out.",
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/spline.git",
+    "directory": "packages/io"
+  },
+  "homepage": "https://joegaudet.com/spline/",
+  "bugs": "https://github.com/joegaudet/spline/issues",
+  "keywords": [
+    "mermaid",
+    "dot",
+    "graphviz",
+    "json-canvas",
+    "flow"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc --build --force && tsup",
+    "prepack": "node ../../scripts/legal-files.mjs . && tsup"
+  },
+  "dependencies": {
+    "@spline-ts/core": "workspace:*"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
