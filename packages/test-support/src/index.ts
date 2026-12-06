@@ -34,3 +34,4 @@ export {
   TreemapHarness,
 } from './chart-harness'
 export type { PointerOptions } from './chart-harness'
+export { DemoHarness, DemoPaneHarness } from './demo-harness'

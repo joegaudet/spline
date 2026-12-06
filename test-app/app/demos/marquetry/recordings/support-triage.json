@@ -1,0 +1,244 @@
+{
+  "format": "marquetry-recording",
+  "version": 1,
+  "source": "scripted",
+  "prompt": "Triage the support tickets: classify each new ticket, page the on-call engineer for an urgent one, else draft an answer from the docs for an agent.",
+  "chunks": [
+    {
+      "at": 420,
+      "text": "{\"op\":\"add\",\"path\":\"/sta"
+    },
+    {
+      "at": 438,
+      "text": "te/nodes/-\",\"value\":{\"id"
+    },
+    {
+      "at": 456,
+      "text": "\":\"ticket\",\"label\":\"New "
+    },
+    {
+      "at": 474,
+      "text": "support ticket\",\"kind\":\""
+    },
+    {
+      "at": 492,
+      "text": "trigger\"}}\n{\"op\":\"add\",\""
+    },
+    {
+      "at": 510,
+      "text": "path\":\"/state/nodes/-\",\""
+    },
+    {
+      "at": 528,
+      "text": "value\":{\"id\":\"classify\","
+    },
+    {
+      "at": 546,
+      "text": "\"label\":\"Classify the to"
+    },
+    {
+      "at": 564,
+      "text": "pic\",\"kind\":\"ai\"}}\n{\"op\""
+    },
+    {
+      "at": 582,
+      "text": ":\"add\",\"path\":\"/state/ed"
+    },
+    {
+      "at": 600,
+      "text": "ges/-\",\"value\":{\"id\":\"ti"
+    },
+    {
+      "at": 618,
+      "text": "cket-classify\",\"source\":"
+    },
+    {
+      "at": 636,
+      "text": "\"ticket\",\"target\":\"class"
+    },
+    {
+      "at": 654,
+      "text": "ify\"}}\n{\"op\":\"add\",\"path"
+    },
+    {
+      "at": 672,
+      "text": "\":\"/state/nodes/-\",\"valu"
+    },
+    {
+      "at": 690,
+      "text": "e\":{\"id\":\"urgent\",\"label"
+    },
+    {
+      "at": 708,
+      "text": "\":\"Is it urgent?\",\"kind\""
+    },
+    {
+      "at": 726,
+      "text": ":\"decision\"}}\n{\"op\":\"add"
+    },
+    {
+      "at": 744,
+      "text": "\",\"path\":\"/state/edges/-"
+    },
+    {
+      "at": 762,
+      "text": "\",\"value\":{\"id\":\"classif"
+    },
+    {
+      "at": 780,
+      "text": "y-urgent\",\"source\":\"clas"
+    },
+    {
+      "at": 798,
+      "text": "sify\",\"target\":\"urgent\"}"
+    },
+    {
+      "at": 816,
+      "text": "}\n{\"op\":\"add\",\"path\":\"/s"
+    },
+    {
+      "at": 834,
+      "text": "tate/nodes/-\",\"value\":{\""
+    },
+    {
+      "at": 852,
+      "text": "id\":\"page\",\"label\":\"Page"
+    },
+    {
+      "at": 870,
+      "text": " the on-call engineer\",\""
+    },
+    {
+      "at": 888,
+      "text": "kind\":\"output\"}}\n{\"op\":\""
+    },
+    {
+      "at": 906,
+      "text": "add\",\"path\":\"/state/edge"
+    },
+    {
+      "at": 924,
+      "text": "s/-\",\"value\":{\"id\":\"urge"
+    },
+    {
+      "at": 942,
+      "text": "nt-page\",\"source\":\"urgen"
+    },
+    {
+      "at": 960,
+      "text": "t\",\"target\":\"page\",\"labe"
+    },
+    {
+      "at": 978,
+      "text": "l\":\"yes\"}}\n{\"op\":\"add\",\""
+    },
+    {
+      "at": 996,
+      "text": "path\":\"/state/nodes/-\",\""
+    },
+    {
+      "at": 1014,
+      "text": "value\":{\"id\":\"draft\",\"la"
+    },
+    {
+      "at": 1032,
+      "text": "bel\":\"Draft an answer fr"
+    },
+    {
+      "at": 1050,
+      "text": "om the docs\",\"kind\":\"ai\""
+    },
+    {
+      "at": 1068,
+      "text": "}}\n{\"op\":\"add\",\"path\":\"/"
+    },
+    {
+      "at": 1086,
+      "text": "state/edges/-\",\"value\":{"
+    },
+    {
+      "at": 1104,
+      "text": "\"id\":\"urgent-draft\",\"sou"
+    },
+    {
+      "at": 1122,
+      "text": "rce\":\"urgent\",\"target\":\""
+    },
+    {
+      "at": 1140,
+      "text": "draft\",\"label\":\"no\"}}\n{\""
+    },
+    {
+      "at": 1158,
+      "text": "op\":\"add\",\"path\":\"/state"
+    },
+    {
+      "at": 1176,
+      "text": "/nodes/-\",\"value\":{\"id\":"
+    },
+    {
+      "at": 1194,
+      "text": "\"agent\",\"label\":\"Send to"
+    },
+    {
+      "at": 1212,
+      "text": " an agent\",\"kind\":\"actio"
+    },
+    {
+      "at": 1230,
+      "text": "n\"}}\n{\"op\":\"add\",\"path\":"
+    },
+    {
+      "at": 1248,
+      "text": "\"/state/edges/-\",\"value\""
+    },
+    {
+      "at": 1266,
+      "text": ":{\"id\":\"draft-agent\",\"so"
+    },
+    {
+      "at": 1284,
+      "text": "urce\":\"draft\",\"target\":\""
+    },
+    {
+      "at": 1302,
+      "text": "agent\"}}\n{\"op\":\"add\",\"pa"
+    },
+    {
+      "at": 1320,
+      "text": "th\":\"/state/nodes/-\",\"va"
+    },
+    {
+      "at": 1338,
+      "text": "lue\":{\"id\":\"reply\",\"labe"
+    },
+    {
+      "at": 1356,
+      "text": "l\":\"Reply to the custome"
+    },
+    {
+      "at": 1374,
+      "text": "r\",\"kind\":\"output\"}}\n{\"o"
+    },
+    {
+      "at": 1392,
+      "text": "p\":\"add\",\"path\":\"/state/"
+    },
+    {
+      "at": 1410,
+      "text": "edges/-\",\"value\":{\"id\":\""
+    },
+    {
+      "at": 1428,
+      "text": "agent-reply\",\"source\":\"a"
+    },
+    {
+      "at": 1446,
+      "text": "gent\",\"target\":\"reply\"}}"
+    },
+    {
+      "at": 1464,
+      "text": "\n"
+    }
+  ]
+}

@@ -191,3 +191,35 @@
 .demo-story-auto .ch-demo {
   overflow: visible;
 }
+
+/* The mode badge of a family demo: a live server, or the fallback in the page (ADR-0003). */
+.demo-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.demo-mode::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a1a1aa;
+  content: '';
+}
+
+.demo-mode[data-mode='live']::before {
+  background: #16a34a;
+}
+
+.demo-mode[data-mode='in-page']::before,
+.demo-mode[data-mode='recorded']::before {
+  background: #d97706;
+}

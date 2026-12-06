@@ -1,6 +1,7 @@
 import Component from '@glimmer/component'
 import { htmlSafe, type SafeString } from '@ember/template'
 import type Owner from '@ember/owner'
+import { isDestroying } from '@ember/destroyable'
 import { buildWaiter } from '@ember/test-waiters'
 import { modifier } from 'ember-modifier'
 import type { WithBoundArgs } from '@glint/template'
@@ -310,7 +311,16 @@ export default class Flow<
   autoFit = modifier((_element: HTMLElement, [status]: ['empty' | 'measuring' | 'ready']) => {
     if (status !== 'ready' || !this.args.fitView || this.#fitted) return
     this.#fitted = true
-    void this.api.fitView(this.args.fitViewOptions)
+    // The status gets `ready` in the ResizeObserver callback of the measure. A fit that zooms out
+    // renders more nodes, and a node element that comes in that callback has no measure in the
+    // same loop: the browser reports a ResizeObserver loop error. So the fit waits for the next
+    // frame.
+    const token: unknown = paneWaiter.beginAsync()
+    requestAnimationFrame(() => {
+      const done = () => paneWaiter.endAsync(token)
+      if (isDestroying(this)) done()
+      else void this.api.fitView(this.args.fitViewOptions).finally(done)
+    })
   })
 
   /** Gives the state the size of the pane, now and on each change. */

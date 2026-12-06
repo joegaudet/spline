@@ -1,6 +1,7 @@
 // The demos of Spline (ADR-0002). One source feeds the demo page (`/demo`), the Jig stories
 // (app/stories/demos/) and the Code tab of the marketing site. Each demo loads with `import()`
-// (decision 17): the page loads the hero first, and WebGL and ELK only for their demos.
+// (decision 17): the page loads the hero first, and WebGL and ELK only for their demos. The
+// family demos (M7) load Dovetail, Marquetry and Formwright only for their demo.
 import type { ComponentLike } from '@glint/template'
 
 /** A file of a demo, for its Code tab. */
@@ -61,6 +62,51 @@ export const DEMOS: readonly DemoInfo[] = [
     files: [
       { name: 'demo.gts', load: () => text(import('./charts/demo.gts?raw')) },
       { name: 'data.ts', load: () => text(import('./charts/data.ts?raw')) },
+    ],
+  },
+  {
+    id: 'dovetail',
+    title: 'Two users, one flow',
+    summary:
+      'Two panes edit one flow through a Dovetail document. Move, add or connect a node in one pane, and the other pane shows it.',
+    packages: ['@spline-ts/ember', '@spline-ts/core', '@dovetail-ts/core', '@dovetail-ts/server'],
+    load: () => import('./dovetail/demo.gts').then(m => m.default),
+    files: [
+      { name: 'demo.gts', load: () => text(import('./dovetail/demo.gts?raw')) },
+      { name: 'model.ts', load: () => text(import('./dovetail/model.ts?raw')) },
+      { name: 'task-node.gts', load: () => text(import('./dovetail/task-node.gts?raw')) },
+    ],
+  },
+  {
+    id: 'marquetry',
+    title: 'A flow from a prompt',
+    summary:
+      'A model streams a flow spec through Marquetry. Spline adds each node while the stream arrives, then lays out the flow.',
+    packages: [
+      '@spline-ts/ember',
+      '@spline-ts/core',
+      '@ember-marquetry/core',
+      '@ember-marquetry/ai-sdk',
+    ],
+    load: () => import('./marquetry/demo.gts').then(m => m.default),
+    files: [
+      { name: 'demo.gts', load: () => text(import('./marquetry/demo.gts?raw')) },
+      { name: 'model.ts', load: () => text(import('./marquetry/model.ts?raw')) },
+      { name: 'source.ts', load: () => text(import('./marquetry/source.ts?raw')) },
+      { name: 'step-node.gts', load: () => text(import('./marquetry/step-node.gts?raw')) },
+    ],
+  },
+  {
+    id: 'formwright',
+    title: 'Forms in the nodes',
+    summary:
+      'Each input node of a price calculator has a Formwright form. Edit a value, and the edges carry it to the total.',
+    packages: ['@spline-ts/ember', '@spline-ts/core', '@ember-formwright/ember'],
+    load: () => import('./formwright/demo.gts').then(m => m.default),
+    files: [
+      { name: 'demo.gts', load: () => text(import('./formwright/demo.gts?raw')) },
+      { name: 'nodes.gts', load: () => text(import('./formwright/nodes.gts?raw')) },
+      { name: 'model.ts', load: () => text(import('./formwright/model.ts?raw')) },
     ],
   },
 ]
