@@ -15,7 +15,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run && node --test scripts/*.test.mjs bench/*.test.mjs bench/fixtures/*.test.mjs",
+    "test": "vitest run && node --test scripts/*.test.mjs bench/*.test.mjs bench/fixtures/*.test.mjs servers/model-proxy/test/*.test.js",
     "test:ember": "pnpm --filter test-app test",
     "test:guide": "pnpm --filter docs-app test",
     "clean": "rm -rf packages/*/dist packages/*/declarations packages/*/*.tsbuildinfo test-app/dist test-app/dist-jig docs-app/dist",

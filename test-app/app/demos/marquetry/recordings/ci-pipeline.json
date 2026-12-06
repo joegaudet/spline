@@ -1,0 +1,360 @@
+{
+  "format": "marquetry-recording",
+  "version": 1,
+  "source": "scripted",
+  "prompt": "A CI pipeline for a pull request: install, lint and test in parallel, build, then deploy a preview or mark the pull request as failed.",
+  "chunks": [
+    {
+      "at": 420,
+      "text": "{\"op\":\"add\",\"path\":\"/sta"
+    },
+    {
+      "at": 438,
+      "text": "te/nodes/-\",\"value\":{\"id"
+    },
+    {
+      "at": 456,
+      "text": "\":\"pr\",\"label\":\"Pull req"
+    },
+    {
+      "at": 474,
+      "text": "uest opened\",\"kind\":\"tri"
+    },
+    {
+      "at": 492,
+      "text": "gger\"}}\n{\"op\":\"add\",\"pat"
+    },
+    {
+      "at": 510,
+      "text": "h\":\"/state/nodes/-\",\"val"
+    },
+    {
+      "at": 528,
+      "text": "ue\":{\"id\":\"install\",\"lab"
+    },
+    {
+      "at": 546,
+      "text": "el\":\"Install the package"
+    },
+    {
+      "at": 564,
+      "text": "s\",\"kind\":\"action\"}}\n{\"o"
+    },
+    {
+      "at": 582,
+      "text": "p\":\"add\",\"path\":\"/state/"
+    },
+    {
+      "at": 600,
+      "text": "edges/-\",\"value\":{\"id\":\""
+    },
+    {
+      "at": 618,
+      "text": "pr-install\",\"source\":\"pr"
+    },
+    {
+      "at": 636,
+      "text": "\",\"target\":\"install\"}}\n{"
+    },
+    {
+      "at": 654,
+      "text": "\"op\":\"add\",\"path\":\"/stat"
+    },
+    {
+      "at": 672,
+      "text": "e/nodes/-\",\"value\":{\"id\""
+    },
+    {
+      "at": 690,
+      "text": ":\"lint\",\"label\":\"Run the"
+    },
+    {
+      "at": 708,
+      "text": " linter\",\"kind\":\"action\""
+    },
+    {
+      "at": 726,
+      "text": "}}\n{\"op\":\"add\",\"path\":\"/"
+    },
+    {
+      "at": 744,
+      "text": "state/edges/-\",\"value\":{"
+    },
+    {
+      "at": 762,
+      "text": "\"id\":\"install-lint\",\"sou"
+    },
+    {
+      "at": 780,
+      "text": "rce\":\"install\",\"target\":"
+    },
+    {
+      "at": 798,
+      "text": "\"lint\"}}\n{\"op\":\"add\",\"pa"
+    },
+    {
+      "at": 816,
+      "text": "th\":\"/state/nodes/-\",\"va"
+    },
+    {
+      "at": 834,
+      "text": "lue\":{\"id\":\"test\",\"label"
+    },
+    {
+      "at": 852,
+      "text": "\":\"Run the tests\",\"kind\""
+    },
+    {
+      "at": 870,
+      "text": ":\"action\"}}\n{\"op\":\"add\","
+    },
+    {
+      "at": 888,
+      "text": "\"path\":\"/state/edges/-\","
+    },
+    {
+      "at": 906,
+      "text": "\"value\":{\"id\":\"install-t"
+    },
+    {
+      "at": 924,
+      "text": "est\",\"source\":\"install\","
+    },
+    {
+      "at": 942,
+      "text": "\"target\":\"test\"}}\n{\"op\":"
+    },
+    {
+      "at": 960,
+      "text": "\"add\",\"path\":\"/state/nod"
+    },
+    {
+      "at": 978,
+      "text": "es/-\",\"value\":{\"id\":\"bui"
+    },
+    {
+      "at": 996,
+      "text": "ld\",\"label\":\"Build the a"
+    },
+    {
+      "at": 1014,
+      "text": "pp\",\"kind\":\"action\"}}\n{\""
+    },
+    {
+      "at": 1032,
+      "text": "op\":\"add\",\"path\":\"/state"
+    },
+    {
+      "at": 1050,
+      "text": "/edges/-\",\"value\":{\"id\":"
+    },
+    {
+      "at": 1068,
+      "text": "\"lint-build\",\"source\":\"l"
+    },
+    {
+      "at": 1086,
+      "text": "int\",\"target\":\"build\"}}\n"
+    },
+    {
+      "at": 1104,
+      "text": "{\"op\":\"add\",\"path\":\"/sta"
+    },
+    {
+      "at": 1122,
+      "text": "te/edges/-\",\"value\":{\"id"
+    },
+    {
+      "at": 1140,
+      "text": "\":\"test-build\",\"source\":"
+    },
+    {
+      "at": 1158,
+      "text": "\"test\",\"target\":\"build\"}"
+    },
+    {
+      "at": 1176,
+      "text": "}\n{\"op\":\"add\",\"path\":\"/s"
+    },
+    {
+      "at": 1194,
+      "text": "tate/nodes/-\",\"value\":{\""
+    },
+    {
+      "at": 1212,
+      "text": "id\":\"green\",\"label\":\"Do "
+    },
+    {
+      "at": 1230,
+      "text": "all checks pass?\",\"kind\""
+    },
+    {
+      "at": 1248,
+      "text": ":\"decision\"}}\n{\"op\":\"add"
+    },
+    {
+      "at": 1266,
+      "text": "\",\"path\":\"/state/edges/-"
+    },
+    {
+      "at": 1284,
+      "text": "\",\"value\":{\"id\":\"build-g"
+    },
+    {
+      "at": 1302,
+      "text": "reen\",\"source\":\"build\",\""
+    },
+    {
+      "at": 1320,
+      "text": "target\":\"green\"}}\n{\"op\":"
+    },
+    {
+      "at": 1338,
+      "text": "\"add\",\"path\":\"/state/nod"
+    },
+    {
+      "at": 1356,
+      "text": "es/-\",\"value\":{\"id\":\"pre"
+    },
+    {
+      "at": 1374,
+      "text": "view\",\"label\":\"Deploy a "
+    },
+    {
+      "at": 1392,
+      "text": "preview\",\"kind\":\"action\""
+    },
+    {
+      "at": 1410,
+      "text": "}}\n{\"op\":\"add\",\"path\":\"/"
+    },
+    {
+      "at": 1428,
+      "text": "state/edges/-\",\"value\":{"
+    },
+    {
+      "at": 1446,
+      "text": "\"id\":\"green-preview\",\"so"
+    },
+    {
+      "at": 1464,
+      "text": "urce\":\"green\",\"target\":\""
+    },
+    {
+      "at": 1482,
+      "text": "preview\",\"label\":\"yes\"}}"
+    },
+    {
+      "at": 1500,
+      "text": "\n{\"op\":\"add\",\"path\":\"/st"
+    },
+    {
+      "at": 1518,
+      "text": "ate/nodes/-\",\"value\":{\"i"
+    },
+    {
+      "at": 1536,
+      "text": "d\":\"summary\",\"label\":\"Su"
+    },
+    {
+      "at": 1554,
+      "text": "mmarize the diff\",\"kind\""
+    },
+    {
+      "at": 1572,
+      "text": ":\"ai\"}}\n{\"op\":\"add\",\"pat"
+    },
+    {
+      "at": 1590,
+      "text": "h\":\"/state/edges/-\",\"val"
+    },
+    {
+      "at": 1608,
+      "text": "ue\":{\"id\":\"preview-summa"
+    },
+    {
+      "at": 1626,
+      "text": "ry\",\"source\":\"preview\",\""
+    },
+    {
+      "at": 1644,
+      "text": "target\":\"summary\"}}\n{\"op"
+    },
+    {
+      "at": 1662,
+      "text": "\":\"add\",\"path\":\"/state/n"
+    },
+    {
+      "at": 1680,
+      "text": "odes/-\",\"value\":{\"id\":\"c"
+    },
+    {
+      "at": 1698,
+      "text": "omment\",\"label\":\"Comment"
+    },
+    {
+      "at": 1716,
+      "text": " on the PR\",\"kind\":\"outp"
+    },
+    {
+      "at": 1734,
+      "text": "ut\"}}\n{\"op\":\"add\",\"path\""
+    },
+    {
+      "at": 1752,
+      "text": ":\"/state/edges/-\",\"value"
+    },
+    {
+      "at": 1770,
+      "text": "\":{\"id\":\"summary-comment"
+    },
+    {
+      "at": 1788,
+      "text": "\",\"source\":\"summary\",\"ta"
+    },
+    {
+      "at": 1806,
+      "text": "rget\":\"comment\"}}\n{\"op\":"
+    },
+    {
+      "at": 1824,
+      "text": "\"add\",\"path\":\"/state/nod"
+    },
+    {
+      "at": 1842,
+      "text": "es/-\",\"value\":{\"id\":\"fai"
+    },
+    {
+      "at": 1860,
+      "text": "led\",\"label\":\"Mark the P"
+    },
+    {
+      "at": 1878,
+      "text": "R as failed\",\"kind\":\"out"
+    },
+    {
+      "at": 1896,
+      "text": "put\"}}\n{\"op\":\"add\",\"path"
+    },
+    {
+      "at": 1914,
+      "text": "\":\"/state/edges/-\",\"valu"
+    },
+    {
+      "at": 1932,
+      "text": "e\":{\"id\":\"green-failed\","
+    },
+    {
+      "at": 1950,
+      "text": "\"source\":\"green\",\"target"
+    },
+    {
+      "at": 1968,
+      "text": "\":\"failed\",\"label\":\"no\"}"
+    },
+    {
+      "at": 1986,
+      "text": "}\n"
+    }
+  ]
+}
