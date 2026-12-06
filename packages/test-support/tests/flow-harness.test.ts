@@ -59,6 +59,12 @@ describe('FlowHarness', () => {
     await handle!.handleId.should.equal('in')
   })
 
+  it('reads the sides of the handles of a node', async () => {
+    show(FLOW)
+    const flow = new FlowHarness(dom())
+    await (await flow.nodeWithId('a')).handleSides.should.deep.equal(['right'])
+  })
+
   it('reads an edge and the two ends of its path', async () => {
     show(FLOW)
     const flow = new FlowHarness(dom())
@@ -70,6 +76,13 @@ describe('FlowHarness', () => {
       { x: 10, y: 20 },
       { x: 150, y: -10 },
     ])
+  })
+
+  it('reads the first and the last point of an edge', async () => {
+    show(FLOW)
+    const edge = await new FlowHarness(dom()).edgeWithId('e1')
+    await edge.sourcePoint.should.deep.equal({ x: 10, y: 20 })
+    await edge.targetPoint.should.deep.equal({ x: 150, y: -10 })
   })
 
   it('reads the listeners and the modifiers on the node elements from a probe', async () => {

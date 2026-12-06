@@ -52,6 +52,14 @@ describe('the React Flow reference page', () => {
     await page.close()
   })
 
+  it('mounts each node of fit-1k: they are all in the view', async () => {
+    const { page, errors } = await open()
+    await page.evaluate(() => window.__splineBench.run('fit-1k'))
+    assert.equal(await page.locator('.react-flow__node').count(), 1_000)
+    assert.deepEqual(errors, [])
+    await page.close()
+  })
+
   it('moves the first node in drag-5k', async () => {
     const { page, errors } = await open()
     await page.evaluate(() => window.__splineBench.prepare('drag-5k'))

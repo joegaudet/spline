@@ -1,6 +1,8 @@
 import Component from '@glimmer/component'
 import { htmlSafe, type SafeString } from '@ember/template'
 import type Owner from '@ember/owner'
+import { buildWaiter } from '@ember/test-waiters'
+import { modifier } from 'ember-modifier'
 import type {
   CoordinateExtent,
   EdgeBase,
@@ -14,6 +16,8 @@ import EdgeLayer from './edge-layer.gts'
 import NodeLayer from './node-layer.gts'
 import { FlowState, type FlowStateOptions } from '../flow-state.ts'
 import type { Edge, EdgeTypes, Node, NodeTypes } from '../types.ts'
+
+const paneWaiter = buildWaiter('@spline-ts/ember:pane-size')
 
 export interface FlowSignature<NodeType extends NodeBase, EdgeType extends EdgeBase> {
   Element: HTMLDivElement
@@ -40,6 +44,10 @@ export interface FlowSignature<NodeType extends NodeBase, EdgeType extends EdgeB
 /**
  * A flow: the nodes and the edges of `@nodes` and `@edges`, in a pane with a viewport. In this
  * version the flow is read-only: the pane controller (pan, zoom and the engaged nodes) is WI-5.
+ *
+ * Only the nodes and the edges that meet the view of the pane render (the culler of FlowState).
+ * The first render has no nodes: a ResizeObserver gives the size of the pane before the first
+ * paint, and the nodes in the view render then.
  */
 export default class Flow<
   NodeType extends NodeBase = Node,
@@ -83,11 +91,31 @@ export default class Flow<
     }
   }
 
-  /** `empty`, `measuring` (until each node has a size) or `ready`. */
+  /** `empty`, `measuring` (until each node in the view has a size) or `ready`. */
   get status(): 'empty' | 'measuring' | 'ready' {
-    if (this.state.nodeIds().length === 0) return 'empty'
+    if (!this.state.hasNodes) return 'empty'
     return this.state.nodesInitialized ? 'ready' : 'measuring'
   }
+
+  /** Gives the state the size of the pane, now and on each change. */
+  observePane = modifier((pane: HTMLElement) => {
+    // Tests wait for the first size: the nodes render after it.
+    let token: unknown = paneWaiter.beginAsync()
+    const settle = () => {
+      if (token === null) return
+      paneWaiter.endAsync(token)
+      token = null
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) this.state.setPaneSize(entry.contentRect.width, entry.contentRect.height)
+      settle()
+    })
+    observer.observe(pane)
+    return () => {
+      observer.disconnect()
+      settle()
+    }
+  })
 
   get viewportStyle(): SafeString {
     const { x, y, zoom } = this.state.viewport
@@ -97,7 +125,7 @@ export default class Flow<
   <template>
     {{this.sync @nodes @edges}}
     <div class='spline' data-state={{this.status}} data-test-spline-flow ...attributes>
-      <div class='spline-pane'>
+      <div class='spline-pane' {{this.observePane}}>
         <div class='spline-viewport' style={{this.viewportStyle}} data-test-spline-viewport>
           <EdgeLayer @flow={{this.state}} @edgeTypes={{@edgeTypes}} />
           <NodeLayer

@@ -2,11 +2,16 @@
 // file, so each library draws the same nodes and edges. The graph is the same on each call:
 // the random numbers come from a fixed seed.
 
-/** The scenarios, the same names on both pages. `nodes` is the size of the graph. */
+/**
+ * The scenarios, the same names on both pages. `nodes` is the size of the graph. A mount starts at
+ * zoom 1, where about 60 nodes are in the view, or at `zoom`: `fit-1k` shows all its nodes, so
+ * culling removes none and the scenario measures the render of each node.
+ */
 export const SCENARIOS = {
   'mount-1k': { nodes: 1_000, kind: 'mount' },
   'mount-5k': { nodes: 5_000, kind: 'mount' },
   'mount-10k': { nodes: 10_000, kind: 'mount' },
+  'fit-1k': { nodes: 1_000, kind: 'mount', zoom: 0.13 },
   'pan-10k': { nodes: 10_000, kind: 'pan', frames: 60 },
   'zoom-10k': { nodes: 10_000, kind: 'zoom', frames: 60 },
   'drag-5k': { nodes: 5_000, kind: 'drag', frames: 60 },

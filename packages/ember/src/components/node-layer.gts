@@ -1,7 +1,7 @@
 import Component from '@glimmer/component'
 import { modifier } from 'ember-modifier'
 import type { NodeBase, NodeChange } from '@spline-ts/core'
-import NodeWrapper from './node-wrapper.gts'
+import { nodeView } from './node-view.ts'
 import { NodeMeasurer } from '../node-measurer.ts'
 import type { FlowState } from '../flow-state.ts'
 import type { NodeTypes } from '../types.ts'
@@ -17,6 +17,13 @@ export interface NodeLayerSignature<NodeType extends NodeBase> {
 /**
  * The node elements. The layer has the only modifier: one ResizeObserver measures each node
  * element, so the nodes have none (FR-2).
+ *
+ * A node is a static node (DEC-5): a plain element with no listener and no modifier, and its node
+ * component. The layer renders it in its loop, with a helper (`nodeView`) and no component of its
+ * own: a component for each node cost more than the node element. The helper reads only the tag
+ * of its node (DEC-8), so a node renders again only when it changes. The measure does not render
+ * it again: `@width` and `@height` read the size tag. The template has no white space between its
+ * tags: Glimmer makes a text node for each, in each node.
  */
 export default class NodeLayer<NodeType extends NodeBase> extends Component<
   NodeLayerSignature<NodeType>
@@ -36,7 +43,26 @@ export default class NodeLayer<NodeType extends NodeBase> extends Component<
   <template>
     <div class='spline-nodes' {{this.measure}}>
       {{~#each this.ids key='@identity' as |id|~}}
-        <NodeWrapper @flow={{@flow}} @id={{id}} @nodeTypes={{@nodeTypes}} />
+        {{~#let (nodeView @flow id @nodeTypes) as |view|~}}
+          {{~#if view~}}
+            <div
+              class={{view.className}}
+              style={{view.style}}
+              data-id={{id}}
+              data-test-spline-node
+            ><view.Component
+                @node={{view.node}}
+                @id={{id}}
+                @data={{view.node.data}}
+                @type={{view.type}}
+                @selected={{view.selected}}
+                @sourcePosition={{view.sourcePosition}}
+                @targetPosition={{view.targetPosition}}
+                @width={{view.size.width}}
+                @height={{view.size.height}}
+              /></div>
+          {{~/if~}}
+        {{~/let~}}
       {{~/each~}}
     </div>
   </template>

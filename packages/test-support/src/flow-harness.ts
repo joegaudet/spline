@@ -98,7 +98,7 @@ export class NodeHarness extends SplineHarness {
     return translateOf((await this.self.attribute('style')) ?? '')
   }
 
-  /** True when the node shows: the node layer shows a node when it has measured it. */
+  /** True when the node element is visible. */
   async isVisible(): Promise<boolean> {
     return this.self.isVisible()
   }
@@ -106,6 +106,11 @@ export class NodeHarness extends SplineHarness {
   /** The handles of the node. */
   async handles(): Promise<HandleHarness[]> {
     return this.handle.all()
+  }
+
+  /** The side of each handle of the node, in order: `top`, `right`, `bottom` or `left`. */
+  async handleSides(): Promise<(string | null)[]> {
+    return this.handle.map(handle => handle.position())
   }
 }
 
@@ -139,6 +144,18 @@ export class EdgeHarness extends SplineHarness {
       { x: x1!, y: y1! },
       { x: x2!, y: y2! },
     ]
+  }
+
+  /** The first point of the path, in flow units: the end at the source. */
+  async sourcePoint(): Promise<Point> {
+    const [start] = await this.ends()
+    return start
+  }
+
+  /** The last point of the path, in flow units: the end at the target. */
+  async targetPoint(): Promise<Point> {
+    const [, end] = await this.ends()
+    return end
   }
 }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { SCENARIOS, dragPath, makeGraph, viewportAt } from './graph.mjs'
+import { NODE, SCENARIOS, dragPath, makeGraph, viewportAt } from './graph.mjs'
 
 test('the graph of a scenario has its node count, unique ids, and edges between its nodes', () => {
   const { nodes, edges } = makeGraph(5_000)
@@ -28,4 +28,13 @@ test('each scenario has a size, and the moves start where the page starts', () =
   const path = dragPath({ x: 10, y: 20 }, 60)
   assert.equal(path.length, 61)
   assert.deepEqual(path[0], { x: 10, y: 20 })
+})
+
+test('fit-1k shows each node of its graph in the page of the bench (1280 by 720)', () => {
+  const { nodes, zoom } = SCENARIOS['fit-1k']
+  const graph = makeGraph(nodes)
+  const right = Math.max(...graph.nodes.map(node => node.position.x)) + NODE.width
+  const bottom = Math.max(...graph.nodes.map(node => node.position.y)) + NODE.height
+  assert.ok(right * zoom <= 1_280, `${right * zoom} px wide`)
+  assert.ok(bottom * zoom <= 720, `${bottom * zoom} px high`)
 })
