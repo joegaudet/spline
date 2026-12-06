@@ -9,3 +9,31 @@
 .playground {
   height: 100vh;
 }
+
+.playground-charts {
+  /* The Spline palette for the chart tokens of Joinery: magenta first. */
+  --chart-1: #db2777;
+  --chart-2: #0ea5e9;
+  --chart-3: #14b8a6;
+  --chart-4: #f59e0b;
+  --chart-5: #8b5cf6;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 24px;
+  padding: 16px;
+}
+
+.dark .playground-charts {
+  --chart-1: #f472b6;
+  --chart-2: #38bdf8;
+  --chart-3: #2dd4bf;
+  --chart-4: #fbbf24;
+  --chart-5: #a78bfa;
+}
+
+.dark body,
+.dark .playground-charts {
+  background: #0b0b10;
+  color: #f4f4f5;
+}

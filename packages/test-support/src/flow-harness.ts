@@ -11,6 +11,7 @@ import type { BoundingBox, Query } from '@harnessed-ts/core'
 import type { ElementProbe, RenderTreeNode } from './element-probe'
 import {
   drag,
+  settle,
   focusedNodeId,
   hover,
   moveTo,
@@ -624,5 +625,42 @@ export class FlowHarness extends SplineHarness {
   /** The id of the node with focus, or null. */
   async focusedNodeId(): Promise<string | null> {
     return focusedNodeId()
+  }
+
+  @ByTestId('spline-lod') private accessor lod!: Query
+
+  /**
+   * The state of the level of detail layer: `off` or `on`. The layer loads its renderer with
+   * `import()`, which no test waiter tracks: the harness waits while it is `loading` (5 s at
+   * most).
+   */
+  async lodState(): Promise<string> {
+    const started = Date.now()
+    while (
+      !(await this.lod.isAbsent()) &&
+      (await this.lod.attribute('data-state')) === 'loading' &&
+      Date.now() - started < 5000
+    )
+      await settle()
+    if (await this.lod.isAbsent()) return 'off'
+    const state = (await this.lod.attribute('data-state')) ?? 'off'
+    if (state === 'error')
+      throw new Error(`the level of detail layer failed: ${await this.lod.attribute('data-error')}`)
+    return state
+  }
+
+  /** The boxes that the level of detail layer draws. */
+  async lodBoxes(): Promise<number> {
+    return Number((await this.lod.attribute('data-boxes')) ?? 0)
+  }
+
+  /** The edges that the level of detail layer draws (a curve of line segments for each). */
+  async lodEdges(): Promise<number> {
+    return Number((await this.lod.attribute('data-edges')) ?? 0)
+  }
+
+  /** The renderer of the level of detail layer: `webgl2` or `canvas2d`. */
+  async lodRenderer(): Promise<string | null> {
+    return this.lod.attribute('data-renderer')
   }
 }

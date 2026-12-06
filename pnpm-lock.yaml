@@ -415,6 +415,9 @@ importers:
       '@spline-ts/core':
         specifier: workspace:*
         version: link:../core
+      '@spline-ts/webgl':
+        specifier: workspace:*
+        version: link:../webgl
       decorator-transforms:
         specifier: ^2.4.0
         version: 2.4.0(@babel/core@7.29.17(supports-color@7.2.0))
