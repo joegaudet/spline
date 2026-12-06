@@ -8,6 +8,7 @@ import { ember } from '@harnessed-ts/ember'
 import { Flow, type Edge, type FlowApi, type Node } from '@spline-ts/ember'
 import { updateEdges, updateNodes, type EdgeChange, type NodeChange } from '@spline-ts/core'
 import { layout } from '@spline-ts/layout'
+import { dag } from '@spline-ts/layout/dag'
 import { FlowHarness, watch } from '@spline-ts/test-support'
 import { a11yAuditChecked } from '../helpers/a11y-audit-checked'
 
@@ -65,7 +66,7 @@ module('Ember | Flow layout', function (hooks) {
     const flow = new FlowHarness(ember())
     await flow.state.should.equal('ready')
     await watch(ember(), app.overlaps).value.should.equal(true)
-    const result = await layout(app.nodes, app.edges, { engine: 'dag', direction: 'RIGHT' })
+    const result = await layout(app.nodes, app.edges, { engine: dag, direction: 'RIGHT' })
     await app.api!.applyLayout(result, { duration: 80 })
     await watch(ember(), app.overlaps).value.should.equal(false)
     await watch(ember(), () => app.calls).value.should.equal(1)

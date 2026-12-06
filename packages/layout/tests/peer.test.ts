@@ -1,8 +1,9 @@
 // The optional peers: each loads on the first call, and a missing one gives a clear error.
 import { describe, expect, it } from 'vitest'
-import { MissingPeerError, type LayoutEngine } from '@spline-ts/layout'
+import { MissingPeerError } from '@spline-ts/layout'
+import { elk } from '@spline-ts/layout/elk'
 import { loadPeer } from '../src/peer'
-import { ENGINES } from '../src/engines'
+import { layoutElk } from '../src/engines/elk'
 import { chain } from './graphs'
 
 const notFound = (name: string) => () =>
@@ -39,18 +40,14 @@ describe('loadPeer()', () => {
   })
 })
 
-describe.each<[LayoutEngine, string]>([
-  ['elk', 'elkjs'],
-  ['dag', 'd3-dag'],
-  ['tree', 'd3-hierarchy'],
-  ['force', 'd3-force'],
-])('the %s engine without its peer', (engine, name) => {
-  it(`throws an error that names ${name}`, async () => {
+// The d3 engines import their peer statically: the bundler of the app reports a missing peer.
+// ELK loads elkjs with `import()` on the main thread, so a missing elkjs throws at run time.
+describe('the elk engine on the main thread without elkjs', () => {
+  it('throws an error that names elkjs', async () => {
     const { nodes, edges } = chain()
-    const run = ENGINES[engine]
-    const missing = { importer: notFound(name), key: `missing-${name}-${Math.random()}` }
-    await expect(run(nodes, edges, { engine }, missing)).rejects.toThrow(
-      new RegExp(`npm install ${name}`),
+    const missing = { importer: notFound('elkjs'), key: `missing-elkjs-${Math.random()}` }
+    await expect(layoutElk(nodes, edges, { engine: elk, worker: false }, missing)).rejects.toThrow(
+      /npm install elkjs/,
     )
   })
 })

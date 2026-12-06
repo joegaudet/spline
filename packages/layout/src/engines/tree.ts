@@ -1,14 +1,9 @@
 // The d3-hierarchy adapter (ISC): a tidy tree of the top nodes.
-import type * as D3Hierarchy from 'd3-hierarchy'
+import * as d3 from 'd3-hierarchy'
 import type { XYPosition } from '@spline-ts/core'
 import { acyclic, emptyResult, frameSize, fromCenters, orient, resolve, topLevel } from '../graph'
-import { loadPeer, type Peer } from '../peer'
+import { syncEngine } from './sync'
 import type { LayoutEdge, LayoutNode, LayoutOptions, LayoutResult } from '../types'
-
-type HierarchyModule = typeof D3Hierarchy
-
-const PACKAGE = 'd3-hierarchy'
-const importHierarchy = (): Promise<HierarchyModule> => import('d3-hierarchy')
 
 /** The id of the virtual root above the roots of the graph. */
 const ROOT = '\u0000root'
@@ -22,14 +17,11 @@ interface Row {
  * Lays out the top nodes as a tidy tree. The parent of a node is the source of its first edge;
  * the other edges and the edges of a cycle do not count. The roots go under a virtual root.
  */
-export async function layoutTree(
+export function layoutTree(
   nodes: readonly LayoutNode[],
   edges: readonly LayoutEdge[],
   options: LayoutOptions,
-  peer?: Peer<HierarchyModule>,
-): Promise<LayoutResult> {
-  options.signal?.throwIfAborted()
-  const d3 = await loadPeer(PACKAGE, peer?.importer ?? importHierarchy, peer?.key)
+): LayoutResult {
   options.signal?.throwIfAborted()
   const flat = topLevel(nodes, edges)
   if (flat.nodes.length === 0) return emptyResult()
@@ -67,3 +59,6 @@ export async function layoutTree(
   })
   return fromCenters(flat.nodes, centers)
 }
+
+/** The d3-hierarchy engine (ISC): a tidy tree. */
+export const tree = syncEngine('tree', layoutTree)
