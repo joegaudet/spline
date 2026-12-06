@@ -13,7 +13,25 @@
       "group": "plan"
     }
   },
-  "published": {},
+  "published": {
+    "tree": {
+      "url": "https://claude.ai/artifact/LaPpMxgDor9nupJkRKQjVP",
+      "hash": "13af0c27d0e94882ee60fd79fe0e6f8f1ad315b08d12c9a93121a2f3ddaeb766",
+      "pages": {
+        "prd/2026-12-06-spline-plan": "30ceee2d58b642e9a4a21fbad67b684dd1d9541ed2539b3410e77655cde7d929",
+        "prd/index": "95488a098f0940c51e1ea6f8a9a013e8af7fbfacee50f049ceccbf38f8656ac3",
+        "tree": "be077f1f550ce7799cbbabdb4cb1d68080720f754faf9a82148f69d9a1ea35c6"
+      },
+      "assets": [
+        "c283cf60b06a-mermaid.LICENSE.txt",
+        "dfe3fcdfc033.css",
+        "eb8b5bcee4ad.js"
+      ],
+      "root": "ec5b049c11bcba305e933f7716a2cbd6b7b09a2a55a7f1c35455911e0bed6023",
+      "cli": "0.5.0",
+      "mode": "cdn"
+    }
+  },
   "up": {
     "title": "Ember Workbench",
     "url": "https://ember-workbench.dev/knowledge-base/"
