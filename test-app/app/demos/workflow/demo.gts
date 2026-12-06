@@ -31,6 +31,9 @@ const nodeTypes = { step: WorkflowNode }
 const reducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/** A phone: the workflow starts in one column, and the palette is under the flow. */
+const narrow = () => typeof matchMedia === 'function' && matchMedia('(width <= 640px)').matches
+
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
 export interface WorkflowDemoSignature {
@@ -45,16 +48,16 @@ export interface WorkflowDemoSignature {
 }
 
 export default class WorkflowDemo extends Component<WorkflowDemoSignature> {
-  @tracked nodes: Step[] = initialSteps()
+  @tracked nodes: Step[] = initialSteps(narrow())
   @tracked edges: Edge[] = initialEdges()
   @tracked running = false
 
   palette = PALETTE
   grid: [number, number] = [20, 20]
   /** Room on the left for the palette, and at the top for the toolbar. */
-  fit: FitViewOptions = {
-    padding: { top: '60px', left: '150px', right: '30px', bottom: '30px' },
-  }
+  fit: FitViewOptions = narrow()
+    ? { padding: { top: '100px', left: '16px', right: '16px', bottom: '80px' } }
+    : { padding: { top: '60px', left: '150px', right: '30px', bottom: '30px' } }
 
   get snap(): boolean {
     return this.args.snapToGrid ?? true
@@ -140,7 +143,7 @@ export default class WorkflowDemo extends Component<WorkflowDemoSignature> {
   }
 
   reset = (flow: FlowApi<Step>) => {
-    this.nodes = initialSteps()
+    this.nodes = initialSteps(narrow())
     this.edges = initialEdges()
     flow.clearHistory()
     void flow.fitView()

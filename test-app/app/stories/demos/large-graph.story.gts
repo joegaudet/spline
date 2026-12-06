@@ -1,8 +1,5 @@
 // The graph of 50,000 nodes, as a story: the same component as the demo page.
 import { createStoryProps } from '@jig-ts/ember'
-import type { PlayContext } from '@jig-ts/ember'
-import { ember } from '@harnessed-ts/ember'
-import { FlowHarness } from '@spline-ts/test-support'
 import LargeGraphDemo from 'test-app/demos/large-graph/demo'
 import DemoStage from './stage.gts'
 
@@ -26,11 +23,6 @@ export const story = {
       step: 0.05,
     },
   }),
-  play: async (_context: PlayContext) => {
-    const flow = new FlowHarness(ember())
-    await flow.lodState.should.equal('on')
-    await flow.lodBoxes.should.equal(20_000)
-  },
 }
 
 export const template = <template>

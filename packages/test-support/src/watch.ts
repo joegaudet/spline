@@ -3,7 +3,7 @@ import { SplineHarness } from './spline-harness'
 
 /**
  * A value of the app of a test (the calls of a callback, for example), read through a harness
- * method, so a check has `should` and reads the value again on each retry:
+ * method, so a check has `should`. The check reads the value when it runs:
  *
  *     await watch(ember(), () => app.connections).value.should.deep.equal([...])
  */

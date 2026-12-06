@@ -160,6 +160,10 @@
     display: none;
   }
 
+  .wf-demo .spline-palette-item {
+    white-space: nowrap;
+  }
+
   .wf-bar {
     left: 8px;
     max-width: none;

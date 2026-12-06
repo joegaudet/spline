@@ -112,8 +112,28 @@ const step = (id: string, kind: string, x: number, y: number, detail: string): S
   data: { kind, label: KINDS[kind]!.title, detail, status: 'idle' },
 })
 
+/** The places of the first workflow on a narrow screen: one column that goes down. */
+const NARROW: Record<string, [number, number]> = {
+  hook: [0, 0],
+  fetch: [60, 100],
+  big: [0, 200],
+  sum: [60, 300],
+  tag: [-160, 340],
+  mail: [0, 420],
+  chat: [120, 500],
+}
+
 /** The first workflow: an order webhook, a filter, a summary, and two messages. */
-export function initialSteps(): Step[] {
+export function initialSteps(narrow = false): Step[] {
+  const steps = wide()
+  if (!narrow) return steps
+  return steps.map(s => {
+    const [x, y] = NARROW[s.id] ?? [s.position.x, s.position.y]
+    return { ...s, position: { x, y } }
+  })
+}
+
+function wide(): Step[] {
   return [
     step('hook', 'webhook', 0, 120, 'POST /orders'),
     step('fetch', 'http', 260, 120, 'GET /customers/:id'),

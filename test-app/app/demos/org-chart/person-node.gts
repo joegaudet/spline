@@ -11,7 +11,11 @@ const initials = (name: string) =>
     .join('')
 
 const PersonNode: TOC<{ Args: NodeProps<Person> }> = <template>
-  <Handle @type="target" @position="top" @isConnectable={{false}} />
+  <Handle
+    @type="target"
+    @position={{if @targetPosition @targetPosition "top"}}
+    @isConnectable={{false}}
+  />
   <div class="oc-person" data-team={{@data.team}}>
     <span class="oc-avatar" aria-hidden="true">{{initials @data.label}}</span>
     <span class="oc-text">
@@ -24,11 +28,19 @@ const PersonNode: TOC<{ Args: NodeProps<Person> }> = <template>
         class="oc-toggle nodrag"
         data-spline-action="toggle-reports"
         aria-expanded={{if @data.collapsed "false" "true"}}
-        aria-label="{{if @data.collapsed 'Show' 'Hide'}} the {{@data.reports}} reports of {{@data.label}}"
+        aria-label="{{if
+          @data.collapsed
+          'Show'
+          'Hide'
+        }} the {{@data.reports}} reports of {{@data.label}}"
       >{{if @data.collapsed "+" "−"}}{{@data.reports}}</button>
     {{/if}}
   </div>
-  <Handle @type="source" @position="bottom" @isConnectable={{false}} />
+  <Handle
+    @type="source"
+    @position={{if @sourcePosition @sourcePosition "bottom"}}
+    @isConnectable={{false}}
+  />
 </template>
 
 export default PersonNode

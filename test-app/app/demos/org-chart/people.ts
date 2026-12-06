@@ -42,7 +42,8 @@ const PEOPLE: [id: string, name: string, title: string, team: string, manager?: 
 
 export function people(): { nodes: Person[]; edges: Edge[] } {
   const reports = new Map<string, number>()
-  for (const [, , , , manager] of PEOPLE) if (manager) reports.set(manager, (reports.get(manager) ?? 0) + 1)
+  for (const [, , , , manager] of PEOPLE)
+    if (manager) reports.set(manager, (reports.get(manager) ?? 0) + 1)
   const nodes: Person[] = PEOPLE.map(([id, label, title, team]) => ({
     id,
     type: 'person',

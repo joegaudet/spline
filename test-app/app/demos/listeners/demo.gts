@@ -7,7 +7,7 @@ import { on } from '@ember/modifier'
 import { modifier } from 'ember-modifier'
 import type { TOC } from '@ember/component/template-only'
 import { Flow, Handle, NodeToolbar, type Edge, type Node, type NodeProps } from '@spline-ts/ember'
-import { updateNodes, type NodeChange } from '@spline-ts/core'
+import { addEdge, updateNodes, type Connection, type NodeChange } from '@spline-ts/core'
 import { ListenerCount } from './probe.ts'
 import './listeners.css'
 
@@ -38,7 +38,7 @@ export default class ListenersDemo extends Component {
     position: { x: (i % 3) * 220, y: Math.floor(i / 3) * 110 },
     data: { label },
   }))
-  edges: Edge[] = LABELS.slice(1).map((_, i) => ({
+  @tracked edges: Edge[] = LABELS.slice(1).map((_, i) => ({
     id: `e${i}`,
     source: `n${i}`,
     target: `n${i + 1}`,
@@ -48,6 +48,7 @@ export default class ListenersDemo extends Component {
   @tracked handles = 0
 
   onNodesChange = (changes: NodeChange<Item>[]) => (this.nodes = updateNodes(this.nodes, changes))
+  onConnect = (connection: Connection) => (this.edges = addEdge(connection, this.edges))
 
   measure = modifier((element: HTMLElement) => {
     const probe = new ListenerCount(() => this.#update(element, probe))
@@ -77,6 +78,7 @@ export default class ListenersDemo extends Component {
         @edges={{this.edges}}
         @nodeTypes={{nodeTypes}}
         @onNodesChange={{this.onNodesChange}}
+        @onConnect={{this.onConnect}}
         @fitView={{true}}
         @ariaLabel="Nodes with no listener"
       />

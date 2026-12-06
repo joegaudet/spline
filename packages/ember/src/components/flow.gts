@@ -1,7 +1,7 @@
 import Component from '@glimmer/component'
 import { htmlSafe, type SafeString } from '@ember/template'
 import type Owner from '@ember/owner'
-import { buildWaiter } from '@ember/test-waiters'
+import { buildWaiter, waitForPromise } from '@ember/test-waiters'
 import { modifier } from 'ember-modifier'
 import type { WithBoundArgs } from '@glint/template'
 import {
@@ -734,7 +734,9 @@ export default class Flow<
       ungroupSelection: () => flow.editor.ungroupSelection(),
       toggleCollapse: id => flow.editor.toggleCollapse(id),
       uniqueId: base => flow.editor.uniqueId(base),
-      applyLayout: (result, options) => flow.#animateLayout(result, options?.duration ?? 300),
+      // A test waiter: `settled()` waits for the end of the animation.
+      applyLayout: (result, options) =>
+        waitForPromise(flow.#animateLayout(result, options?.duration ?? 300)),
     }
   }
 

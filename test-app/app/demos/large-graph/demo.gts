@@ -2,6 +2,7 @@
 // (the level of detail layer, WI-7). Zoom in: the nodes in the view mount as DOM, and the others
 // stay on the canvas. The panel shows how many nodes the DOM has.
 import Component from '@glimmer/component'
+import { cached } from '@glimmer/tracking'
 import { Flow, type Edge, type FlowApi, type Node } from '@spline-ts/ember'
 import { makeGraph, type ServiceData } from './graph.ts'
 import './large-graph.css'
@@ -18,13 +19,10 @@ export interface LargeGraphSignature {
 const numberFormat = new Intl.NumberFormat('en')
 
 export default class LargeGraphDemo extends Component<LargeGraphSignature> {
-  #graph: { count: number; graph: ReturnType<typeof makeGraph> } | null = null
-
   /** The graph, made again only when the count changes. */
+  @cached
   get graph(): ReturnType<typeof makeGraph> {
-    const count = this.args.count ?? 50_000
-    if (this.#graph?.count !== count) this.#graph = { count, graph: makeGraph(count) }
-    return this.#graph.graph
+    return makeGraph(this.args.count ?? 50_000)
   }
 
   get threshold(): number {

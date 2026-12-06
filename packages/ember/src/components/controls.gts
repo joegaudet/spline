@@ -23,8 +23,11 @@ export interface ControlsSignature {
     fitViewOptions?: FitViewOptions
     /** The accessible name of the group. Default "Flow controls". */
     ariaLabel?: string
-    /** Called after the lock changes, with the new value. */
-    onInteractiveChange?: (locked: boolean) => void
+    /**
+     * Called after the lock button changes the flow, with true when the user can edit the flow
+     * again (as `onInteractiveChange` of React Flow), and false when the flow is locked.
+     */
+    onInteractiveChange?: (interactive: boolean) => void
   }
   /** More buttons, after the built-in buttons. */
   Blocks: { default: [] }
@@ -99,7 +102,7 @@ export default class Controls extends Component<ControlsSignature> {
       case 'lock': {
         const locked = !flow.state.locked
         flow.state.setLocked(locked)
-        this.args.onInteractiveChange?.(locked)
+        this.args.onInteractiveChange?.(!locked)
         break
       }
     }

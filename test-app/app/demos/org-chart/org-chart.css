@@ -39,10 +39,18 @@
   font-weight: 700;
 }
 
-.oc-person[data-team='Engineering'] .oc-avatar { background: #0369a1; }
-.oc-person[data-team='Product'] .oc-avatar { background: #6d28d9; }
-.oc-person[data-team='Finance'] .oc-avatar { background: #0f766e; }
-.oc-person[data-team='Operations'] .oc-avatar { background: #b45309; }
+.oc-person[data-team='Engineering'] .oc-avatar {
+  background: #0369a1;
+}
+.oc-person[data-team='Product'] .oc-avatar {
+  background: #6d28d9;
+}
+.oc-person[data-team='Finance'] .oc-avatar {
+  background: #0f766e;
+}
+.oc-person[data-team='Operations'] .oc-avatar {
+  background: #b45309;
+}
 
 .oc-text {
   display: flex;

@@ -40,6 +40,28 @@ export const DEMOS: readonly DemoInfo[] = [
     ],
   },
   {
+    id: 'org-chart',
+    title: 'Org chart',
+    summary:
+      'A tree layout. Hide or show the people under a manager, and the tree moves to its new layout.',
+    packages: ['@spline-ts/ember', '@spline-ts/layout'],
+    load: () => import('./org-chart/demo.gts').then(m => m.default),
+    files: [
+      { name: 'demo.gts', load: () => text(import('./org-chart/demo.gts?raw')) },
+      { name: 'person-node.gts', load: () => text(import('./org-chart/person-node.gts?raw')) },
+      { name: 'people.ts', load: () => text(import('./org-chart/people.ts?raw')) },
+    ],
+  },
+  {
+    id: 'pipeline',
+    title: 'Data pipeline from Mermaid',
+    summary:
+      'Edit the Mermaid text of a DAG. ELK lays it out in a worker, and the nodes move to their new places.',
+    packages: ['@spline-ts/ember', '@spline-ts/io', '@spline-ts/layout'],
+    load: () => import('./pipeline/demo.gts').then(m => m.default),
+    files: [{ name: 'demo.gts', load: () => text(import('./pipeline/demo.gts?raw')) }],
+  },
+  {
     id: 'large-graph',
     title: 'A graph of 50,000 nodes',
     summary:

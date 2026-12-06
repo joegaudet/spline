@@ -2,6 +2,7 @@
 // in a worker (@spline-ts/layout/elk). Edit the text and apply it: the nodes move to the new
 // layout in an animation. A syntax error shows its line and column, and the flow does not change.
 import Component from '@glimmer/component'
+import { waitForPromise } from '@ember/test-waiters'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
@@ -25,7 +26,7 @@ const SOURCE = `flowchart LR
 
 export interface PipelineSignature {
   Args: {
-    /** `RIGHT` (default) or `DOWN`. */
+    /** `RIGHT` or `DOWN`. The default is `RIGHT`, and `DOWN` on a narrow screen. */
     direction?: 'RIGHT' | 'DOWN'
   }
 }
@@ -41,8 +42,10 @@ export default class PipelineDemo extends Component<PipelineSignature> {
 
   constructor(owner: unknown, args: PipelineSignature['Args']) {
     super(owner as never, args)
-    this.direction = args.direction ?? 'RIGHT'
-    void this.apply()
+    // A phone is tall: the default there is top down.
+    const narrow = typeof matchMedia === 'function' && matchMedia('(width <= 640px)').matches
+    this.direction = args.direction ?? (narrow ? 'DOWN' : 'RIGHT')
+    void waitForPromise(this.apply())
   }
 
   onNodesChange = (changes: NodeChange<Node>[]) => (this.nodes = updateNodes(this.nodes, changes))
@@ -57,7 +60,7 @@ export default class PipelineDemo extends Component<PipelineSignature> {
 
   setDirection = (direction: 'RIGHT' | 'DOWN') => {
     this.direction = direction
-    void this.apply()
+    void waitForPromise(this.apply())
   }
 
   /** Imports the text, lays it out, and moves the nodes. */
@@ -93,7 +96,10 @@ export default class PipelineDemo extends Component<PipelineSignature> {
     })
     const edges = imported.edges.map(edge => ({ ...edge, type: 'smoothstep' }))
     if (!this.ready || !this.#flow) {
-      this.nodes = sized.map(node => ({ ...node, position: result.positions.get(node.id) ?? node.position }))
+      this.nodes = sized.map(node => ({
+        ...node,
+        position: result.positions.get(node.id) ?? node.position,
+      }))
       this.edges = edges
       this.ready = true
       return
@@ -141,7 +147,7 @@ export default class PipelineDemo extends Component<PipelineSignature> {
             as |flow|
           >
             {{this.keep flow}}
-            <flow.Background @variant="lines" />
+            <flow.Background @variant="dots" />
             <flow.Controls />
           </Flow>
         {{/if}}
@@ -151,6 +157,6 @@ export default class PipelineDemo extends Component<PipelineSignature> {
 
   submit = (event: Event) => {
     event.preventDefault()
-    void this.apply()
+    void waitForPromise(this.apply())
   }
 }
