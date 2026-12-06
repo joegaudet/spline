@@ -63,6 +63,26 @@ export const DEMOS: readonly DemoInfo[] = [
       { name: 'data.ts', load: () => text(import('./charts/data.ts?raw')) },
     ],
   },
+  {
+    id: 'listeners',
+    title: 'No listener on a static node',
+    summary:
+      'A static node has no event listener. Hover or tap a node: its toolbar mounts with its listeners, and goes when you move away.',
+    packages: ['@spline-ts/ember'],
+    load: () => import('./listeners/demo.gts').then(m => m.default),
+    files: [
+      { name: 'demo.gts', load: () => text(import('./listeners/demo.gts?raw')) },
+      { name: 'probe.ts', load: () => text(import('./listeners/probe.ts?raw')) },
+    ],
+  },
+  {
+    id: 'packages',
+    title: 'The packages of Spline',
+    summary: 'Each package is a node, and each dependency an edge. Spline draws the map.',
+    packages: ['@spline-ts/ember'],
+    load: () => import('./packages/demo.gts').then(m => m.default),
+    files: [{ name: 'demo.gts', load: () => text(import('./packages/demo.gts?raw')) }],
+  },
 ]
 
 export function demoById(id: string): DemoInfo | undefined {
