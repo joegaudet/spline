@@ -39,6 +39,7 @@ has only the mount scenarios: pan and zoom come with WI-5, the drag with WI-8.
 | `mount-1k`  | 1,000  | Mount the flow, then two frames.                     |
 | `mount-5k`  | 5,000  | The same.                                            |
 | `mount-10k` | 10,000 | The same.                                            |
+| `fit-1k`    | 1,000  | Mount at zoom 0.13: each node is in the view.        |
 | `pan-10k`   | 10,000 | 60 frames of pan. `prepare` mounts the flow.         |
 | `zoom-10k`  | 10,000 | 60 frames of zoom out, from 1 to 0.3.                |
 | `drag-5k`   | 5,000  | Drag the first node for 60 frames, one move a frame. |
