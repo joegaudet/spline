@@ -93,3 +93,62 @@ Flow yields an instance API: `fitView`, `zoomIn`, `zoomOut`, `zoomTo`, `setViewp
 `toObject`. `@fitView` fits the view once, when the nodes have their sizes.
 
 The flow fills its parent: give the parent a size.
+
+## Background, Controls and MiniMap (WI-17)
+
+Flow yields its parts with the flow bound. Put them in the block of Flow:
+
+```gts
+<template>
+  <Flow @nodes={{@nodes}} @edges={{@edges}} as |flow|>
+    <flow.Background @variant='dots' />
+    <flow.Controls />
+    <flow.MiniMap @pannable={{true}} @zoomable={{true}} />
+  </Flow>
+</template>
+```
+
+The package also exports `Background`, `Controls` and `MiniMap`. Use them with `@flow`, the
+yielded API: `<Background @flow={{flow}} />`. The parts add no listener to a node element
+(FR-2).
+
+- **Background.** An SVG pattern under the pane. It moves with the pan and the zoom.
+  - `@variant`: `dots` (the default), `lines` (a grid) or `cross`.
+  - `@gap`: the space between two marks in flow units, or `[x, y]`. Default 20.
+  - `@size`: the size of a mark. Default 1, and 6 for `cross`.
+  - `@lineWidth`: the width of a line. Default 1.
+  - `@color`: the color of the marks. Default: the token `--spline-background-pattern`.
+  - `@offset`: moves the pattern, in flow units, or `[x, y]`. Default 0.
+- **Controls.** A group of buttons: zoom in, zoom out, fit view and lock.
+  - Each button is a `<button type="button">` with an accessible name and an SVG icon.
+  - Zoom in is disabled at `@maxZoom` of Flow. Zoom out is disabled at `@minZoom`.
+  - The fit view button calls `fitView(@fitViewOptions)`.
+  - The lock button is a toggle (`aria-pressed`). When the lock is on, the user cannot drag,
+    connect or select. `@onInteractiveChange` gets the new value. `flow.state.locked` has it.
+  - `@position`: `bottom-left` (the default), `top-left`, `top-right` or `bottom-right`.
+  - `@showZoom`, `@showFitView` and `@showInteractive` remove buttons. The block adds buttons.
+  - A tap with a finger acts at once, on `pointerup`. A press on a button does not pan.
+- **MiniMap.** All the nodes as rects, also the nodes out of the view. A mask shows the view.
+  - `@pannable`: a drag on the minimap pans the flow. `@inversePan` turns the direction.
+  - `@zoomable`: the wheel on the minimap zooms the flow. `@zoomStep` sets the step. Default 10.
+  - `@nodeColor` and `@nodeStrokeColor`: a color, or a function of the node.
+  - `@nodeBorderRadius`, `@nodeStrokeWidth`, `@maskColor` and `@maskStrokeColor`.
+  - `@ariaLabel`: the accessible name. Default "Mini map".
+  - `@position`: `bottom-right` (the default) or another corner. `@width` and `@height` set the
+    size. Default 200 by 150 pixels.
+  - A node rect reads only the tags of its node. The mask reads the viewport tag. So a pan
+    renders only the mask.
+
+### Themes
+
+The parts use custom properties on `.spline`. The `.dark` scheme changes them. The controls use
+the tokens of Joinery when the page has them (`--background`, `--foreground`, `--border`,
+`--muted`, `--ring` and `--radius`), so they look like the outline buttons of Joinery. Without
+Joinery, they use their own values. Change these properties to change the look:
+`--spline-background-pattern`, `--spline-panel-background`, `--spline-panel-color`,
+`--spline-panel-border`, `--spline-panel-hover`, `--spline-panel-ring`,
+`--spline-panel-radius`, `--spline-minimap-background`, `--spline-minimap-node`,
+`--spline-minimap-node-stroke`, `--spline-minimap-mask` and `--spline-minimap-mask-stroke`.
+
+The `padding` of `FitViewOptions` is pixels (`'20px'`), a part of the pane (`'10%'`), or an
+object with a value for each side.

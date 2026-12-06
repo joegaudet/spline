@@ -32,7 +32,7 @@ class Playground extends Component {
   onConnect = (connection: Connection) => (this.edges = addEdge(connection, this.edges))
 
   <template>
-    <main class='playground'>
+    <main class="playground">
       <Flow
         @nodes={{this.nodes}}
         @edges={{this.edges}}
@@ -41,8 +41,13 @@ class Playground extends Component {
         @onConnect={{this.onConnect}}
         @helperLines={{true}}
         @fitView={{true}}
-        @ariaLabel='Playground flow'
-      />
+        @ariaLabel="Playground flow"
+        as |flow|
+      >
+        <flow.Background @variant="dots" />
+        <flow.Controls />
+        <flow.MiniMap @pannable={{true}} @zoomable={{true}} />
+      </Flow>
     </main>
   </template>
 }

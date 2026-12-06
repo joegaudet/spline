@@ -342,3 +342,41 @@ describe('FlowState: the interaction state (WI-5, WI-6, WI-8)', () => {
     expect(state.selectionRect).toEqual({ x: 1, y: 2, width: 3, height: 4 })
   })
 })
+
+describe('FlowState: the state of the parts (WI-17)', () => {
+  it('keeps the lock flag with a tag', () => {
+    const state = withPane()
+    const locked = counted(() => state.locked)
+    expect(locked.read()).toBe(false)
+    state.setLocked(true)
+    expect(locked.read()).toBe(true)
+    state.setLocked(true)
+    expect(locked.read()).toBe(true)
+    expect(locked.runs).toBe(2)
+  })
+
+  it('gives all node ids, not only the culled ones, and runs a reader only when the ids change', () => {
+    const state = withPane()
+    const ids = counted(() => state.allNodeIds())
+    state.setNodes([node('a'), node('b', 5_000, 5_000)])
+    expect(ids.read()).toEqual(['a', 'b'])
+    expect(state.nodeIds()).toEqual(['a'])
+    state.setNodes([node('a', 10), node('b', 5_000, 5_000)])
+    expect(ids.read()).toEqual(['a', 'b'])
+    expect(ids.runs).toBe(1)
+    state.setNodes([node('a', 10)])
+    expect(ids.read()).toEqual(['a'])
+    expect(ids.runs).toBe(2)
+  })
+
+  it('runs a reader of the pane size again when the pane changes', () => {
+    const state = new FlowState()
+    const pane = counted(() => state.paneSize)
+    expect(pane.read()).toBeNull()
+    state.setPaneSize(800, 400)
+    expect(pane.read()).toEqual({ width: 800, height: 400 })
+    state.setPaneSize(800, 400)
+    expect(pane.read()).toEqual({ width: 800, height: 400 })
+    expect(pane.runs).toBe(2)
+  })
+})

@@ -1,6 +1,7 @@
 export { SplineHarness } from './spline-harness'
 export { EdgeHarness, FlowHarness, HandleHarness, NodeHarness } from './flow-harness'
 export type { EdgeEnds, Point } from './flow-harness'
+export { BackgroundHarness, ControlsHarness, MiniMapHarness } from './parts-harness'
 export { ElementProbe } from './element-probe'
 export type { RenderTreeNode } from './element-probe'
 export {

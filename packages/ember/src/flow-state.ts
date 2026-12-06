@@ -97,6 +97,12 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   #connectionTag = createTag()
   #helperTag = createTag()
   #selectionTag = createTag()
+  #lockedTag = createTag()
+  #paneTag = createTag()
+  #allNodesTag = createTag()
+  #locked = false
+  /** The ids of all the nodes, in the order of the store: the minimap reads them. */
+  #allNodeIds: readonly string[] = []
   #hovered: string | null = null
   #focused: string | null = null
   /** The positions of the nodes of a drag, in flow units: the edges read them in each frame. */
@@ -128,6 +134,13 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   /** Sets the node list. Only the tags of the changed nodes change. */
   setNodes(nodes: readonly NodeType[]): void {
     const updated = this.store.setNodes(nodes)
+    if (updated.size > 0) {
+      const ids = [...this.store.nodeLookup.keys()]
+      if (!sameOrder(ids, this.#allNodeIds)) {
+        this.#allNodeIds = ids
+        dirtyTag(this.#allNodesTag)
+      }
+    }
     for (const id of updated) {
       if (this.store.nodeLookup.has(id)) {
         this.#nodeTags.dirty(id)
@@ -153,6 +166,15 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   nodeIds(): readonly string[] {
     consumeTag(this.#nodeList)
     return this.#nodeIds
+  }
+
+  /**
+   * The ids of all the nodes, in the order of the store, in the view or out of it. A reader runs
+   * again only when an id comes or goes, or the order changes. The minimap reads them.
+   */
+  allNodeIds(): readonly string[] {
+    consumeTag(this.#allNodesTag)
+    return this.#allNodeIds
   }
 
   /**
@@ -295,6 +317,21 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
     dirtyTag(this.#selectionTag)
   }
 
+  /**
+   * True when the lock of Controls is on: the user cannot drag, connect or select. A reader runs
+   * again when it changes.
+   */
+  get locked(): boolean {
+    consumeTag(this.#lockedTag)
+    return this.#locked
+  }
+
+  setLocked(locked: boolean): void {
+    if (locked === this.#locked) return
+    this.#locked = locked
+    dirtyTag(this.#lockedTag)
+  }
+
   /** The width and the height of a node in flow units: measured, given, or of its shape. */
   nodeBox(id: string): Rect | null {
     const node = this.store.nodeLookup.get(id)
@@ -308,8 +345,9 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
     return this.#edges
   }
 
-  /** The size of the pane in pixels, or null before the first measure. */
+  /** The size of the pane in pixels, or null before the first measure. A reader runs again when it changes. */
   get paneSize(): { width: number; height: number } | null {
+    consumeTag(this.#paneTag)
     return this.#pane
   }
 
@@ -348,6 +386,7 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   setPaneSize(width: number, height: number): void {
     if (this.#pane && this.#pane.width === width && this.#pane.height === height) return
     this.#pane = { width, height }
+    dirtyTag(this.#paneTag)
     this.#cull()
   }
 

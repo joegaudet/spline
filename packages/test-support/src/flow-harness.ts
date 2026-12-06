@@ -365,6 +365,27 @@ export class FlowHarness extends SplineHarness {
     return { source: touching(start!), target: touching(end!) }
   }
 
+  /**
+   * The smallest distance from a node to a side of the pane, in CSS pixels of the pane. It is
+   * negative when a node is out of the pane. Only the nodes that render count.
+   */
+  async nodeInset(): Promise<number> {
+    const pane = await this.pane.boundingBox()
+    const scale = pageScaleAt(centerOf(pane))
+    const boxes = await this.node.map(node => node.self.boundingBox())
+    let inset = Number.POSITIVE_INFINITY
+    for (const box of boxes) {
+      inset = Math.min(
+        inset,
+        box.x - pane.x,
+        box.y - pane.y,
+        pane.x + pane.width - (box.x + box.width),
+        pane.y + pane.height - (box.y + box.height),
+      )
+    }
+    return inset / scale
+  }
+
   /** The viewport: the pan in CSS pixels and the zoom. */
   async viewport(): Promise<{ x: number; y: number; zoom: number }> {
     return viewportOf((await this.viewportElement.attribute('style')) ?? '')
