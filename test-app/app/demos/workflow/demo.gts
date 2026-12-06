@@ -5,7 +5,7 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
 import { Button } from '@ember-joinery/ember'
-import { Flow, Palette, type Edge, type FlowApi } from '@spline-ts/ember'
+import { Flow, Palette, type Edge, type FitViewOptions, type FlowApi } from '@spline-ts/ember'
 import {
   addEdge,
   updateEdges,
@@ -51,6 +51,10 @@ export default class WorkflowDemo extends Component<WorkflowDemoSignature> {
 
   palette = PALETTE
   grid: [number, number] = [20, 20]
+  /** Room on the left for the palette, and at the top for the toolbar. */
+  fit: FitViewOptions = {
+    padding: { top: '60px', left: '150px', right: '30px', bottom: '30px' },
+  }
 
   get snap(): boolean {
     return this.args.snapToGrid ?? true
@@ -152,6 +156,7 @@ export default class WorkflowDemo extends Component<WorkflowDemoSignature> {
         @snapGrid={{this.grid}}
         @helperLines={{this.helpers}}
         @fitView={{true}}
+        @fitViewOptions={{this.fit}}
         @ariaLabel="Workflow editor"
         as |flow|
       >

@@ -11,14 +11,17 @@ const centerOf = (box: BoundingBox): PagePoint => ({
 @Harness({ host: testId('spline-palette') })
 export class PaletteHarness extends SplineHarness {
   @ByTestId('spline-palette-item') private accessor items!: Query
+  @ByTestId('spline-palette-label') private accessor itemLabels!: Query
 
   /** The label of each item, in order. */
   async labels(): Promise<string[]> {
-    return this.items.map(async item => (await item.text()).trim())
+    return this.itemLabels.map(async label => (await label.text()).trim())
   }
 
   async #item(label: string): Promise<Query> {
-    const [item] = await this.items.filter(async query => (await query.text()).trim() === label)
+    const labels = await this.labels()
+    const index = labels.indexOf(label)
+    const item = index >= 0 ? this.items.nth(index) : undefined
     if (!item) throw new Error(`the palette has no item ${label}`)
     return item
   }

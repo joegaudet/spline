@@ -39,6 +39,30 @@ export const DEMOS: readonly DemoInfo[] = [
       { name: 'model.ts', load: () => text(import('./workflow/model.ts?raw')) },
     ],
   },
+  {
+    id: 'large-graph',
+    title: 'A graph of 50,000 nodes',
+    summary:
+      'Far out, a canvas draws each node and each edge. Zoom in, and the nodes in the view mount as DOM.',
+    packages: ['@spline-ts/ember', '@spline-ts/webgl'],
+    load: () => import('./large-graph/demo.gts').then(m => m.default),
+    files: [
+      { name: 'demo.gts', load: () => text(import('./large-graph/demo.gts?raw')) },
+      { name: 'graph.ts', load: () => text(import('./large-graph/graph.ts?raw')) },
+    ],
+  },
+  {
+    id: 'charts',
+    title: 'Relational and large-data charts',
+    summary:
+      'Sankey, treemap, sunburst, chord and Gantt in SVG, and a scatter of 100,000 points on the canvas.',
+    packages: ['@spline-ts/charts', '@spline-ts/webgl'],
+    load: () => import('./charts/demo.gts').then(m => m.default),
+    files: [
+      { name: 'demo.gts', load: () => text(import('./charts/demo.gts?raw')) },
+      { name: 'data.ts', load: () => text(import('./charts/data.ts?raw')) },
+    ],
+  },
 ]
 
 export function demoById(id: string): DemoInfo | undefined {

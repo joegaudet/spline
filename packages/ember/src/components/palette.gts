@@ -154,7 +154,10 @@ export default class Palette<NodeType extends NodeBase> extends Component<
             data-index={{index}}
             data-type={{item.type}}
             data-test-spline-palette-item
-          ><span class='spline-palette-label'>{{item.label}}</span>{{#if item.description}}<span
+          ><span
+              class='spline-palette-label'
+              data-test-spline-palette-label
+            >{{item.label}}</span>{{#if item.description}}<span
                 class='spline-palette-description'
               >{{item.description}}</span>{{/if}}</button>
         </div>

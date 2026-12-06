@@ -1,0 +1,25 @@
+.ch-demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  height: 100%;
+  padding: 16px;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+.ch-cell {
+  min-width: 0;
+  margin: 0;
+}
+
+.ch-wide {
+  grid-column: 1 / -1;
+}
+
+.ch-cell figcaption {
+  margin-bottom: 8px;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 600;
+}

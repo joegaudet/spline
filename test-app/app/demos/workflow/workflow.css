@@ -26,7 +26,14 @@
 }
 
 .wf-demo .spline-palette {
-  width: 150px;
+  gap: 4px;
+  width: 132px;
+  padding: 6px;
+  font-size: 12px;
+}
+
+.wf-demo .spline-palette-item {
+  padding: 5px 8px;
 }
 
 .spline-node-step {

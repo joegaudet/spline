@@ -177,3 +177,17 @@
   padding: 16px;
   color: var(--muted-foreground);
 }
+
+.demo-story-stage {
+  height: 600px;
+  min-height: 0;
+}
+
+/* A demo that sizes itself (the charts): the story shows all of it, with no scroll. */
+.demo-story-auto {
+  height: auto;
+}
+
+.demo-story-auto .ch-demo {
+  overflow: visible;
+}
