@@ -2,7 +2,12 @@
 // one after the render, with the axe audits. They are here, not in the stories: app code does
 // not import test-support (ember/no-test-support-import).
 import { ember } from '@harnessed-ts/ember'
-import { FlowHarness, PaletteHarness, SankeyHarness } from '@spline-ts/test-support'
+import {
+  FlowHarness,
+  PaletteHarness,
+  SankeyHarness,
+  StatechartHarness,
+} from '@spline-ts/test-support'
 
 export const STORY_PLAYS: Record<string, () => Promise<void>> = {
   'Demos/Charts': async () => {
@@ -38,6 +43,13 @@ export const STORY_PLAYS: Record<string, () => Promise<void>> = {
     await flow.state.should.equal('ready')
     await flow.nodeCount.should.equal(10)
     await flow.edgeIds.should.have.length(11)
+  },
+  'Demos/Switchyard statechart': async () => {
+    const chart = new StatechartHarness(ember())
+    await chart.state.should.equal('ready')
+    await chart.flow.state.should.equal('ready')
+    await chart.activeStateIds.should.deep.equal(['idle'])
+    await chart.flow.nodeIds().should.include('ready.playback.playing')
   },
   'Demos/Workflow editor': async () => {
     const flow = new FlowHarness(ember())

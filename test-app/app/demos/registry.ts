@@ -62,6 +62,18 @@ export const DEMOS: readonly DemoInfo[] = [
     files: [{ name: 'demo.gts', load: () => text(import('./pipeline/demo.gts?raw')) }],
   },
   {
+    id: 'switchyard',
+    title: 'Switchyard statechart',
+    summary:
+      'A media player machine runs in the page. Send an event: the active states light up, and each transition flashes its edge.',
+    packages: ['@spline-ts/ember', '@spline-ts/layout', '@switchyard-ts/core'],
+    load: () => import('./switchyard/demo.gts').then(m => m.default),
+    files: [
+      { name: 'demo.gts', load: () => text(import('./switchyard/demo.gts?raw')) },
+      { name: 'player.ts', load: () => text(import('./switchyard/player.ts?raw')) },
+    ],
+  },
+  {
     id: 'large-graph',
     title: 'A graph of 50,000 nodes',
     summary:
