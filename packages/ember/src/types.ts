@@ -22,6 +22,11 @@ export interface NodeProps<NodeType extends NodeBase = NodeBase> {
   /** The type of the node, `default` when the node has none. */
   type: string
   selected: boolean
+  /**
+   * True when the node is engaged: under the pointer, with focus, or selected. Mount the
+   * interactive parts of the node (NodeResizer, NodeToolbar) only when it is true.
+   */
+  engaged: boolean
   /** The side of the source handle of the built-in nodes. */
   sourcePosition?: Position
   /** The side of the target handle of the built-in nodes. */

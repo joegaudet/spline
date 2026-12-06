@@ -79,6 +79,16 @@ export class ElementProbe {
     return count
   }
 
+  /** The listeners on the elements that match `selector` (not the elements in them), by type. */
+  listenerTypes(selector: string): Record<string, number> {
+    const types: Record<string, number> = {}
+    for (const [target, list] of this.#listeners) {
+      if (!(target instanceof Element) || !target.isConnected || !target.matches(selector)) continue
+      for (const { type } of list) types[type] = (types[type] ?? 0) + 1
+    }
+    return types
+  }
+
   /** The modifiers in `tree` on the elements that match `selector`, and on the elements in them. */
   modifiers(tree: readonly RenderTreeNode[], selector: string): number {
     let count = 0

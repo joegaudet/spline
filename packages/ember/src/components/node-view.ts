@@ -37,6 +37,24 @@ class NodeSize<NodeType extends NodeBase> {
   }
 }
 
+/**
+ * The engaged flag of a node, for its class and `@engaged`. As `NodeSize`, a getter: it reads the
+ * engaged tag of the node, so a hover renders only the class and the interactive parts again.
+ */
+class NodeStatus<NodeType extends NodeBase> {
+  readonly #flow: FlowState<NodeType>
+  readonly #id: string
+
+  constructor(flow: FlowState<NodeType>, id: string) {
+    this.#flow = flow
+    this.#id = id
+  }
+
+  get engaged(): boolean {
+    return this.#flow.isEngaged(this.#id)
+  }
+}
+
 /** What the node layer renders for a node: the element and the node component. */
 export interface NodeView<NodeType extends NodeBase> {
   node: NodeType
@@ -48,6 +66,7 @@ export interface NodeView<NodeType extends NodeBase> {
   sourcePosition?: Position
   targetPosition?: Position
   size: NodeSize<NodeType>
+  status: NodeStatus<NodeType>
 }
 
 /** A size in pixels for the style of a node, or nothing. */
@@ -75,7 +94,7 @@ export function nodeView<NodeType extends NodeBase>(
     node,
     type,
     selected,
-    className: `spline-node spline-node-${type}${selected ? ' selected' : ''}${custom}`,
+    className: `spline-node spline-nopan spline-node-${type}${selected ? ' selected' : ''}${custom}`,
     style: htmlSafe(
       `transform:translate(${x}px,${y}px);z-index:${internal.internals.z}` +
         px('width', node.width ?? node.initialWidth) +
@@ -85,5 +104,6 @@ export function nodeView<NodeType extends NodeBase>(
     sourcePosition: node.sourcePosition,
     targetPosition: node.targetPosition,
     size: new NodeSize(flow, id),
+    status: new NodeStatus(flow, id),
   }
 }

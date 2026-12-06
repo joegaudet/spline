@@ -124,15 +124,21 @@ export class ShapeCache {
 /**
  * The ids of the nodes whose box meets `view`, in the order of the lookup. A box that only
  * touches the view meets it. A hidden node is not in the list. A selected or dragged node is
- * always in it (a pinned node).
+ * always in it (a pinned node), and so is each node of `pinned` (the focused node and the nodes of
+ * a drag).
  */
-export function cullNodes(nodeLookup: NodeLookup, view: Rect, shapes: ShapeCache): string[] {
+export function cullNodes(
+  nodeLookup: NodeLookup,
+  view: Rect,
+  shapes: ShapeCache,
+  pinned?: ReadonlySet<string>,
+): string[] {
   const right = view.x + view.width
   const bottom = view.y + view.height
   const ids: string[] = []
   for (const node of nodeLookup.values()) {
     if (node.hidden) continue
-    if (node.selected || node.dragging) {
+    if (node.selected || node.dragging || pinned?.has(node.id)) {
       ids.push(node.id)
       continue
     }

@@ -21,6 +21,12 @@ async function motionDone() {
   await Promise.all(finite.map(animation => animation.finished.catch(() => undefined)))
 }
 
+/** Why axe could not check the contrast of each node, for the error message. */
+const incompleteReasons = (results: Result[]) =>
+  (results.find(rule => rule.id === 'color-contrast')?.nodes ?? [])
+    .map(node => `${node.target.join(' ')}: ${node.any.map(check => check.message).join('; ')}`)
+    .join(' | ')
+
 export async function a11yAuditChecked(context: Element | string = '#ember-testing') {
   await motionDone()
   const result = await axe.run(context)
@@ -31,7 +37,7 @@ export async function a11yAuditChecked(context: Element | string = '#ember-testi
   const checked = contrastNodes(result.passes) + contrastNodes(result.violations)
   if (checked === 0) {
     throw new Error(
-      `axe checked no node for color-contrast (${contrastNodes(result.incomplete)} incomplete)`,
+      `axe checked no node for color-contrast (${contrastNodes(result.incomplete)} incomplete: ${incompleteReasons(result.incomplete)})`,
     )
   }
 }

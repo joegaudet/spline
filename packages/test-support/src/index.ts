@@ -3,3 +3,17 @@ export { EdgeHarness, FlowHarness, HandleHarness, NodeHarness } from './flow-har
 export type { EdgeEnds, Point } from './flow-harness'
 export { ElementProbe } from './element-probe'
 export type { RenderTreeNode } from './element-probe'
+export {
+  drag,
+  hover,
+  pageScaleAt,
+  pinch,
+  pressKey,
+  releasePointer,
+  settle,
+  tap,
+  unhover,
+  wheel,
+} from './pointer'
+export type { GestureOptions, PagePoint, PointerKind } from './pointer'
+export { WatchHarness, watch } from './watch'

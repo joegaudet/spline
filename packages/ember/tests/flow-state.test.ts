@@ -274,3 +274,71 @@ describe('FlowState edges and viewport', () => {
     expect(zoom.runs).toBe(2)
   })
 })
+
+describe('FlowState: the interaction state (WI-5, WI-6, WI-8)', () => {
+  it('engages a node under the pointer, with focus, or selected, and runs only its reader again', () => {
+    const state = withPane()
+    state.setNodes([placed('a'), { ...placed('b'), selected: true }])
+    let runs = 0
+    const a = createCache(() => {
+      runs++
+      return state.isEngaged('a')
+    })
+    const b = createCache(() => state.isEngaged('b'))
+    expect(getValue(a)).toBe(false)
+    expect(getValue(b)).toBe(true)
+    state.setHovered('a')
+    expect(getValue(a)).toBe(true)
+    state.setHovered(null)
+    state.setFocused('a')
+    expect(getValue(a)).toBe(true)
+    state.setFocused(null)
+    expect(getValue(a)).toBe(false)
+    expect(runs).toBe(4)
+  })
+
+  it('pins the focused node: the culler keeps it out of the view', () => {
+    const state = withPane()
+    state.setNodes([placed('a'), { ...placed('far'), position: { x: 5_000, y: 0 } }])
+    expect(state.nodeIds()).toEqual(['a'])
+    state.setFocused('far')
+    expect(state.nodeIds()).toEqual(['a', 'far'])
+  })
+
+  it('gives the edges the live positions of a drag, and does not change the store', () => {
+    const state = withPane()
+    state.setNodes([placed('a'), placed('b')])
+    state.setEdges([edge('ab', 'a', 'b')])
+    let runs = 0
+    const reader = createCache(() => {
+      runs++
+      return state.edgeNode('a')?.internals.positionAbsolute
+    })
+    expect(getValue(reader)).toEqual({ x: 0, y: 0 })
+    state.setLivePositions(new Map([['a', { x: 40, y: 8 }]]))
+    expect(getValue(reader)).toEqual({ x: 40, y: 8 })
+    expect(state.store.nodeLookup.get('a')?.internals.positionAbsolute).toEqual({ x: 0, y: 0 })
+    state.clearLivePositions()
+    expect(getValue(reader)).toEqual({ x: 0, y: 0 })
+    expect(runs).toBe(3)
+  })
+
+  it('keeps the connection line, the helper lines and the selection box with a tag each', () => {
+    const state = withPane()
+    const line = createCache(() => state.connection)
+    const helper = createCache(() => state.helperLines)
+    expect(getValue(line)).toBeNull()
+    state.setConnection({
+      from: { x: 0, y: 0 },
+      fromPosition: Position.Right,
+      to: { x: 10, y: 0 },
+      toPosition: Position.Left,
+      valid: null,
+    })
+    expect(getValue(line)?.to).toEqual({ x: 10, y: 0 })
+    state.setHelperLines({ vertical: 4 })
+    expect(getValue(helper)).toEqual({ vertical: 4 })
+    state.setSelectionRect({ x: 1, y: 2, width: 3, height: 4 })
+    expect(state.selectionRect).toEqual({ x: 1, y: 2, width: 3, height: 4 })
+  })
+})

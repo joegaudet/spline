@@ -77,6 +77,11 @@ describe('cullNodes', () => {
     expect(cullNodes(nodes, view, new ShapeCache())).toEqual(['selected', 'dragging'])
   })
 
+  it('keeps the pinned nodes out of the view: the focused node and the dragged nodes (WI-6)', () => {
+    const nodes = lookup([measured('focused', 900, 900), measured('far', 900, 0)])
+    expect(cullNodes(nodes, view, new ShapeCache(), new Set(['focused']))).toEqual(['focused'])
+  })
+
   it('takes a node with no size as a point', () => {
     const nodes = lookup([node('in', 500, 300), node('out', -1, 10)])
     expect(cullNodes(nodes, view, new ShapeCache())).toEqual(['in'])
