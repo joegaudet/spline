@@ -1,0 +1,129 @@
+/*
+ * The charts of @spline-ts/charts. The colors are the Joinery chart tokens (--chart-1 to
+ * --chart-5). An app with no Joinery theme gets the shadcn default colors, for the light and the
+ * dark scheme. The text uses currentColor, so each chart follows the color of its container.
+ */
+.spline-chart {
+  --spline-chart-1: var(--chart-1, oklch(0.646 0.222 41.116));
+  --spline-chart-2: var(--chart-2, oklch(0.6 0.118 184.704));
+  --spline-chart-3: var(--chart-3, oklch(0.398 0.07 227.392));
+  --spline-chart-4: var(--chart-4, oklch(0.828 0.189 84.429));
+  --spline-chart-5: var(--chart-5, oklch(0.769 0.188 70.08));
+
+  position: relative;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+@media (prefers-color-scheme: dark) {
+  .spline-chart {
+    --spline-chart-1: var(--chart-1, oklch(0.488 0.243 264.376));
+    --spline-chart-2: var(--chart-2, oklch(0.696 0.17 162.48));
+    --spline-chart-3: var(--chart-3, oklch(0.769 0.188 70.08));
+    --spline-chart-4: var(--chart-4, oklch(0.627 0.265 303.9));
+    --spline-chart-5: var(--chart-5, oklch(0.645 0.246 16.439));
+  }
+}
+
+.dark .spline-chart,
+[data-theme='dark'] .spline-chart {
+  --spline-chart-1: var(--chart-1, oklch(0.488 0.243 264.376));
+  --spline-chart-2: var(--chart-2, oklch(0.696 0.17 162.48));
+  --spline-chart-3: var(--chart-3, oklch(0.769 0.188 70.08));
+  --spline-chart-4: var(--chart-4, oklch(0.627 0.265 303.9));
+  --spline-chart-5: var(--chart-5, oklch(0.645 0.246 16.439));
+}
+
+.spline-chart > svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.spline-chart-text {
+  fill: currentColor;
+}
+
+/* A halo around a label on a colored cell, so the label shows on any color. */
+.spline-chart-text-halo {
+  fill: currentColor;
+  paint-order: stroke;
+  stroke: var(--background, Canvas);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.spline-chart-axis text {
+  fill: var(--muted-foreground, currentColor);
+}
+
+.spline-chart-axis line,
+.spline-chart-axis path {
+  stroke: var(--border, currentColor);
+  stroke-opacity: 0.5;
+}
+
+.spline-chart [data-roving] {
+  outline: none;
+}
+
+.spline-chart [data-roving]:focus-visible {
+  stroke: var(--ring, currentColor);
+  stroke-width: 2px;
+}
+
+.spline-chart-link:hover,
+.spline-chart-link:focus-visible {
+  stroke-opacity: 0.7;
+}
+
+/* The large-data charts: an SVG of axes over a canvas. */
+.spline-plot-chart {
+  width: 100%;
+}
+
+.spline-plot {
+  position: absolute;
+  /* The margins of the axes: MARGIN in plot-chart.gts. */
+  top: 8px;
+  right: 16px;
+  bottom: 28px;
+  left: 56px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.spline-plot:active {
+  cursor: grabbing;
+}
+
+.spline-plot > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.spline-plot-axes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.spline-chart-tooltip {
+  position: absolute;
+  z-index: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--border, GrayText);
+  border-radius: 6px;
+  background: var(--popover, Canvas);
+  color: var(--popover-foreground, CanvasText);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(12px, -50%);
+}
