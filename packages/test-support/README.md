@@ -18,6 +18,20 @@ The statechart viewer of `@spline-ts/ember/switchyard`:
   (the edges of the transitions that flash now), `stateLabel(id)`, `edgeLabel(id)`,
   `contains(parent, child)` (the box of a compound state holds the box of a child) and
   `liveText()`. `state()` is `layout`, `ready` or `error`. `flow` is a `FlowHarness`.
+  The fields of a node (a form in a node, as the Formwright demo has):
+
+- `NodeHarness.fieldValue(label)` reads the field with that label.
+- `NodeHarness.fillField(label, value)` types a value in it. `selectField(label, value)` selects
+  an option.
+
+The demos of the demo page (`data-test-demo`):
+
+- `DemoHarness`: `mode()` and `modeText()` read the mode badge (`live`, `in-page` or
+  `recorded`). `status()` reads the status line. `flow` is the flow of the demo.
+- `paneNames()` and `paneFlow(name)` give the flows of a demo with panes (`data-test-demo-pane`
+  with `data-pane`), as the two users of the multiplayer demo.
+- `prompt()`, `typePrompt(text)`, `examples()`, `pickExample(label)`, `run()` and `canRun()`
+  use the prompt of the AI flow demo.
 
 Part of [Spline](https://joegaudet.com/spline/), an Ember Workbench tool. The plan is in
 [docs/prd/2026-12-06-spline-plan](../../docs/prd/2026-12-06-spline-plan/index.html).

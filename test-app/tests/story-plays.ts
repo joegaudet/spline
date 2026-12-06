@@ -8,8 +8,12 @@ import {
   SankeyHarness,
   StatechartHarness,
 } from '@spline-ts/test-support'
+import { FAMILY_STORY_PLAYS } from './story-plays-family.ts'
 
-export const STORY_PLAYS: Record<string, () => Promise<void>> = {
+export type StoryPlay = () => Promise<void>
+
+export const STORY_PLAYS: Record<string, StoryPlay> = {
+  ...FAMILY_STORY_PLAYS,
   'Demos/Charts': async () => {
     await new SankeyHarness(ember()).nodeNames.should.have.length(6)
   },

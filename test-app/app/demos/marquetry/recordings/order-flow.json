@@ -1,0 +1,268 @@
+{
+  "format": "marquetry-recording",
+  "version": 1,
+  "source": "scripted",
+  "prompt": "A new order: score the fraud risk, hold a risky order for review, or charge the card, ship it and email the customer.",
+  "chunks": [
+    {
+      "at": 420,
+      "text": "{\"op\":\"add\",\"path\":\"/sta"
+    },
+    {
+      "at": 438,
+      "text": "te/nodes/-\",\"value\":{\"id"
+    },
+    {
+      "at": 456,
+      "text": "\":\"order\",\"label\":\"New o"
+    },
+    {
+      "at": 474,
+      "text": "rder\",\"kind\":\"trigger\"}}"
+    },
+    {
+      "at": 492,
+      "text": "\n{\"op\":\"add\",\"path\":\"/st"
+    },
+    {
+      "at": 510,
+      "text": "ate/nodes/-\",\"value\":{\"i"
+    },
+    {
+      "at": 528,
+      "text": "d\":\"fraud\",\"label\":\"Scor"
+    },
+    {
+      "at": 546,
+      "text": "e the fraud risk\",\"kind\""
+    },
+    {
+      "at": 564,
+      "text": ":\"ai\"}}\n{\"op\":\"add\",\"pat"
+    },
+    {
+      "at": 582,
+      "text": "h\":\"/state/edges/-\",\"val"
+    },
+    {
+      "at": 600,
+      "text": "ue\":{\"id\":\"order-fraud\","
+    },
+    {
+      "at": 618,
+      "text": "\"source\":\"order\",\"target"
+    },
+    {
+      "at": 636,
+      "text": "\":\"fraud\"}}\n{\"op\":\"add\","
+    },
+    {
+      "at": 654,
+      "text": "\"path\":\"/state/nodes/-\","
+    },
+    {
+      "at": 672,
+      "text": "\"value\":{\"id\":\"risky\",\"l"
+    },
+    {
+      "at": 690,
+      "text": "abel\":\"Is the risk high?"
+    },
+    {
+      "at": 708,
+      "text": "\",\"kind\":\"decision\"}}\n{\""
+    },
+    {
+      "at": 726,
+      "text": "op\":\"add\",\"path\":\"/state"
+    },
+    {
+      "at": 744,
+      "text": "/edges/-\",\"value\":{\"id\":"
+    },
+    {
+      "at": 762,
+      "text": "\"fraud-risky\",\"source\":\""
+    },
+    {
+      "at": 780,
+      "text": "fraud\",\"target\":\"risky\"}"
+    },
+    {
+      "at": 798,
+      "text": "}\n{\"op\":\"add\",\"path\":\"/s"
+    },
+    {
+      "at": 816,
+      "text": "tate/nodes/-\",\"value\":{\""
+    },
+    {
+      "at": 834,
+      "text": "id\":\"hold\",\"label\":\"Hold"
+    },
+    {
+      "at": 852,
+      "text": " for review\",\"kind\":\"act"
+    },
+    {
+      "at": 870,
+      "text": "ion\"}}\n{\"op\":\"add\",\"path"
+    },
+    {
+      "at": 888,
+      "text": "\":\"/state/edges/-\",\"valu"
+    },
+    {
+      "at": 906,
+      "text": "e\":{\"id\":\"risky-hold\",\"s"
+    },
+    {
+      "at": 924,
+      "text": "ource\":\"risky\",\"target\":"
+    },
+    {
+      "at": 942,
+      "text": "\"hold\",\"label\":\"yes\"}}\n{"
+    },
+    {
+      "at": 960,
+      "text": "\"op\":\"add\",\"path\":\"/stat"
+    },
+    {
+      "at": 978,
+      "text": "e/nodes/-\",\"value\":{\"id\""
+    },
+    {
+      "at": 996,
+      "text": ":\"alert\",\"label\":\"Alert "
+    },
+    {
+      "at": 1014,
+      "text": "the risk team\",\"kind\":\"o"
+    },
+    {
+      "at": 1032,
+      "text": "utput\"}}\n{\"op\":\"add\",\"pa"
+    },
+    {
+      "at": 1050,
+      "text": "th\":\"/state/edges/-\",\"va"
+    },
+    {
+      "at": 1068,
+      "text": "lue\":{\"id\":\"hold-alert\","
+    },
+    {
+      "at": 1086,
+      "text": "\"source\":\"hold\",\"target\""
+    },
+    {
+      "at": 1104,
+      "text": ":\"alert\"}}\n{\"op\":\"add\",\""
+    },
+    {
+      "at": 1122,
+      "text": "path\":\"/state/nodes/-\",\""
+    },
+    {
+      "at": 1140,
+      "text": "value\":{\"id\":\"charge\",\"l"
+    },
+    {
+      "at": 1158,
+      "text": "abel\":\"Charge the card\","
+    },
+    {
+      "at": 1176,
+      "text": "\"kind\":\"action\"}}\n{\"op\":"
+    },
+    {
+      "at": 1194,
+      "text": "\"add\",\"path\":\"/state/edg"
+    },
+    {
+      "at": 1212,
+      "text": "es/-\",\"value\":{\"id\":\"ris"
+    },
+    {
+      "at": 1230,
+      "text": "ky-charge\",\"source\":\"ris"
+    },
+    {
+      "at": 1248,
+      "text": "ky\",\"target\":\"charge\",\"l"
+    },
+    {
+      "at": 1266,
+      "text": "abel\":\"no\"}}\n{\"op\":\"add\""
+    },
+    {
+      "at": 1284,
+      "text": ",\"path\":\"/state/nodes/-\""
+    },
+    {
+      "at": 1302,
+      "text": ",\"value\":{\"id\":\"ship\",\"l"
+    },
+    {
+      "at": 1320,
+      "text": "abel\":\"Ship the parcel\","
+    },
+    {
+      "at": 1338,
+      "text": "\"kind\":\"action\"}}\n{\"op\":"
+    },
+    {
+      "at": 1356,
+      "text": "\"add\",\"path\":\"/state/edg"
+    },
+    {
+      "at": 1374,
+      "text": "es/-\",\"value\":{\"id\":\"cha"
+    },
+    {
+      "at": 1392,
+      "text": "rge-ship\",\"source\":\"char"
+    },
+    {
+      "at": 1410,
+      "text": "ge\",\"target\":\"ship\"}}\n{\""
+    },
+    {
+      "at": 1428,
+      "text": "op\":\"add\",\"path\":\"/state"
+    },
+    {
+      "at": 1446,
+      "text": "/nodes/-\",\"value\":{\"id\":"
+    },
+    {
+      "at": 1464,
+      "text": "\"email\",\"label\":\"Email t"
+    },
+    {
+      "at": 1482,
+      "text": "he customer\",\"kind\":\"out"
+    },
+    {
+      "at": 1500,
+      "text": "put\"}}\n{\"op\":\"add\",\"path"
+    },
+    {
+      "at": 1518,
+      "text": "\":\"/state/edges/-\",\"valu"
+    },
+    {
+      "at": 1536,
+      "text": "e\":{\"id\":\"ship-email\",\"s"
+    },
+    {
+      "at": 1554,
+      "text": "ource\":\"ship\",\"target\":\""
+    },
+    {
+      "at": 1572,
+      "text": "email\"}}\n"
+    }
+  ]
+}

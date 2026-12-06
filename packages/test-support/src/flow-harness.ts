@@ -4,6 +4,7 @@ import {
   ChildHarness,
   Harness,
   getConfig,
+  label,
   testId,
   testIdPresenceSelector,
 } from '@harnessed-ts/core'
@@ -259,6 +260,21 @@ export class NodeHarness extends SplineHarness {
   /** Puts the focus on the node. */
   async focus(): Promise<void> {
     await this.self.focus()
+  }
+
+  /** The value of the field of the node with the label `text` (a form in a node). */
+  async fieldValue(text: string): Promise<string> {
+    return this.elementBy(label(text)).inputValue()
+  }
+
+  /** Types `value` in the field of the node with the label `text`, in place of its value. */
+  async fillField(text: string, value: string): Promise<void> {
+    await this.elementBy(label(text)).fill(value)
+  }
+
+  /** Selects the option `value` of the select of the node with the label `text`. */
+  async selectField(text: string, value: string): Promise<void> {
+    await this.elementBy(label(text)).selectOption(value)
   }
 }
 
