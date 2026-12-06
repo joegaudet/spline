@@ -459,3 +459,185 @@ html {
   background: transparent !important;
   font: 0.84rem/1.6 var(--g-mono);
 }
+
+/* The live part of an example. A flow fills its parent, so each example gives its flow a size. */
+.example-live {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  background: var(--g-bg);
+  color: var(--g-fg);
+  font-size: 0.93rem;
+}
+
+.example-live .example-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.example-toolbar button {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--g-border);
+  border-radius: 8px;
+  background: var(--g-bg);
+  color: var(--g-fg);
+  font: 600 0.85rem var(--g-font);
+  cursor: pointer;
+}
+
+.example-toolbar button:disabled {
+  color: var(--g-muted);
+  cursor: not-allowed;
+}
+
+.example-toolbar button:focus-visible {
+  outline: 2px solid var(--g-accent);
+  outline-offset: 1px;
+}
+
+.example-live output,
+.example-live .example-log {
+  display: block;
+  margin: 0;
+  color: var(--g-muted);
+  font: 0.8rem/1.5 var(--g-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.example-flow {
+  height: 320px;
+  border: 1px solid var(--g-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* ---- the workflow editor of the tutorial ------------------------------------------------- */
+
+.wf-node {
+  box-sizing: border-box;
+  min-width: 170px;
+  padding: 8px 12px;
+  border: 1px solid #1a192b;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a192b;
+  font-size: 12px;
+}
+
+.wf-node.wf-done {
+  border-color: #15803d;
+  box-shadow: inset 0 0 0 1px #15803d;
+}
+
+.wf-badge {
+  margin-inline-start: 6px;
+  color: #15803d;
+  font-weight: 600;
+}
+
+.wf-port-columns {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.wf-ports {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #3f3f46;
+}
+
+.wf-ports-out {
+  text-align: end;
+}
+
+.wf-handle.wf-text {
+  background: #1d4ed8;
+}
+
+.wf-handle.wf-number {
+  background: #b45309;
+}
+
+/* ---- the recipes ------------------------------------------------------------------------- */
+
+/* Theming: a teal accent in place of the pink of Spline, for the light and the dark scheme. */
+.teal-flow .spline {
+  --spline-accent: #0f766e;
+  --spline-helper-line: #0f766e;
+  --spline-selection-border: rgb(15 118 110 / 60%);
+  --spline-selection-background: rgb(15 118 110 / 8%);
+  --spline-handle-ring: rgb(15 118 110 / 25%);
+}
+
+.teal-flow.dark .spline {
+  --spline-accent: #2dd4bf;
+  --spline-helper-line: #2dd4bf;
+  --spline-selection-border: rgb(45 212 191 / 60%);
+  --spline-selection-background: rgb(45 212 191 / 10%);
+  --spline-handle-ring: rgb(45 212 191 / 30%);
+}
+
+/* The custom node of the recipe: a card with an avatar. */
+.person-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 140px;
+  padding: 8px 12px;
+  border: 1px solid #1a192b;
+  border-radius: 10px;
+  background: #fff;
+  color: #1a192b;
+  font-size: 13px;
+}
+
+.person-card-selected {
+  border-color: #be185d;
+  box-shadow: 0 0 0 2px rgb(190 24 93 / 30%);
+}
+
+.person-card strong,
+.person-role {
+  display: block;
+}
+
+.person-role {
+  color: #52525b;
+  font-size: 12px;
+}
+
+.person-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #be185d;
+  color: #fff;
+  font-weight: 700;
+}
+
+.price-label text {
+  font-size: 12px;
+}
+
+.example-json {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 500;
+}
+
+.example-json textarea {
+  padding: 0.5rem;
+  border: 1px solid var(--g-border);
+  border-radius: 8px;
+  background: var(--g-bg);
+  color: var(--g-fg);
+  font: 0.8rem/1.5 var(--g-mono);
+}

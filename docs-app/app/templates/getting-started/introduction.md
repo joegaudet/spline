@@ -1,8 +1,13 @@
 # Introduction
 
 Spline is the Ember Workbench tool for flowcharts, node editors and the charts that need a graph
-engine. It draws with the Glimmer renderer, and it is a port of `@xyflow/system`, the engine of
+engine. It draws with the Glimmer renderer. It is a port of `@xyflow/system`, the engine of
 React Flow.
+
+<Example @name="start-introduction" @title="An order pipeline" />
+
+Drag a node. Drag from the dot on the right side of a node to the dot on the left side of another
+node to connect them. Drag the pane to pan, and use the wheel to zoom.
 
 ## What Spline does
 
@@ -24,6 +29,17 @@ React Flow.
 | `@spline-ts/io`           | Import and export: Mermaid, DOT, JSON Canvas, ELK JSON, SVG, PNG.     |
 | `@spline-ts/charts`       | The relational charts and the large-data charts.                      |
 | `@spline-ts/test-support` | Harnesses for your tests.                                             |
+
+## The guide
+
+- [Installation](installation.md) and the [Quick start](quick-start.md) make your first flow.
+- [Concepts](../concepts/static-nodes.md) tell how a flow works.
+- [Components](../components/flow.md) and [Interaction](../interaction/selection-and-drag.md)
+  tell what each part does.
+- The [tutorial](../tutorial/index.md) builds a workflow editor step by step.
+- The [recipes](../recipes/custom-node.md) solve frequent tasks.
+
+Each live example on these pages has a test. Open **Test** under an example to read it.
 
 ## Status
 

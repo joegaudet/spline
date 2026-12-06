@@ -1,0 +1,14 @@
+{
+  "order": [
+    "flow",
+    "handle",
+    "node-resizer",
+    "node-toolbar",
+    "palette",
+    "background",
+    "controls",
+    "minimap",
+    "groups",
+    "edges"
+  ]
+}

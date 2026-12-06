@@ -1,11 +1,19 @@
 /** Words the sidebar spells in capitals. */
 const ACRONYMS: Record<string, string> = {
   crdt: 'CRDT',
+  io: 'I/O',
+  webgl: 'WebGL',
 }
+
+/** Short words that stay in lower case after the first word. */
+const MINOR = new Set(['and', 'of', 'the', 'to', 'a'])
 
 /** Names with a spelling of their own. */
 const NAMES: Record<string, string> = {
   'co-edit': 'Co-Edit',
+  minimap: 'MiniMap',
+  'node-resizer': 'NodeResizer',
+  'node-toolbar': 'NodeToolbar',
 }
 
 /**
@@ -19,6 +27,10 @@ export function title(name: string): string {
   return bare
     .split('-')
     .filter(Boolean)
-    .map(word => ACRONYMS[word] ?? word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word, i) =>
+      i > 0 && MINOR.has(word)
+        ? word
+        : (ACRONYMS[word] ?? word.charAt(0).toUpperCase() + word.slice(1)),
+    )
     .join(' ')
 }

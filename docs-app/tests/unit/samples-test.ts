@@ -1,14 +1,18 @@
 import { module, test } from 'qunit'
 
 /**
- * Each region of an example test (`// #region <name>` to `// #endregion`) is a sample of the
- * guide. The page shows it in a code block, so the code of the page is the code that runs.
+ * Each region of an example test or a live example (`// #region <name>` to `// #endregion`) is
+ * a sample of the guide. The page shows it in a code block, so the code of the page is the code
+ * that runs.
  */
-const EXAMPLES = import.meta.glob<string>('../examples/*.{ts,gts}', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-})
+const EXAMPLES = import.meta.glob<string>(
+  ['../examples/*.{ts,gts}', '../../app/examples/**/*.{ts,gts}'],
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+)
 
 const PAGES = import.meta.glob<string>('../../app/templates/**/*.md', {
   query: '?raw',
