@@ -84,6 +84,8 @@ export interface FlowInstance<
   containsScreenPoint(point: XYPosition): boolean
   /** Undoes the last user action. */
   undo(): void
+  /** Clears the undo and redo steps, for a reset or a new document. */
+  clearHistory(): void
   redo(): void
   readonly canUndo: boolean
   readonly canRedo: boolean
@@ -704,6 +706,10 @@ export default class Flow<
         )
       },
       undo: () => flow.editor.undo(),
+      clearHistory: () => {
+        state.history.clear()
+        state.historyChanged()
+      },
       redo: () => flow.editor.redo(),
       get canUndo() {
         return state.canUndo

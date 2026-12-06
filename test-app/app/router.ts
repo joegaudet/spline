@@ -11,5 +11,9 @@ Router.map(function () {
   this.route('bench')
   // A plain flow, to try the interaction by hand.
   this.route('playground')
+  // The demo page (ADR-0002): all the demos, and one demo for a frame of the site.
+  this.route('demo', function () {
+    this.route('show', { path: '/:id' })
+  })
   this.route('playground-charts')
 })

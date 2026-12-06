@@ -4,8 +4,10 @@ module.exports = function (environment) {
   const ENV = {
     modulePrefix: 'test-app',
     environment,
-    rootURL: '/',
-    locationType: 'history',
+    // `pnpm demo:build` builds the demo page for joegaudet.com/spline/demo/ (ADR-0002).
+    rootURL: process.env.SPLINE_DEMO ? '/spline/demo/' : '/',
+    // Pages has no fallback for a deep link, so the demo page uses hash URLs.
+    locationType: process.env.SPLINE_DEMO ? 'hash' : 'history',
     EmberENV: {
       EXTEND_PROTOTYPES: false,
       FEATURES: {},
