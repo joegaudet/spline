@@ -3,6 +3,7 @@ import { htmlSafe, type SafeString } from '@ember/template'
 import type Owner from '@ember/owner'
 import { buildWaiter } from '@ember/test-waiters'
 import { modifier } from 'ember-modifier'
+import type { WithBoundArgs } from '@glint/template'
 import {
   PanOnScrollMode,
   XYPanZoom,
@@ -14,6 +15,7 @@ import {
   type NodeBase,
   type NodeChange,
   type NodeOrigin,
+  type Padding,
   type PanZoomInstance,
   type Rect,
   type Viewport,
@@ -23,7 +25,11 @@ import '../styles/spline.css'
 import EdgeLayer from './edge-layer.gts'
 import NodeLayer from './node-layer.gts'
 import FlowOverlays from './flow-overlays.gts'
+import Background from './background.gts'
+import Controls from './controls.gts'
+import MiniMap from './minimap.gts'
 import { FlowState, type FlowStateOptions } from '../flow-state.ts'
+import { DEFAULT_TEXTS, FlowEditor, type FlowTexts } from '../flow-editor.ts'
 import { PaneController, type PaneControllerHost } from '../pane-controller.ts'
 import type { Edge, EdgeTypes, Node, NodeTypes } from '../types.ts'
 
@@ -31,8 +37,11 @@ const paneWaiter = buildWaiter('@spline-ts/ember:pane-size')
 
 /** The options of `fitView`. */
 export interface FitViewOptions {
-  /** The space around the nodes: a part of the pane (0.1) or pixels ('20px'). Default 0.1. */
-  padding?: number
+  /**
+   * The space around the nodes. A number is pixels (as in the port of @xyflow/system 1.0.1),
+   * `'20px'` is pixels, and `'5%'` is a part of the pane on each side. Default `'5%'`.
+   */
+  padding?: Padding
   /** The time of the move in milliseconds. 0 (the default) moves at once. */
   duration?: number
   /** Only these nodes. */
@@ -41,13 +50,17 @@ export interface FitViewOptions {
   maxZoom?: number
 }
 
-/** The instance API of a flow. `Flow` yields it. */
-export interface FlowApi<
+/** The instance API of a flow: the state and the methods. The parts of Flow take it as `@flow`. */
+export interface FlowInstance<
   NodeType extends NodeBase = NodeBase,
   EdgeType extends EdgeBase = EdgeBase,
 > {
   /** The state of the flow, for the parts of Flow (Background, Controls, MiniMap). */
   readonly state: FlowState<NodeType, EdgeType>
+  /** The smallest zoom (`@minZoom`). */
+  readonly minZoom: number
+  /** The largest zoom (`@maxZoom`). */
+  readonly maxZoom: number
   fitView(options?: FitViewOptions): Promise<void>
   zoomIn(options?: { duration?: number }): Promise<void>
   zoomOut(options?: { duration?: number }): Promise<void>
@@ -62,7 +75,49 @@ export interface FlowApi<
   getEdge(id: string): EdgeType | undefined
   /** The nodes, the edges and the viewport, to save. */
   toObject(): { nodes: NodeType[]; edges: EdgeType[]; viewport: Viewport }
+  /** Centers the view on a point of the flow, at `zoom` (default: the zoom of now). */
+  setCenter(x: number, y: number, options?: { zoom?: number; duration?: number }): Promise<void>
+  /** The point of the flow in the middle of the pane. */
+  viewCenter(): XYPosition
+  /** True when a page point is on the pane. */
+  containsScreenPoint(point: XYPosition): boolean
+  /** Undoes the last user action. */
+  undo(): void
+  redo(): void
+  readonly canUndo: boolean
+  readonly canRedo: boolean
+  /**
+   * Records one step of the history before a change that the app makes (an edit of the data of
+   * a node, for example). The user actions of the flow record their own steps.
+   */
+  recordHistory(): void
+  /** Adds nodes and edges, as one step of the history. */
+  addNodes(nodes: readonly NodeType[], edges?: readonly EdgeType[]): void
+  /** Deletes the selected nodes and edges, as the Delete key does. */
+  deleteSelection(): void
+  /** Changes the data of a node, as one step of the history. */
+  updateNodeData(id: string, data: Partial<NodeType['data']>): void
+  copy(): void
+  paste(at?: XYPosition): void
+  groupSelection(): void
+  ungroupSelection(): void
+  toggleCollapse(id: string): void
+  /** An id from `base` that no node and no edge has. */
+  uniqueId(base: string): string
 }
+
+/** The parts of Flow, with the flow bound: `<flow.Background />`. */
+export interface FlowParts<NodeType extends NodeBase = NodeBase> {
+  Background: WithBoundArgs<typeof Background, 'flow'>
+  Controls: WithBoundArgs<typeof Controls, 'flow'>
+  MiniMap: WithBoundArgs<typeof MiniMap<NodeType>, 'flow'>
+}
+
+/** What `Flow` yields: the instance API and the parts. */
+export type FlowApi<
+  NodeType extends NodeBase = NodeBase,
+  EdgeType extends EdgeBase = EdgeBase,
+> = FlowInstance<NodeType, EdgeType> & FlowParts<NodeType>
 
 export interface FlowSignature<NodeType extends NodeBase, EdgeType extends EdgeBase> {
   Element: HTMLDivElement
@@ -126,6 +181,10 @@ export interface FlowSignature<NodeType extends NodeBase, EdgeType extends EdgeB
     onViewportChange?: (viewport: Viewport) => void
     /** Called for each key press on the pane that the flow does not use. */
     onKeyDown?: (event: KeyboardEvent) => void
+    /** Called after the Delete key or `deleteSelection` removed nodes and edges. */
+    onDelete?: (deleted: { nodes: NodeType[]; edges: EdgeType[] }) => void
+    /** The texts of the live region, for a translation (WI-12). */
+    texts?: Partial<FlowTexts>
   }
   Blocks: { default: [FlowApi<NodeType, EdgeType>] }
 }
@@ -152,7 +211,8 @@ export default class Flow<
   /** The state of the flow. The node and edge layers read it. */
   readonly state: FlowState<NodeType, EdgeType>
   /** The instance API. */
-  readonly api: FlowApi<NodeType, EdgeType>
+  readonly api: FlowInstance<NodeType, EdgeType>
+  #yielded: FlowApi<NodeType, EdgeType> | null = null
 
   #nodes: readonly NodeType[] | undefined
   #edges: readonly EdgeType[] | undefined
@@ -160,6 +220,8 @@ export default class Flow<
   #pane: HTMLElement | null = null
   #userSelectionActive = false
   #fitted = false
+  /** The editor actions: keys, history, clipboard and groups. */
+  readonly editor: FlowEditor<NodeType, EdgeType>
 
   constructor(owner: Owner, args: FlowSignature<NodeType, EdgeType>['Args']) {
     super(owner, args)
@@ -170,6 +232,7 @@ export default class Flow<
     if (args.elevateNodesOnSelect !== undefined)
       options.elevateNodesOnSelect = args.elevateNodesOnSelect
     this.state = new FlowState<NodeType, EdgeType>(options)
+    this.editor = this.#makeEditor()
     this.api = this.#makeApi()
   }
 
@@ -280,6 +343,63 @@ export default class Flow<
     })
   }
 
+  #makeEditor(): FlowEditor<NodeType, EdgeType> {
+    const flow = this as Flow<NodeType, EdgeType>
+    return new FlowEditor<NodeType, EdgeType>({
+      get state() {
+        return flow.state
+      },
+      get nodes() {
+        return flow.#nodes ?? []
+      },
+      get edges() {
+        return flow.#edges ?? []
+      },
+      get texts() {
+        return { ...DEFAULT_TEXTS, ...flow.args.texts }
+      },
+      get editable() {
+        return !flow.state.locked && (flow.args.nodesDraggable ?? true)
+      },
+      get gridStep() {
+        return flow.args.snapGrid ?? [10, 10]
+      },
+      emitNodes: changes => flow.args.onNodesChange?.(changes),
+      emitEdges: changes => flow.args.onEdgesChange?.(changes),
+      focusNode: id => flow.#focusNodeWhenMounted(id),
+      focusPane: () => flow.#pane?.focus({ preventScroll: true }),
+      onDelete: deleted => flow.args.onDelete?.(deleted),
+    })
+  }
+
+  /**
+   * Puts the focus on the node `id`. The node is the active node, so the culler pins it: it
+   * mounts in the next render, and gets the focus then. The view moves to show it.
+   */
+  #focusNodeWhenMounted(id: string): void {
+    const box = this.state.nodeBox(id)
+    const pane = this.state.paneSize
+    if (box && pane) {
+      const { x, y, zoom } = this.state.peekViewport()
+      const left = box.x * zoom + x
+      const top = box.y * zoom + y
+      const outside =
+        left < 0 ||
+        top < 0 ||
+        left + box.width * zoom > pane.width ||
+        top + box.height * zoom > pane.height
+      if (outside) void this.api.setCenter(box.x + box.width / 2, box.y + box.height / 2)
+    }
+    const tryFocus = (tries: number) => {
+      const element = this.#pane?.querySelector<HTMLElement>(
+        `.spline-nodes > [data-id="${CSS.escape(id)}"]`,
+      )
+      if (element) element.focus({ preventScroll: true })
+      else if (tries > 0) requestAnimationFrame(() => tryFocus(tries - 1))
+    }
+    tryFocus(10)
+  }
+
   #controllerHost(): PaneControllerHost<NodeType, EdgeType> {
     // The getters read the arguments of Flow on each gesture, so a change applies at once.
     const flow = this as Flow<NodeType, EdgeType>
@@ -287,14 +407,15 @@ export default class Flow<
       get state() {
         return flow.state
       },
+      // The lock of Controls turns off the three.
       get nodesDraggable() {
-        return flow.args.nodesDraggable ?? true
+        return (flow.args.nodesDraggable ?? true) && !flow.state.locked
       },
       get nodesConnectable() {
-        return flow.args.nodesConnectable ?? true
+        return (flow.args.nodesConnectable ?? true) && !flow.state.locked
       },
       get elementsSelectable() {
-        return flow.args.elementsSelectable ?? true
+        return (flow.args.elementsSelectable ?? true) && !flow.state.locked
       },
       get snapGrid() {
         return flow.args.snapToGrid ? (flow.args.snapGrid ?? [15, 15]) : null
@@ -315,11 +436,49 @@ export default class Flow<
         flow.#updatePanZoom()
         if (!paused) flow.#panZoom?.syncViewport(flow.state.peekViewport())
       },
-      onKeyDown: event => flow.args.onKeyDown?.(event),
+      onKeyDown: event => {
+        if (!flow.editor.keyDown(event)) flow.args.onKeyDown?.(event)
+      },
+      record: () => flow.editor.record(),
+      onAction: (action, nodeId) => {
+        if (action === 'toggle-collapse' && nodeId) flow.editor.toggleCollapse(nodeId)
+      },
+      announce: (kind, ids) => {
+        const texts = { ...DEFAULT_TEXTS, ...flow.args.texts }
+        const [first, second] = ids
+        if (kind === 'connected' && first && second)
+          flow.state.announce(texts.connected(flow.editor.label(first), flow.editor.label(second)))
+        else if (kind === 'moved' && ids.length > 1) flow.state.announce(texts.moveMany(ids.length))
+        else if (first) {
+          const node = flow.state.store.nodeLookup.get(first)
+          if (!node) return
+          if (kind === 'moved')
+            flow.state.announce(texts.moved(flow.editor.label(first), node.position))
+          else {
+            const box = flow.state.nodeBox(first)
+            if (box)
+              flow.state.announce(texts.resized(flow.editor.label(first), box.width, box.height))
+          }
+        }
+      },
     }
   }
 
-  #makeApi(): FlowApi<NodeType, EdgeType> {
+  /**
+   * The object that Flow yields: the instance API, with the parts bound to it. The template
+   * curries the parts; the first call puts them on the API object, so the yield is always the
+   * same object.
+   */
+  withParts = (
+    Background: FlowParts<NodeType>['Background'],
+    Controls: FlowParts<NodeType>['Controls'],
+    MiniMap: FlowParts<NodeType>['MiniMap'],
+  ): FlowApi<NodeType, EdgeType> => {
+    this.#yielded ??= Object.assign(this.api, { Background, Controls, MiniMap })
+    return this.#yielded
+  }
+
+  #makeApi(): FlowInstance<NodeType, EdgeType> {
     const state = this.state
     const flow = this as Flow<NodeType, EdgeType>
     const move = async (viewport: Viewport, duration = 0) => {
@@ -338,6 +497,12 @@ export default class Flow<
     }
     return {
       state,
+      get minZoom() {
+        return flow.minZoom
+      },
+      get maxZoom() {
+        return flow.maxZoom
+      },
       fitView: async (options = {}) => {
         const pane = state.paneSize
         if (!pane) return
@@ -364,7 +529,7 @@ export default class Flow<
           pane.height,
           options.minZoom ?? flow.minZoom,
           options.maxZoom ?? flow.maxZoom,
-          options.padding ?? 0.1,
+          options.padding ?? '5%',
         )
         await move(viewport, options.duration)
       },
@@ -405,6 +570,48 @@ export default class Flow<
         edges: [...state.edgeLookup.values()].map(edge => ({ ...edge })),
         viewport: { ...state.viewport },
       }),
+      setCenter: async (x, y, options) => {
+        const pane = state.paneSize
+        if (!pane) return
+        const zoom = options?.zoom ?? state.peekViewport().zoom
+        await move(
+          { x: pane.width / 2 - x * zoom, y: pane.height / 2 - y * zoom, zoom },
+          options?.duration,
+        )
+      },
+      viewCenter: () => {
+        const pane = state.paneSize ?? { width: 0, height: 0 }
+        const { x, y, zoom } = state.peekViewport()
+        return { x: (pane.width / 2 - x) / zoom, y: (pane.height / 2 - y) / zoom }
+      },
+      containsScreenPoint: point => {
+        const box = flow.#pane?.getBoundingClientRect()
+        return (
+          !!box &&
+          point.x >= box.left &&
+          point.x <= box.right &&
+          point.y >= box.top &&
+          point.y <= box.bottom
+        )
+      },
+      undo: () => flow.editor.undo(),
+      redo: () => flow.editor.redo(),
+      get canUndo() {
+        return state.canUndo
+      },
+      get canRedo() {
+        return state.canRedo
+      },
+      recordHistory: () => flow.editor.record(),
+      addNodes: (nodes, edges) => flow.editor.add(nodes, edges),
+      deleteSelection: () => flow.editor.deleteSelection(),
+      updateNodeData: (id, data) => flow.editor.updateData(id, data),
+      copy: () => void flow.editor.copy(),
+      paste: at => flow.editor.paste(at),
+      groupSelection: () => flow.editor.groupSelection(),
+      ungroupSelection: () => flow.editor.ungroupSelection(),
+      toggleCollapse: id => flow.editor.toggleCollapse(id),
+      uniqueId: base => flow.editor.uniqueId(base),
     }
   }
 
@@ -421,7 +628,7 @@ export default class Flow<
         role='application'
         aria-roledescription='flow'
         aria-label={{if @ariaLabel @ariaLabel 'Flow'}}
-        tabindex='0'
+        tabindex={{if this.state.hasNodes '-1' '0'}}
         data-test-spline-pane
         {{this.observePane}}
         {{this.interact}}
@@ -438,7 +645,19 @@ export default class Flow<
         </div>
         <FlowOverlays @flow={{this.state}} @pane={{true}} />
       </div>
-      {{yield this.api}}
+      <div
+        class='spline-sr-only'
+        role='status'
+        aria-live='polite'
+        data-test-spline-live
+      >{{this.state.liveMessage}}</div>
+      {{yield
+        (this.withParts
+          (component Background flow=this.api)
+          (component Controls flow=this.api)
+          (component MiniMap flow=this.api)
+        )
+      }}
     </div>
   </template>
 }

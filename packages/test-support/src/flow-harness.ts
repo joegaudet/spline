@@ -1,4 +1,5 @@
 import {
+  ByRole,
   ByTestId,
   ChildHarness,
   Harness,
@@ -10,7 +11,9 @@ import type { BoundingBox, Query } from '@harnessed-ts/core'
 import type { ElementProbe, RenderTreeNode } from './element-probe'
 import {
   drag,
+  focusedNodeId,
   hover,
+  moveTo,
   pageScaleAt,
   pinch,
   pressKey,
@@ -211,6 +214,51 @@ export class NodeHarness extends SplineHarness {
   async unhover(): Promise<void> {
     await unhover(centerOf(await this.self.boundingBox()))
   }
+
+  @ByTestId('spline-resizer') private accessor resizer!: Query
+  @ByTestId('spline-resize-control') private accessor resizeControls!: Query
+  @ByTestId('spline-node-toolbar') private accessor toolbar!: Query
+  @ByRole('button') private accessor buttons!: Query
+  @ByTestId('spline-collapse') private accessor collapseButton!: Query
+
+  /** True when the resizer of the node is mounted. */
+  async hasResizer(): Promise<boolean> {
+    return !(await this.resizer.isAbsent())
+  }
+
+  /** True when the toolbar of the node is mounted. */
+  async hasToolbar(): Promise<boolean> {
+    return !(await this.toolbar.isAbsent())
+  }
+
+  /**
+   * Drags a control of the resizer (`top-left`, `top`, `top-right`, `right`, `bottom-right`,
+   * `bottom`, `bottom-left` or `left`) by `dx` and `dy` CSS pixels.
+   */
+  async resizeBy(control: string, dx: number, dy: number, options?: GestureOptions): Promise<void> {
+    const [handle] = await this.resizeControls.filter(
+      async query => (await query.attribute('data-control')) === control,
+    )
+    if (!handle) throw new Error(`the node has no resize control ${control}: select it first`)
+    await dragFrom(await handle.boundingBox(), dx, dy, options)
+  }
+
+  /** A click (or a tap) on the button of the node with the text `label`, as in its toolbar. */
+  async clickToolbarButton(label: string, options?: GestureOptions): Promise<void> {
+    const [button] = await this.buttons.filter(async query => (await query.text()).trim() === label)
+    if (!button) throw new Error(`the node has no button ${label}`)
+    await tap(centerOf(await button.boundingBox()), options)
+  }
+
+  /** A click on the collapse button of a group node. */
+  async toggleCollapse(): Promise<void> {
+    await tap(centerOf(await this.collapseButton.boundingBox()))
+  }
+
+  /** Puts the focus on the node. */
+  async focus(): Promise<void> {
+    await this.self.focus()
+  }
 }
 
 /** An edge of a flow: an SVG path between two handles. */
@@ -365,6 +413,27 @@ export class FlowHarness extends SplineHarness {
     return { source: touching(start!), target: touching(end!) }
   }
 
+  /**
+   * The smallest distance from a node to a side of the pane, in CSS pixels of the pane. It is
+   * negative when a node is out of the pane. Only the nodes that render count.
+   */
+  async nodeInset(): Promise<number> {
+    const pane = await this.pane.boundingBox()
+    const scale = pageScaleAt(centerOf(pane))
+    const boxes = await this.node.map(node => node.self.boundingBox())
+    let inset = Number.POSITIVE_INFINITY
+    for (const box of boxes) {
+      inset = Math.min(
+        inset,
+        box.x - pane.x,
+        box.y - pane.y,
+        pane.x + pane.width - (box.x + box.width),
+        pane.y + pane.height - (box.y + box.height),
+      )
+    }
+    return inset / scale
+  }
+
   /** The viewport: the pan in CSS pixels and the zoom. */
   async viewport(): Promise<{ x: number; y: number; zoom: number }> {
     return viewportOf((await this.viewportElement.attribute('style')) ?? '')
@@ -513,5 +582,47 @@ export class FlowHarness extends SplineHarness {
     const [start, finish] = await (await this.edgeWithId(id)).ends()
     const from = await this.toPage(end === 'source' ? start : finish)
     await drag(from, centerOf(await handle.self.boundingBox()), options)
+  }
+
+  @ByTestId('spline-live') private accessor live!: Query
+
+  /** The text of the live region. */
+  async liveText(): Promise<string> {
+    return (await this.live.text()).trim()
+  }
+
+  /** Moves the mouse over a pane point, with no button down. */
+  async pointerTo(point: Point): Promise<void> {
+    await moveTo(await this.panePoint(point))
+  }
+
+  /** The ids of the nodes with a mounted resizer. */
+  async resizerNodeIds(): Promise<(string | null)[]> {
+    const ids = await this.node.map(async node => ((await node.hasResizer()) ? node.id() : null))
+    return ids.filter(id => id !== null)
+  }
+
+  /** The ids of the nodes with a mounted toolbar. */
+  async toolbarNodeIds(): Promise<(string | null)[]> {
+    const ids = await this.node.map(async node => ((await node.hasToolbar()) ? node.id() : null))
+    return ids.filter(id => id !== null)
+  }
+
+  /** The ids of the nodes in the tab order (`tabindex="0"`): one for a flow. */
+  async tabStops(): Promise<(string | null)[]> {
+    const ids = await this.node.map(async node =>
+      (await node.self.attribute('tabindex')) === '0' ? node.id() : null,
+    )
+    return ids.filter(id => id !== null)
+  }
+
+  /** Puts the focus on the node `id`. */
+  async focusNode(id: string): Promise<void> {
+    await (await this.nodeWithId(id)).focus()
+  }
+
+  /** The id of the node with focus, or null. */
+  async focusedNodeId(): Promise<string | null> {
+    return focusedNodeId()
   }
 }

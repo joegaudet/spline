@@ -93,3 +93,100 @@ Flow yields an instance API: `fitView`, `zoomIn`, `zoomOut`, `zoomTo`, `setViewp
 `toObject`. `@fitView` fits the view once, when the nodes have their sizes.
 
 The flow fills its parent: give the parent a size.
+
+## The editor (WI-10, WI-11, WI-12)
+
+Each user action is one step of the undo history. The flow gives the changes of each step to
+`@onNodesChange` and `@onEdgesChange`, as for a gesture.
+
+| Key                            | Action                                                      |
+| ------------------------------ | ----------------------------------------------------------- |
+| Arrow keys                     | Move the focus to the nearest node in that direction.       |
+| Shift and an arrow key         | Move the selected nodes (or the focused node) a grid step.  |
+| Enter or Space                 | Select the focused node. With Shift, add it.                |
+| Delete or Backspace            | Delete the selection, with the edges of the deleted nodes.  |
+| Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y | Undo, redo. Cmd on macOS.                                   |
+| Ctrl+C, Ctrl+X, Ctrl+V         | Copy, cut, and paste at the pointer.                        |
+| Ctrl+A                         | Select all the nodes.                                       |
+| Ctrl+G, Ctrl+Shift+G           | Put the selection in a group, take the nodes out of a group |
+| Escape                         | Clear the selection, or cancel a gesture.                   |
+
+- **NodeResizer.** Put it in a node component, in `{{#if @engaged}}`. A drag of a corner or a
+  side resizes the node. `@minWidth`, `@minHeight`, `@maxWidth` and `@maxHeight` limit it. It has
+  no listener: the pane controller does the resize.
+- **NodeToolbar.** Put it in a node component, in `{{#if @engaged}}`. Its buttons can have
+  listeners, because only an engaged node mounts them. A press in the toolbar does not start a
+  drag. `@position` is `top` (default), `right`, `bottom` or `left`.
+- **Palette.** `<Palette @flow={{flow}} @items={{this.items}} />` in the block of Flow. A drag of
+  an item to the pane drops a new node there, with a mouse or a finger. Enter, Space or a tap
+  adds the node in the middle of the view. `@createNode` makes the node of an item.
+- **Groups and sub-flows (FR-7).** A node with `parentId` moves with its parent. With `extent:
+'parent'`, it stays in its parent. The built-in `group` node has a button that collapses it.
+  A collapsed group (`data.collapsed`) hides its children, and an edge to a child goes to the
+  group.
+- **Keyboard and screen readers (FR-13).** The flow is one tab stop: one node has
+  `tabindex="0"`. Each node has `role="group"` and an accessible name (`ariaLabel`, then
+  `data.label`, then the id). A live region tells each move, connection, deletion and paste.
+  `@texts` changes these texts, for a translation.
+- **API.** The yielded flow has `undo`, `redo`, `canUndo`, `canRedo`, `recordHistory`,
+  `addNodes`, `deleteSelection`, `updateNodeData`, `copy`, `paste`, `groupSelection`,
+  `ungroupSelection`, `toggleCollapse`, `uniqueId`, `setCenter` and `viewCenter`.
+
+## Background, Controls and MiniMap (WI-17)
+
+Flow yields its parts with the flow bound. Put them in the block of Flow:
+
+```gts
+<template>
+  <Flow @nodes={{@nodes}} @edges={{@edges}} as |flow|>
+    <flow.Background @variant='dots' />
+    <flow.Controls />
+    <flow.MiniMap @pannable={{true}} @zoomable={{true}} />
+  </Flow>
+</template>
+```
+
+The package also exports `Background`, `Controls` and `MiniMap`. Use them with `@flow`, the
+yielded API: `<Background @flow={{flow}} />`. The parts add no listener to a node element
+(FR-2).
+
+- **Background.** An SVG pattern under the pane. It moves with the pan and the zoom.
+  - `@variant`: `dots` (the default), `lines` (a grid) or `cross`.
+  - `@gap`: the space between two marks in flow units, or `[x, y]`. Default 20.
+  - `@size`: the size of a mark. Default 1, and 6 for `cross`.
+  - `@lineWidth`: the width of a line. Default 1.
+  - `@color`: the color of the marks. Default: the token `--spline-background-pattern`.
+  - `@offset`: moves the pattern, in flow units, or `[x, y]`. Default 0.
+- **Controls.** A group of buttons: zoom in, zoom out, fit view and lock.
+  - Each button is a `<button type="button">` with an accessible name and an SVG icon.
+  - Zoom in is disabled at `@maxZoom` of Flow. Zoom out is disabled at `@minZoom`.
+  - The fit view button calls `fitView(@fitViewOptions)`.
+  - The lock button is a toggle (`aria-pressed`). When the lock is on, the user cannot drag,
+    connect or select. `@onInteractiveChange` gets the new value. `flow.state.locked` has it.
+  - `@position`: `bottom-left` (the default), `top-left`, `top-right` or `bottom-right`.
+  - `@showZoom`, `@showFitView` and `@showInteractive` remove buttons. The block adds buttons.
+  - A tap with a finger acts at once, on `pointerup`. A press on a button does not pan.
+- **MiniMap.** All the nodes as rects, also the nodes out of the view. A mask shows the view.
+  - `@pannable`: a drag on the minimap pans the flow. `@inversePan` turns the direction.
+  - `@zoomable`: the wheel on the minimap zooms the flow. `@zoomStep` sets the step. Default 10.
+  - `@nodeColor` and `@nodeStrokeColor`: a color, or a function of the node.
+  - `@nodeBorderRadius`, `@nodeStrokeWidth`, `@maskColor` and `@maskStrokeColor`.
+  - `@ariaLabel`: the accessible name. Default "Mini map".
+  - `@position`: `bottom-right` (the default) or another corner. `@width` and `@height` set the
+    size. Default 200 by 150 pixels.
+  - A node rect reads only the tags of its node. The mask reads the viewport tag. So a pan
+    renders only the mask.
+
+### Themes
+
+The parts use custom properties on `.spline`. The `.dark` scheme changes them. The controls use
+the tokens of Joinery when the page has them (`--background`, `--foreground`, `--border`,
+`--muted`, `--ring` and `--radius`), so they look like the outline buttons of Joinery. Without
+Joinery, they use their own values. Change these properties to change the look:
+`--spline-background-pattern`, `--spline-panel-background`, `--spline-panel-color`,
+`--spline-panel-border`, `--spline-panel-hover`, `--spline-panel-ring`,
+`--spline-panel-radius`, `--spline-minimap-background`, `--spline-minimap-node`,
+`--spline-minimap-node-stroke`, `--spline-minimap-mask` and `--spline-minimap-mask-stroke`.
+
+The `padding` of `FitViewOptions` is pixels (`'20px'`), a part of the pane (`'10%'`), or an
+object with a value for each side.

@@ -3,6 +3,7 @@ import type { NodeBase, Position } from '@spline-ts/core'
 import DefaultNode from './nodes/default-node.gts'
 import InputNode from './nodes/input-node.gts'
 import OutputNode from './nodes/output-node.gts'
+import GroupNode from './nodes/group-node.gts'
 import type { FlowState } from '../flow-state.ts'
 import type { NodeComponent, NodeTypes } from '../types.ts'
 
@@ -11,6 +12,7 @@ export const BUILT_IN_NODES: Record<string, NodeComponent> = {
   default: DefaultNode,
   input: InputNode,
   output: OutputNode,
+  group: GroupNode,
 }
 
 /**
@@ -53,6 +55,11 @@ class NodeStatus<NodeType extends NodeBase> {
   get engaged(): boolean {
     return this.#flow.isEngaged(this.#id)
   }
+
+  /** 0 for the node in the tab order (the roving tabindex, FR-13), -1 for the others. */
+  get tabIndex(): number {
+    return this.#flow.activeId === this.#id ? 0 : -1
+  }
 }
 
 /** What the node layer renders for a node: the element and the node component. */
@@ -67,6 +74,17 @@ export interface NodeView<NodeType extends NodeBase> {
   targetPosition?: Position
   size: NodeSize<NodeType>
   status: NodeStatus<NodeType>
+  /** The accessible name: `ariaLabel` of the node, its label, or its id. */
+  label: string
+}
+
+/** The accessible name of a node: `ariaLabel`, `data.label` (text or a number), or the id. */
+function accessibleName(node: NodeBase): string {
+  if (typeof node.ariaLabel === 'string' && node.ariaLabel) return node.ariaLabel
+  const label = node.data?.['label']
+  if (typeof label === 'string' && label) return label
+  if (typeof label === 'number') return String(label)
+  return node.id
 }
 
 /** A size in pixels for the style of a node, or nothing. */
@@ -88,7 +106,8 @@ export function nodeView<NodeType extends NodeBase>(
   const node = internal.internals.userNode
   const type = node.type ?? 'default'
   const selected = node.selected ?? false
-  const { x, y } = internal.internals.positionAbsolute
+  const live = flow.peekLive(id)
+  const { x, y } = live?.position ?? internal.internals.positionAbsolute
   const custom = 'class' in node && typeof node.class === 'string' ? ` ${node.class}` : ''
   return {
     node,
@@ -97,13 +116,14 @@ export function nodeView<NodeType extends NodeBase>(
     className: `spline-node spline-nopan spline-node-${type}${selected ? ' selected' : ''}${custom}`,
     style: htmlSafe(
       `transform:translate(${x}px,${y}px);z-index:${internal.internals.z}` +
-        px('width', node.width ?? node.initialWidth) +
-        px('height', node.height ?? node.initialHeight),
+        px('width', live?.size?.width ?? node.width ?? node.initialWidth) +
+        px('height', live?.size?.height ?? node.height ?? node.initialHeight),
     ),
     Component: nodeTypes?.[type] ?? BUILT_IN_NODES[type] ?? DefaultNode,
     sourcePosition: node.sourcePosition,
     targetPosition: node.targetPosition,
     size: new NodeSize(flow, id),
     status: new NodeStatus(flow, id),
+    label: accessibleName(node),
   }
 }

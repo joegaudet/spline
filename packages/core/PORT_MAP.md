@@ -30,6 +30,10 @@ The changes in each row:
   and `updateEdges`, the pure parts of the pane controller of `@spline-ts/ember` (WI-8). Their
   tests: `tests/interaction/helper-lines.test.ts`, `tests/interaction/selection.test.ts` and
   `tests/interaction/update.test.ts`.
+- `src/editor/index.ts`: `FlowHistory`, `diffElements`, `nearestInDirection`, `copyElements`,
+  `pasteElements`, `groupNodes` and `collapsedAncestors`, the pure parts of the editor (WI-10 to
+  WI-12). Their tests: `tests/editor/history.test.ts`, `tests/editor/keyboard.test.ts`,
+  `tests/editor/clipboard.test.ts` and `tests/editor/groups.test.ts`.
 - `src/utils/env.ts`: `isDevelopment()`, a guard for `process.env.NODE_ENV` in a browser.
 - `src/xypanzoom/d3-zoom.ts`: the type of the event argument of d3-zoom `transform`,
   `translateBy` and `scaleTo`.
