@@ -1,0 +1,34 @@
+.sy-demo {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.sy-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px 0;
+}
+
+.sy-status {
+  margin: 0;
+  padding: 6px 12px 8px;
+  border-bottom: 1px solid var(--border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.sy-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.sy-demo .spline {
+  --spline-background: var(--background, #fff);
+  --spline-node-background: var(--card, #fff);
+  --spline-node-color: var(--card-foreground, #18181b);
+  --spline-node-border: var(--border, #e4e4e7);
+}

@@ -452,9 +452,18 @@ importers:
       '@glint/template':
         specifier: ^1.9.0
         version: 1.11.2
+      '@real-enums/core':
+        specifier: 2.3.1
+        version: 2.3.1
       '@rollup/plugin-babel':
         specifier: ^7.1.0
         version: 7.2.0(@babel/core@7.29.17(supports-color@7.2.0))(rollup@4.70.0)(supports-color@7.2.0)
+      '@spline-ts/layout':
+        specifier: workspace:*
+        version: link:../layout
+      '@switchyard-ts/core':
+        specifier: 0.5.0
+        version: 0.5.0(@real-enums/core@2.3.1)
       babel-plugin-ember-template-compilation:
         specifier: ^4.0.1
         version: 4.0.2

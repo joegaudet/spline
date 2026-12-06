@@ -1,0 +1,214 @@
+/* The statechart viewer (FR-14). The active states use --spline-accent. */
+.spline-statechart {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.spline-statechart .spline {
+  --spline-sc-active-background: color-mix(
+    in srgb,
+    var(--spline-accent) 12%,
+    var(--spline-node-background)
+  );
+}
+
+/* The handles are only the ends of the edges: a viewer does not connect. */
+.spline-sc .spline-handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.spline-sc-atomic,
+.spline-sc-final,
+.spline-sc-history {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 1px solid var(--spline-node-border);
+  border-radius: 10px;
+  background: var(--spline-node-background);
+  color: var(--spline-node-color);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.spline-sc-final {
+  border: 4px double var(--spline-node-border);
+}
+
+.spline-sc-history {
+  padding: 0;
+  border-radius: 50%;
+  font-weight: 600;
+}
+
+.spline-sc-compound,
+.spline-sc-parallel {
+  border: 1px solid var(--spline-node-border);
+  border-radius: 12px;
+  /* No fill: the edges between the children are under the node layer, and show through. */
+  background: transparent;
+  color: var(--spline-node-color);
+  font-size: 12px;
+}
+
+/* A region of a parallel state. */
+.spline-sc-region {
+  border-style: dashed;
+}
+
+.spline-sc-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  font-weight: 600;
+}
+
+.spline-sc-tag {
+  padding: 1px 6px;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.spline-sc-initial {
+  border-radius: 50%;
+  background: var(--spline-node-color);
+}
+
+.spline-sc-any {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--spline-node-border);
+  border-radius: 999px;
+  background: var(--spline-node-background);
+  color: var(--spline-node-color);
+  font-size: 11px;
+  font-style: italic;
+}
+
+/* The active states: the accent border and a tint of the accent. */
+.spline-sc-active.spline-sc-atomic,
+.spline-sc-active.spline-sc-final,
+.spline-sc-active.spline-sc-history {
+  border-color: var(--spline-accent);
+  box-shadow: 0 0 0 1px var(--spline-accent);
+  background: var(--spline-sc-active-background);
+}
+
+.spline-sc-active.spline-sc-compound,
+.spline-sc-active.spline-sc-parallel {
+  border-color: var(--spline-accent);
+  box-shadow: 0 0 0 1px var(--spline-accent);
+}
+
+.spline-sc-active > .spline-sc-header {
+  color: var(--spline-node-color);
+}
+
+.spline-sc-active > .spline-sc-header::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--spline-accent);
+  content: '';
+}
+
+/* The edges of the transitions. */
+.spline-edge-statechart-transition .spline-edge-path {
+  stroke-width: 1.5;
+}
+
+.spline-sc-arrow {
+  fill: var(--spline-edge-stroke);
+}
+
+.spline-sc-edge-label {
+  fill: var(--spline-node-color);
+  stroke: var(--spline-background);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: 11px;
+}
+
+/* A taken transition flashes. Two classes take turns, so each flash starts the animation again. */
+@keyframes spline-sc-flash-a {
+  from {
+    stroke: var(--spline-accent);
+    stroke-width: 4;
+  }
+}
+
+@keyframes spline-sc-flash-b {
+  from {
+    stroke: var(--spline-accent);
+    stroke-width: 4;
+  }
+}
+
+@keyframes spline-sc-flash-arrow-a {
+  from {
+    fill: var(--spline-accent);
+  }
+}
+
+@keyframes spline-sc-flash-arrow-b {
+  from {
+    fill: var(--spline-accent);
+  }
+}
+
+.spline-sc-taken-a .spline-edge-path {
+  animation: spline-sc-flash-a var(--spline-sc-flash, 600ms) ease-out;
+}
+
+.spline-sc-taken-b .spline-edge-path {
+  animation: spline-sc-flash-b var(--spline-sc-flash, 600ms) ease-out;
+}
+
+.spline-sc-taken-a .spline-sc-arrow {
+  animation: spline-sc-flash-arrow-a var(--spline-sc-flash, 600ms) ease-out;
+}
+
+.spline-sc-taken-b .spline-sc-arrow {
+  animation: spline-sc-flash-arrow-b var(--spline-sc-flash, 600ms) ease-out;
+}
+
+/* With reduced motion, a taken transition has the accent color until the flash ends. */
+@media (prefers-reduced-motion: reduce) {
+  .spline-sc-taken .spline-edge-path,
+  .spline-sc-taken .spline-sc-arrow {
+    animation: none;
+  }
+
+  .spline-sc-taken .spline-edge-path {
+    stroke: var(--spline-accent);
+    stroke-width: 3;
+  }
+
+  .spline-sc-taken .spline-sc-arrow {
+    fill: var(--spline-accent);
+  }
+}
+
+.spline-sc-message {
+  margin: 0;
+  padding: 16px;
+}
+
+/* The live region: for screen readers only. */
+.spline-sc-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -190,3 +190,91 @@ Joinery, they use their own values. Change these properties to change the look:
 
 The `padding` of `FitViewOptions` is pixels (`'20px'`), a part of the pane (`'10%'`), or an
 object with a value for each side.
+
+## The statechart viewer (FR-14, WI-19)
+
+`@spline-ts/ember/switchyard` shows a [Switchyard](https://joegaudet.com/switchyard/) machine as
+a flow. Each state is a node, and each transition is an edge with its event. The viewer shows the
+active states, and the edge of each transition that the machine takes flashes.
+
+```gts
+import { StatechartViewer } from '@spline-ts/ember/switchyard'
+import { Fetch } from './machines/fetch'
+
+const fetch = new Fetch()
+
+<template>
+  <StatechartViewer @machine={{fetch}} as |flow|>
+    <flow.Controls />
+  </StatechartViewer>
+</template>
+```
+
+Install the peers. They are optional peers of `@spline-ts/ember`: only this entry uses them, and
+the main entry does not import it.
+
+```bash
+npm install @switchyard-ts/core @spline-ts/layout elkjs
+```
+
+### Arguments
+
+- `@machine`: a Machine instance, a Machine class, or a plain machine config (`toConfig()`).
+  The viewer follows an instance.
+- `@actor`: the running machine to follow, when `@machine` is a class or a config. A Machine
+  instance or an interpreter of `createInterpreter()`.
+- `@snapshot`: the active states when the viewer follows no machine (`{ configuration }`, as
+  `machine.snapshot()` gives it).
+- `@direction`: `RIGHT` (the default), `LEFT`, `DOWN` or `UP`.
+- `@editable`: true lets the user drag the states. Default false: the viewer is read-only.
+- `@flashDuration`: how long the edge of a taken transition keeps its flash, in ms. Default 600.
+- `@engine`: a layout engine. Default: ELK (`@spline-ts/layout/elk`).
+- `@ariaLabel`: the accessible name of the flow. Default "Statechart".
+
+The viewer yields the flow, as Flow does: put `<flow.Controls />`, `<flow.Background />` or
+`<flow.MiniMap />` in its block. Pan, zoom and select work as in each Flow.
+
+### What the viewer shows
+
+- **States.** The id of a node is the path of its state (`loading.fetching`). A compound state
+  is a group node, and its children have `parentId`. A parallel state is a group with the tag
+  "parallel", and each region is a group with a dashed border. A final state has a double
+  border. A history state shows `H` (or `H*` for deep history).
+- **Markers.** A compound state (and the machine) has an initial marker, a dot with an edge to
+  its initial state. A transition of the machine itself (with no `from`) starts at an "any
+  state" marker.
+- **Transitions.** Each transition with a target is an edge. Its label is the event and the
+  guard name: `pause [canPause]`, `after 700ms`, `always`, `done: load` or `error: load`. A
+  transition back against the layout goes around its states at right angles. A transition to
+  its own state is a loop.
+- **Active states.** The node of each active state, and of its parents, has the class
+  `spline-sc-active` and the accent color (`--spline-accent`). Its accessible name ends with
+  "active": "loading, compound state, active". A live region tells the active states.
+- **Taken transitions.** The interpreter tells each microstep (`machine.inspect()`). The edge of
+  each transition in it gets the class `spline-sc-taken` for `@flashDuration` ms, and its CSS
+  animation runs (`--spline-sc-flash`, 600ms). With `prefers-reduced-motion`, the edge has the
+  accent color with no animation.
+
+### The layout
+
+ELK lays out the machine in a worker (layered, with `elk.hierarchyHandling: INCLUDE_CHILDREN`).
+The `sizes` of the result give the size of each compound state. Then:
+
+- Each compound state gets room for its header (28 px) and for the transitions back under its
+  children. The nodes under a compound state that grew move down.
+- ELK reads its spacing options only on the top level. So each state gets a margin on each side
+  along the layout, for the labels of the transitions in a compound state.
+- A walk from the initial markers turns each edge back to a state on its path, for the layout
+  only. So the states come in the order that the machine enters them.
+
+### Other exports
+
+`machineGraph(config, { direction })` gives the nodes and the edges of a machine config.
+`activeStateIds(configuration)`, `takenEdgeIds(edges, microstep)`, `markActive`, `markFlashed`,
+`acyclicEdges`, `fitHeaders`, `placeNodes`, `withSpans` and `layoutStatechart` are the steps of
+the viewer, for an app that draws its own statechart. `StateNode`, `StateGroupNode`,
+`MarkerNode` and `TransitionEdge` are the node and edge components.
+
+In tests, `StatechartHarness` of `@spline-ts/test-support` reads `activeStateIds()`,
+`flashedEdgeIds()`, `stateLabel(id)`, `edgeLabel(id)`, `contains(parent, child)` and
+`liveText()`. Its `flow` is a `FlowHarness`.
