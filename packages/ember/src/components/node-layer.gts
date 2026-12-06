@@ -46,7 +46,7 @@ export default class NodeLayer<NodeType extends NodeBase> extends Component<
         {{~#let (nodeView @flow id @nodeTypes) as |view|~}}
           {{~#if view~}}
             <div
-              class={{view.className}}
+              class='{{view.className}}{{if view.status.engaged " engaged"}}'
               style={{view.style}}
               data-id={{id}}
               data-test-spline-node
@@ -56,6 +56,7 @@ export default class NodeLayer<NodeType extends NodeBase> extends Component<
                 @data={{view.node.data}}
                 @type={{view.type}}
                 @selected={{view.selected}}
+                @engaged={{view.status.engaged}}
                 @sourcePosition={{view.sourcePosition}}
                 @targetPosition={{view.targetPosition}}
                 @width={{view.size.width}}

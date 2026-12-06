@@ -5,3 +5,7 @@
   position: fixed;
   inset: 0;
 }
+
+.playground {
+  height: 100vh;
+}

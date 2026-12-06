@@ -21,7 +21,10 @@ import {
   type NodeBase,
   type NodeMeasurement,
   type NodeStoreOptions,
+  type Position,
+  type Rect,
   type Viewport,
+  type XYPosition,
 } from '@spline-ts/core'
 
 type Tag = ReturnType<typeof createTag>
@@ -45,6 +48,22 @@ class TagMap {
     this.dirty(key)
     this.#tags.delete(key)
   }
+}
+
+/** The connection line of a connection in progress, in flow units. */
+export interface ConnectionLine {
+  from: XYPosition
+  fromPosition: Position
+  to: XYPosition
+  toPosition: Position
+  /** True over a valid handle, false over a refused handle, null over no handle. */
+  valid: boolean | null
+}
+
+/** The helper lines of a drag, in flow units. */
+export interface HelperLineState {
+  vertical?: number
+  horizontal?: number
 }
 
 /** True when the two lists have the same items in the same order. */
@@ -73,6 +92,18 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   #initializedTag = createTag()
   #hasNodesTag = createTag()
   #shapesTag = createTag()
+  #engagedTags = new TagMap()
+  #liveTags = new TagMap()
+  #connectionTag = createTag()
+  #helperTag = createTag()
+  #selectionTag = createTag()
+  #hovered: string | null = null
+  #focused: string | null = null
+  /** The positions of the nodes of a drag, in flow units: the edges read them in each frame. */
+  #live = new Map<string, XYPosition>()
+  #connection: ConnectionLine | null = null
+  #helperLines: HelperLineState | null = null
+  #selectionRect: Rect | null = null
 
   /** The ids that the culler keeps. */
   #nodeIds: readonly string[] = []
@@ -101,6 +132,7 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
       if (this.store.nodeLookup.has(id)) {
         this.#nodeTags.dirty(id)
         this.#sizeTags.dirty(id)
+        this.#engagedTags.dirty(id)
       } else {
         this.#nodeTags.delete(id)
         this.#sizeTags.delete(id)
@@ -147,9 +179,138 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   edgeNode(id: string): InternalNodeBase<NodeType> | undefined {
     const node = this.node(id)
     this.#sizeTags.consume(id)
-    if (!node || hasHandles(node)) return node
-    consumeTag(this.#shapesTag)
-    return this.#shapes.resolve(node)
+    this.#liveTags.consume(id)
+    if (!node) return node
+    let resolved = node
+    if (!hasHandles(node)) {
+      consumeTag(this.#shapesTag)
+      resolved = this.#shapes.resolve(node) as InternalNodeBase<NodeType>
+    }
+    const live = this.#live.get(id)
+    if (!live) return resolved
+    return { ...resolved, internals: { ...resolved.internals, positionAbsolute: live } }
+  }
+
+  // --- Interaction -------------------------------------------------------------------------
+
+  /**
+   * True when the node `id` is engaged: under the pointer, with focus, or selected. Only an
+   * engaged node mounts its interactive parts. A reader runs again when it changes.
+   */
+  isEngaged(id: string): boolean {
+    this.#engagedTags.consume(id)
+    if (this.#hovered === id || this.#focused === id) return true
+    return this.store.nodeLookup.get(id)?.selected ?? false
+  }
+
+  /** The node under the pointer, or null. */
+  get hovered(): string | null {
+    return this.#hovered
+  }
+
+  /** Sets the node under the pointer. */
+  setHovered(id: string | null): void {
+    if (id === this.#hovered) return
+    const old = this.#hovered
+    this.#hovered = id
+    if (old) this.#engagedTags.dirty(old)
+    if (id) this.#engagedTags.dirty(id)
+  }
+
+  /** The node with focus, or null. */
+  get focused(): string | null {
+    return this.#focused
+  }
+
+  /** Sets the node with focus. The culler keeps it (a pinned node). */
+  setFocused(id: string | null): void {
+    if (id === this.#focused) return
+    const old = this.#focused
+    this.#focused = id
+    if (old) this.#engagedTags.dirty(old)
+    if (id) this.#engagedTags.dirty(id)
+    this.#cull()
+  }
+
+  /**
+   * Sets the positions of the nodes of a drag (absolute, in flow units). The edges of these nodes
+   * read them, and render again; the node components do not. The store does not change.
+   */
+  setLivePositions(positions: ReadonlyMap<string, XYPosition>): void {
+    for (const [id, position] of positions) {
+      this.#live.set(id, position)
+      this.#liveTags.dirty(id)
+    }
+  }
+
+  /** Clears the positions of a drag. */
+  clearLivePositions(): void {
+    for (const id of this.#live.keys()) this.#liveTags.dirty(id)
+    const had = this.#live.size > 0
+    this.#live.clear()
+    if (had) this.#cull()
+  }
+
+  /** The ids of the nodes of the drag in progress. */
+  get liveIds(): ReadonlySet<string> {
+    return new Set(this.#live.keys())
+  }
+
+  /** The connection line of a connection in progress, or null. */
+  get connection(): ConnectionLine | null {
+    consumeTag(this.#connectionTag)
+    return this.#connection
+  }
+
+  setConnection(connection: ConnectionLine | null): void {
+    if (connection === null && this.#connection === null) return
+    this.#connection = connection
+    dirtyTag(this.#connectionTag)
+  }
+
+  /** The helper lines of a drag, or null. */
+  get helperLines(): HelperLineState | null {
+    consumeTag(this.#helperTag)
+    return this.#helperLines
+  }
+
+  setHelperLines(lines: HelperLineState | null): void {
+    const old = this.#helperLines
+    if (old === lines) return
+    if (old && lines && old.vertical === lines.vertical && old.horizontal === lines.horizontal)
+      return
+    this.#helperLines = lines
+    dirtyTag(this.#helperTag)
+  }
+
+  /** The selection box in pixels of the pane, or null. */
+  get selectionRect(): Rect | null {
+    consumeTag(this.#selectionTag)
+    return this.#selectionRect
+  }
+
+  setSelectionRect(rect: Rect | null): void {
+    if (rect === null && this.#selectionRect === null) return
+    this.#selectionRect = rect
+    dirtyTag(this.#selectionTag)
+  }
+
+  /** The width and the height of a node in flow units: measured, given, or of its shape. */
+  nodeBox(id: string): Rect | null {
+    const node = this.store.nodeLookup.get(id)
+    if (!node) return null
+    const { x, y } = this.#live.get(id) ?? node.internals.positionAbsolute
+    return { x, y, width: this.#shapes.width(node), height: this.#shapes.height(node) }
+  }
+
+  /** The edges, by id. */
+  get edgeLookup(): Map<string, EdgeType> {
+    return this.#edges
+  }
+
+  /** The size of the pane in pixels, or null before the first measure. */
+  get paneSize(): { width: number; height: number } | null {
+    return this.#pane
   }
 
   /** True when the flow has nodes, in the view or out of it. */
@@ -197,7 +358,9 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   #cull(): void {
     const view = this.#pane && viewRect(this.#viewport, this.#pane.width, this.#pane.height)
     const lookup = this.store.nodeLookup
-    const nodeIds = view ? cullNodes(lookup, view, this.#shapes) : []
+    const pinned = new Set(this.#live.keys())
+    if (this.#focused) pinned.add(this.#focused)
+    const nodeIds = view ? cullNodes(lookup, view, this.#shapes, pinned) : []
     if (!sameOrder(nodeIds, this.#nodeIds)) {
       this.#nodeIds = nodeIds
       dirtyTag(this.#nodeList)
@@ -261,6 +424,11 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   /** The viewport: the pan (x, y) and the zoom. */
   get viewport(): Viewport {
     consumeTag(this.#viewportTag)
+    return this.#viewport
+  }
+
+  /** The viewport, with no read of its tag: for code that must not run again on a pan. */
+  peekViewport(): Viewport {
     return this.#viewport
   }
 

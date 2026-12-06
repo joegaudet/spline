@@ -64,7 +64,7 @@ export function edgeView<NodeType extends NodeBase, EdgeType extends EdgeBase>(
     selected,
     animated,
     className:
-      `spline-edge spline-edge-${type}` +
+      `spline-edge spline-nopan spline-edge-${type}` +
       (selected ? ' selected' : '') +
       (animated ? ' animated' : '') +
       custom,

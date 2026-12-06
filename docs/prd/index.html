@@ -265,7 +265,7 @@ td.last .clamp{font-size:13px}
   <p class="foot">The <code>prd</code> skill of skillsaw writes this index. Do not edit it by hand: run <code>skillsaw index prd</code>.</p>
 </main>
 </div>
-<script type="application/json" id="records">[{"id":"2026-12-06-spline-plan","href":"2026-12-06-spline-plan/index.html","title":"Spline: plan","status":"Building","state":"building","summary":"Spline is a flowchart, diagram and chart library for Ember on the Glimmer engine.","author":"Joe Gaudet","updated":"2026-12-06","change":"New work items: WI-21 (Dovetail multiplayer demo), WI-22 (Marquetry AI flow demo) and WI-23 (Formwright node forms demo). ADR-0002 puts the demos in test-app/app/demos/ with the family packages as dev dependencies of test-app. ADR-0003 adds a sync server on Fly.io and a model proxy on a Vercel function, each with a fallback in the page."}]</script>
+<script type="application/json" id="records">[{"id":"2026-12-06-spline-plan","href":"2026-12-06-spline-plan/index.html","title":"Spline: plan","status":"Building","state":"building","summary":"Spline is a flowchart, diagram and chart library for Ember on the Glimmer engine.","author":"Joe Gaudet","updated":"2026-12-06","change":"Decision on the culler (FW-4): the culler stays a loop over the nodes, with no RBush index. A loop over 10,000 nodes takes less than 1 ms for each frame. WI-7 can add an index if the bench pan scenario fails NFR-3."}]</script>
 <!-- skillsaw:script --><script>
 window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Spline\u003c/span>","name":"Spline"}</script>
 <script>

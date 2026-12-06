@@ -9,4 +9,6 @@ export default class Router extends EmberRouter {
 Router.map(function () {
   // The Spline page of the bench (bench/README.md).
   this.route('bench')
+  // A plain flow, to try the interaction by hand.
+  this.route('playground')
 })

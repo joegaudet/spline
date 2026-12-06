@@ -11,6 +11,8 @@ export interface HandleSignature {
     position?: Position | `${Position}`
     /** The id of the handle, for a node with more than one handle of a type. */
     id?: string
+    /** False: the user cannot start or end a connection here. The default is true. */
+    isConnectable?: boolean
   }
   Blocks: { default: [] }
 }
@@ -27,12 +29,19 @@ const DEFAULT_SIDE: Record<'source' | 'target', `${Position}`> = {
  *
  * The side comes from `if` and `get`, the built-in helpers of Ember, not from a function helper:
  * Glimmer makes an argument proxy for each call of a function helper, and a flow has two handles
- * for each node.
+ * for each node. For the same reason, `connectable` uses `get`: `@isConnectable` false has a
+ * `toString`, and an absent `@isConnectable` has none, so only false removes the class.
  */
 const Handle: TOC<HandleSignature> = <template>
   {{~#let (if @position @position (get DEFAULT_SIDE @type)) as |side|~}}
     <div
-      class='spline-handle {{@type}} spline-handle-{{side}}'
+      class='spline-handle
+        {{@type}}
+        spline-handle-{{side}}{{if
+          @isConnectable
+          " connectable"
+          (if (get @isConnectable "toString") "" " connectable")
+        }}'
       data-handleid={{@id}}
       data-handlepos={{side}}
       data-test-spline-handle

@@ -8,6 +8,19 @@ import {
 } from '@harnessed-ts/core'
 import type { BoundingBox, Query } from '@harnessed-ts/core'
 import type { ElementProbe, RenderTreeNode } from './element-probe'
+import {
+  drag,
+  hover,
+  pageScaleAt,
+  pinch,
+  pressKey,
+  releasePointer,
+  tap,
+  unhover,
+  wheel,
+  type GestureOptions,
+  type PagePoint,
+} from './pointer'
 import { SplineHarness } from './spline-harness'
 
 /** The CSS selector of a test id, with the test id attribute of the config. */
@@ -56,6 +69,30 @@ function translateOf(style: string): Point | null {
 /** The distance between two points, in pixels. */
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y)
 
+/** The center of a box. */
+const centerOf = (box: BoundingBox): PagePoint => ({
+  x: box.x + box.width / 2,
+  y: box.y + box.height / 2,
+})
+
+/** True when the class attribute has `name`. */
+const hasClass = (classes: string | null, name: string) =>
+  (classes ?? '').split(/\s+/).includes(name)
+
+/** The viewport of a flow from the style of its viewport element. */
+function viewportOf(style: string): { x: number; y: number; zoom: number } {
+  const translate = translateOf(style) ?? { x: 0, y: 0 }
+  const scale = /scale\(\s*(-?[\d.e+-]+)\s*\)/i.exec(style)
+  return { ...translate, zoom: scale ? Number(scale[1]) : 1 }
+}
+
+/** Drags from the center of `box` by `dx` and `dy` CSS pixels of the flow. */
+async function dragFrom(box: BoundingBox, dx: number, dy: number, options?: GestureOptions) {
+  const from = centerOf(box)
+  const scale = pageScaleAt(from)
+  await drag(from, { x: from.x + dx * scale, y: from.y + dy * scale }, options)
+}
+
 /** A handle of a node: a source or a target of edges. */
 @Harness({ host: testId('spline-handle') })
 export class HandleHarness extends SplineHarness {
@@ -80,6 +117,27 @@ export class HandleHarness extends SplineHarness {
   async anchor(): Promise<Point> {
     const [box, position] = await Promise.all([this.self.boundingBox(), this.position()])
     return anchorOf(box, position)
+  }
+
+  /**
+   * The state of the handle while a connection line is over it: `valid`, `invalid`, or null
+   * when no connection line is over it.
+   */
+  async validity(): Promise<'valid' | 'invalid' | null> {
+    const classes = await this.self.attribute('class')
+    if (hasClass(classes, 'spline-handle-valid')) return 'valid'
+    return hasClass(classes, 'spline-handle-invalid') ? 'invalid' : null
+  }
+
+  /** Drags a connection line from this handle and drops it on `other`. */
+  async dragTo(other: HandleHarness, options?: GestureOptions): Promise<void> {
+    const [from, to] = await Promise.all([this.self.boundingBox(), other.self.boundingBox()])
+    await drag(centerOf(from), centerOf(to), options)
+  }
+
+  /** Drags a connection line from this handle by `dx` and `dy` CSS pixels, to empty space. */
+  async dragBy(dx: number, dy: number, options?: GestureOptions): Promise<void> {
+    await dragFrom(await this.self.boundingBox(), dx, dy, options)
   }
 }
 
@@ -111,6 +169,47 @@ export class NodeHarness extends SplineHarness {
   /** The side of each handle of the node, in order: `top`, `right`, `bottom` or `left`. */
   async handleSides(): Promise<(string | null)[]> {
     return this.handle.map(handle => handle.position())
+  }
+
+  /** The handle of the type `source` or `target` (and of the id `handleId`, when given). */
+  async handleOf(type: 'source' | 'target', handleId?: string): Promise<HandleHarness> {
+    const [found] = await this.handle.filter(
+      async handle =>
+        (await handle.type()) === type &&
+        (handleId === undefined || (await handle.handleId()) === handleId),
+    )
+    if (!found) throw new Error(`the node has no ${type} handle ${handleId ?? ''}`)
+    return found
+  }
+
+  /** True when the node is selected. */
+  async isSelected(): Promise<boolean> {
+    return hasClass(await this.self.attribute('class'), 'selected')
+  }
+
+  /** True when the node is engaged: under the pointer, with focus, or selected. */
+  async isEngaged(): Promise<boolean> {
+    return hasClass(await this.self.attribute('class'), 'engaged')
+  }
+
+  /** Drags the node by `dx` and `dy` CSS pixels of the flow. */
+  async dragBy(dx: number, dy: number, options?: GestureOptions): Promise<void> {
+    await dragFrom(await this.self.boundingBox(), dx, dy, options)
+  }
+
+  /** A click (or a tap) on the node. */
+  async click(options?: GestureOptions): Promise<void> {
+    await tap(centerOf(await this.self.boundingBox()), options)
+  }
+
+  /** Moves a mouse over the node. */
+  async hover(): Promise<void> {
+    await hover(centerOf(await this.self.boundingBox()))
+  }
+
+  /** Moves the mouse out of the node, out of the flow. */
+  async unhover(): Promise<void> {
+    await unhover(centerOf(await this.self.boundingBox()))
   }
 }
 
@@ -157,6 +256,11 @@ export class EdgeHarness extends SplineHarness {
     const [, end] = await this.ends()
     return end
   }
+
+  /** True when the edge is selected. */
+  async isSelected(): Promise<boolean> {
+    return hasClass(await this.self.attribute('class'), 'selected')
+  }
 }
 
 /** A Flow: the pane, the viewport, the node layer and the edge layer. */
@@ -164,7 +268,11 @@ export class EdgeHarness extends SplineHarness {
 export class FlowHarness extends SplineHarness {
   @ChildHarness(NodeHarness) accessor node!: NodeHarness
   @ChildHarness(EdgeHarness) accessor edge!: EdgeHarness
-  @ByTestId('spline-viewport') private accessor viewport!: Query
+  @ByTestId('spline-viewport') private accessor viewportElement!: Query
+  @ByTestId('spline-pane') private accessor pane!: Query
+  @ByTestId('spline-connection-line') private accessor connectionLine!: Query
+  @ByTestId('spline-helper-lines') private accessor helperLineLayer!: Query
+  @ByTestId('spline-selection') private accessor selectionBox!: Query
 
   /** How many nodes the node layer shows. */
   async nodeCount(): Promise<number> {
@@ -219,7 +327,7 @@ export class FlowHarness extends SplineHarness {
    * flow) comes from a node that is not at (0, 0): its box starts at its position.
    */
   async toPage(point: Point): Promise<Point> {
-    const origin = await this.viewport.boundingBox()
+    const origin = await this.viewportElement.boundingBox()
     let scale = 1
     for (const node of await this.node.all()) {
       const position = await node.position()
@@ -255,5 +363,155 @@ export class FlowHarness extends SplineHarness {
     const touching = (point: Point) =>
       handles.find(handle => distance(handle.anchor, point!) < 1)?.name ?? null
     return { source: touching(start!), target: touching(end!) }
+  }
+
+  /** The viewport: the pan in CSS pixels and the zoom. */
+  async viewport(): Promise<{ x: number; y: number; zoom: number }> {
+    return viewportOf((await this.viewportElement.attribute('style')) ?? '')
+  }
+
+  /** A point of the pane in page pixels, from CSS pixels of the pane (top left is 0, 0). */
+  async panePoint(point: Point): Promise<PagePoint> {
+    const box = await this.pane.boundingBox()
+    const scale = pageScaleAt(centerOf(box))
+    return { x: box.x + point.x * scale, y: box.y + point.y * scale }
+  }
+
+  /** Drags the pane by `dx` and `dy` CSS pixels, from `from` (a pane point; default 8, 8). */
+  async panBy(dx: number, dy: number, options: GestureOptions & { from?: Point } = {}) {
+    const from = await this.panePoint(options.from ?? { x: 8, y: 8 })
+    const scale = pageScaleAt(from)
+    await drag(from, { x: from.x + dx * scale, y: from.y + dy * scale }, options)
+  }
+
+  /** A wheel turn at a pane point (default: the center). A negative `deltaY` zooms in. */
+  async wheel(deltaY: number, at?: Point): Promise<void> {
+    const point = at ? await this.panePoint(at) : centerOf(await this.pane.boundingBox())
+    await wheel(point, deltaY)
+  }
+
+  /** A pinch with two fingers at the center of the pane, from `startGap` to `endGap` pixels. */
+  async pinch(startGap: number, endGap: number): Promise<void> {
+    await pinch(centerOf(await this.pane.boundingBox()), startGap, endGap)
+  }
+
+  /**
+   * Draws a selection box from one pane point to another. A mouse holds Shift. A finger presses
+   * for 600 ms first (a long press).
+   */
+  async boxSelect(from: Point, to: Point, options: GestureOptions = {}): Promise<void> {
+    const touch = options.pointerType === 'touch'
+    await drag(await this.panePoint(from), await this.panePoint(to), {
+      ...options,
+      shiftKey: !touch,
+      holdMs: touch ? 600 : 0,
+    })
+  }
+
+  /** A click (or a tap) on the pane, at a pane point (default 8, 8). */
+  async clickPane(at: Point = { x: 8, y: 8 }, options?: GestureOptions): Promise<void> {
+    await tap(await this.panePoint(at), options)
+  }
+
+  /** A key press on the element with focus, as `Escape` or `Delete`. */
+  async press(key: string, init?: KeyboardEventInit): Promise<void> {
+    await pressKey(key, init)
+  }
+
+  /** Releases the pointer of a gesture with `release: false`. */
+  async releasePointer(): Promise<void> {
+    await releasePointer()
+  }
+
+  /** The ids of the selected nodes, in the order of the node layer. */
+  async selectedNodeIds(): Promise<(string | null)[]> {
+    const ids = await this.node.map(async node => ((await node.isSelected()) ? node.id() : null))
+    return ids.filter(id => id !== null)
+  }
+
+  /** The ids of the engaged nodes, in the order of the node layer. */
+  async engagedNodeIds(): Promise<(string | null)[]> {
+    const ids = await this.node.map(async node => ((await node.isEngaged()) ? node.id() : null))
+    return ids.filter(id => id !== null)
+  }
+
+  /** The ids of the selected edges, in the order of the edge layer. */
+  async selectedEdgeIds(): Promise<(string | null)[]> {
+    const ids = await this.edge.map(async edge => ((await edge.isSelected()) ? edge.id() : null))
+    return ids.filter(id => id !== null)
+  }
+
+  /** True when a connection line shows. */
+  async hasConnectionLine(): Promise<boolean> {
+    return !(await this.connectionLine.isAbsent())
+  }
+
+  /** True when a selection box shows. */
+  async hasSelectionBox(): Promise<boolean> {
+    return !(await this.selectionBox.isAbsent())
+  }
+
+  /** The helper lines of a drag, in flow units: the x of a vertical line, the y of a horizontal one. */
+  async helperLines(): Promise<{ vertical: number | null; horizontal: number | null }> {
+    if (await this.helperLineLayer.isAbsent()) return { vertical: null, horizontal: null }
+    const read = async (name: string) => {
+      const value = await this.helperLineLayer.attribute(name)
+      return value === null || value === '' ? null : Number(value)
+    }
+    return { vertical: await read('data-vertical'), horizontal: await read('data-horizontal') }
+  }
+
+  /** The listeners on the pane element, by event type, as `probe` counted them. */
+  async paneListeners(probe: ElementProbe): Promise<Record<string, number>> {
+    return probe.listenerTypes(testIdSelector('spline-pane'))
+  }
+
+  /** The x of the pan, in CSS pixels. */
+  async viewportX(): Promise<number> {
+    return (await this.viewport()).x
+  }
+
+  /** The y of the pan, in CSS pixels. */
+  async viewportY(): Promise<number> {
+    return (await this.viewport()).y
+  }
+
+  /** The zoom. */
+  async zoom(): Promise<number> {
+    return (await this.viewport()).zoom
+  }
+
+  /** The event types with a listener on the pane element, as `probe` counted them. */
+  async paneListenerTypes(probe: ElementProbe): Promise<string[]> {
+    return Object.keys(await this.paneListeners(probe)).sort()
+  }
+
+  /** The event types with more than one listener on the pane element. */
+  async paneListenerDuplicates(probe: ElementProbe): Promise<string[]> {
+    const types = await this.paneListeners(probe)
+    return Object.keys(types).filter(type => (types[type] ?? 0) > 1)
+  }
+
+  /** The middle of the edge `id`, in page pixels: the point between its two ends. */
+  async edgeMiddle(id: string): Promise<PagePoint> {
+    const [start, end] = await (await this.edgeWithId(id)).ends()
+    return this.toPage({ x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 })
+  }
+
+  /** A click (or a tap) on the edge `id`, at its middle. */
+  async clickEdge(id: string, options?: GestureOptions): Promise<void> {
+    await tap(await this.edgeMiddle(id), options)
+  }
+
+  /** Drags the `source` or the `target` end of the selected edge `id` and drops it on `handle`. */
+  async dragEdgeEnd(
+    id: string,
+    end: 'source' | 'target',
+    handle: HandleHarness,
+    options?: GestureOptions,
+  ): Promise<void> {
+    const [start, finish] = await (await this.edgeWithId(id)).ends()
+    const from = await this.toPage(end === 'source' ? start : finish)
+    await drag(from, centerOf(await handle.self.boundingBox()), options)
   }
 }

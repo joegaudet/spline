@@ -99,6 +99,10 @@ export function XYPanZoom({
     .extent(() => cachedExtent)
     .scaleExtent([minZoom, maxZoom])
     .translateExtent(translateExtent)
+    // Spline (ADR-0001): listen for touch on each device. The default of d3-zoom listens only
+    // when the browser has touch points, so a browser with a touch screen that it does not
+    // report, and a test that sends touch events, got no pan and no pinch.
+    .touchable(() => true)
   const d3Selection = select(domNode).call(d3ZoomInstance)
 
   void setViewportConstrained(

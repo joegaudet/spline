@@ -6,18 +6,61 @@
   --spline-edge-stroke: #b1b1b7;
   --spline-handle-color: #1a192b;
   --spline-handle-border: #fff;
+  --spline-handle-ring: rgb(219 39 119 / 25%);
+  --spline-accent: #db2777;
+  --spline-selection-background: rgb(219 39 119 / 8%);
+  --spline-selection-border: rgb(219 39 119 / 60%);
+  --spline-helper-line: #db2777;
+  --spline-connection-stroke: #b1b1b7;
+  --spline-valid: #16a34a;
+  --spline-valid-ring: rgb(22 163 74 / 25%);
+  --spline-invalid: #dc2626;
+  --spline-invalid-ring: rgb(220 38 38 / 25%);
+
+  --spline-background: #fff;
 
   position: relative;
   overflow: hidden;
+  background: var(--spline-background);
+  color: var(--spline-node-color);
   width: 100%;
   height: 100%;
   direction: ltr;
+}
+
+/* The dark scheme: `.dark` on an element around the flow (as Joinery and the Workbench sites do),
+   or on the flow. */
+:where(.dark) .spline,
+.spline.dark {
+  --spline-background: #0b0b10;
+  --spline-node-color: #f4f4f5;
+  --spline-node-background: #18181b;
+  --spline-node-border: #52525b;
+  --spline-edge-stroke: #71717a;
+  --spline-handle-color: #e4e4e7;
+  --spline-handle-border: #18181b;
+  --spline-handle-ring: rgb(244 114 182 / 30%);
+  --spline-accent: #f472b6;
+  --spline-selection-background: rgb(244 114 182 / 10%);
+  --spline-selection-border: rgb(244 114 182 / 60%);
+  --spline-helper-line: #f472b6;
+  --spline-connection-stroke: #a1a1aa;
+
+  color-scheme: dark;
 }
 
 .spline-pane {
   position: absolute;
   inset: 0;
   z-index: 1;
+  outline: none;
+  cursor: grab;
+  /* ADR-0001: a finger on the flow pans and zooms the flow, not the page. */
+  touch-action: none;
+}
+
+.spline-pane:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--spline-accent);
 }
 
 /* The pan and the zoom. Its box is the box of the pane, moved and scaled. */
@@ -81,7 +124,34 @@
   border: 1px solid var(--spline-handle-border);
   border-radius: 100%;
   background: var(--spline-handle-color);
-  pointer-events: none;
+  pointer-events: all;
+}
+
+/* A larger target for a finger and a mouse. It is part of the handle element. */
+.spline-handle.connectable::after {
+  position: absolute;
+  inset: -7px;
+  border-radius: 100%;
+  content: '';
+}
+
+.spline-handle.connectable {
+  cursor: crosshair;
+}
+
+.spline-node.engaged .spline-handle.connectable {
+  transform-origin: center;
+  box-shadow: 0 0 0 3px var(--spline-handle-ring);
+}
+
+.spline-handle-valid {
+  background: var(--spline-valid);
+  box-shadow: 0 0 0 4px var(--spline-valid-ring);
+}
+
+.spline-handle-invalid {
+  background: var(--spline-invalid);
+  box-shadow: 0 0 0 4px var(--spline-invalid-ring);
 }
 
 .spline-handle-top {
@@ -106,4 +176,99 @@
   top: 50%;
   left: 0;
   transform: translate(-50%, -50%);
+}
+
+.spline-node.selected {
+  outline: 2px solid var(--spline-accent);
+  outline-offset: 1px;
+}
+
+.spline-node {
+  touch-action: none;
+}
+
+.spline-edge {
+  pointer-events: none;
+}
+
+/* The wide transparent path that a pointer hits. */
+.spline-edge-interaction {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.spline-edge.selected .spline-edge-path {
+  stroke: var(--spline-accent);
+  stroke-width: 2;
+}
+
+.spline-edge.animated .spline-edge-path {
+  stroke-dasharray: 5;
+  animation: spline-dash 0.5s linear infinite;
+}
+
+@keyframes spline-dash {
+  from {
+    stroke-dashoffset: 10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spline-edge.animated .spline-edge-path {
+    animation: none;
+  }
+}
+
+/* The two ends of a selected edge: a drag of one reconnects the edge. */
+.spline-edge-end {
+  fill: var(--spline-node-background);
+  stroke: var(--spline-accent);
+  stroke-width: 1.5;
+  pointer-events: all;
+  cursor: move;
+}
+
+.spline-connection,
+.spline-edge-ends,
+.spline-helper-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.spline-connection-path {
+  fill: none;
+  stroke: var(--spline-connection-stroke);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.spline-connection-path.valid {
+  stroke: var(--spline-valid);
+}
+
+.spline-connection-path.invalid {
+  stroke: var(--spline-invalid);
+}
+
+.spline-helper-lines line {
+  stroke: var(--spline-helper-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.spline-selection {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  border: 1px solid var(--spline-selection-border);
+  background: var(--spline-selection-background);
+  pointer-events: none;
 }
