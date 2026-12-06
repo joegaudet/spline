@@ -6,6 +6,7 @@ import type RouterService from '@ember/routing/router-service'
 import type { Manifest } from 'kolay'
 import { highlighter, LANG_ALIAS, THEMES } from '../highlight.ts'
 import { routeLinks } from '../links.ts'
+import { Example } from '../components/example.gts'
 
 export default class ApplicationRoute extends Route {
   @service declare router: RouterService
@@ -19,6 +20,8 @@ export default class ApplicationRoute extends Route {
     const shiki = await highlighter()
 
     const manifest = await setupKolay(this, {
+      // Usable in each page with no import.
+      topLevelScope: { Example },
       rehypePlugins: [
         [
           rehypeShikiFromHighlighter,

@@ -19,6 +19,15 @@ module('Unit | title', function () {
     assert.strictEqual(title('openfeature'), 'Openfeature')
   })
 
+  test('short words stay in lower case, and the component names keep their spelling', function (assert) {
+    assert.strictEqual(title('layout-and-io'), 'Layout and I/O')
+    assert.strictEqual(title('undo-and-delete.md'), 'Undo and Delete')
+    assert.strictEqual(title('and-more'), 'And More')
+    assert.strictEqual(title('webgl.md'), 'WebGL')
+    assert.strictEqual(title('node-resizer.md'), 'NodeResizer')
+    assert.strictEqual(title('minimap.md'), 'MiniMap')
+  })
+
   test("a section's index page is its overview", function (assert) {
     assert.strictEqual(title('index.md'), 'Overview')
   })
