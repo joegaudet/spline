@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 //
-// Copies the LICENSE of the repository into a package. The tarball then has the Spline
-// licence.
+// Copies the LICENSE and the NOTICE of the repository into a package. The tarball then has the
+// Spline licence and the copyright of the ported xyflow code.
 //
 //   node ../../scripts/legal-files.mjs .   # from a package: the command its `prepack` runs
 //
-// The root file is the only copy in git. Each package lists it in `files`, and its
-// `prepack` copies it in before the build. The release kit (scripts/release-kit/publish.mjs)
-// refuses a tarball that does not have it: release-kit.json names it in "npm.legalFiles".
+// The root files are the only copies in git. Each package lists them in `files`, and its
+// `prepack` copies them in before the build. The release kit (scripts/release-kit/publish.mjs)
+// refuses a tarball that does not have them: release-kit.json names them in "npm.legalFiles".
 import { copyFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url'
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 /** The files every published package carries from the root. */
-export const LEGAL_FILES = ['LICENSE']
+export const LEGAL_FILES = ['LICENSE', 'NOTICE']
 
 /** Copies the root's legal files into `packageDir`, replacing any copies already there. */
 export function copyLegalFiles(packageDir, root = ROOT) {

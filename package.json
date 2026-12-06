@@ -29,7 +29,8 @@
     "site:gate": "pnpm guide:build && pnpm site:build && pnpm site:check",
     "site:serve": "node scripts/site-links.mjs --serve",
     "bench": "node bench/run.mjs",
-    "bench:build": "pnpm --filter bench-react-flow build"
+    "bench:build": "pnpm --filter bench-react-flow build",
+    "upstream:diff": "node scripts/upstream-diff.mjs"
   },
   "devDependencies": {
     "@babel/core": "^7.29.16",

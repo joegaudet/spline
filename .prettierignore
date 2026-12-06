@@ -31,3 +31,4 @@ docs/adr/
 .skillsaw/
 # The bench results (bench/run.mjs).
 bench/results/
+.upstream/

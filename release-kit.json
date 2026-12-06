@@ -3,7 +3,7 @@
   "node": "24.11.1",
   "npm": {
     "packages": "packages/*",
-    "legalFiles": ["LICENSE"]
+    "legalFiles": ["LICENSE", "NOTICE"]
   },
   "pages": false
 }

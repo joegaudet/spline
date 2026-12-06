@@ -28,3 +28,6 @@ docs/site/joinery/
 
 # The bench results (bench/run.mjs).
 bench/results/
+
+# The upstream checkout of `pnpm upstream:diff`.
+.upstream/
