@@ -1,0 +1,21 @@
+{
+  "title": "Spline knowledge base",
+  "owner": "Joe Gaudet",
+  "groups": [
+    {
+      "id": "plan",
+      "title": "Plan",
+      "summary": "The plan of Spline and each design decision."
+    }
+  ],
+  "place": {
+    "prd/2026-12-06-spline-plan": {
+      "group": "plan"
+    }
+  },
+  "published": {},
+  "up": {
+    "title": "Ember Workbench",
+    "url": "https://ember-workbench.dev/knowledge-base/"
+  }
+}
