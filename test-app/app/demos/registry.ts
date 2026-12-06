@@ -117,6 +117,8 @@ export const DEMOS: readonly DemoInfo[] = [
     packages: ['@spline-ts/ember'],
     load: () => import('./packages/demo.gts').then(m => m.default),
     files: [{ name: 'demo.gts', load: () => text(import('./packages/demo.gts?raw')) }],
+  },
+  {
     id: 'dovetail',
     title: 'Two users, one flow',
     summary:

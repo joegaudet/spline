@@ -83,6 +83,8 @@ const emptyPoint = (page, gap = 0) =>
           [-14, 0],
           [0, 14],
           [0, -14],
+          [gap, 0],
+          [-gap, 0],
         ].every(([dx, dy]) =>
           document
             .elementFromPoint(x + dx, y + dy)
@@ -275,11 +277,30 @@ async function checkDemo(browser, url, id, gestures, mode) {
     expect(connected, 'a drag from a handle to a handle does not connect')
   }
   if (gestures.includes('box')) {
-    const a = await emptyPoint(page)
-    const pane = await page.locator('[data-test-spline-pane]').first().boundingBox()
-    const b = { x: pane.x + 4, y: pane.y + 4 }
-    if (phone) await touch(cdp, line(a, b), 650)
-    else await mouseDrag(page, a, b, { shift: true })
+    // A box around one node: from an empty point above and left of it, to below and right of it.
+    const corners = await page.evaluate(() => {
+      const empty = (x, y) =>
+        document
+          .elementFromPoint(x, y)
+          ?.matches(
+            '[data-test-spline-pane], .spline-viewport, .spline-edges, .spline-nodes, .spline-background, .spline-background *',
+          )
+      const pane = document.querySelector('[data-test-spline-pane]').getBoundingClientRect()
+      for (const node of document.querySelectorAll('[data-test-spline-node]')) {
+        const box = node.getBoundingClientRect()
+        const a = { x: box.left - 14, y: box.top - 14 }
+        const b = { x: box.right + 14, y: box.bottom + 14 }
+        const inside = p =>
+          p.x > pane.left && p.y > pane.top && p.x < pane.right && p.y < pane.bottom
+        if (inside(a) && inside(b) && empty(a.x, a.y)) return { a, b }
+      }
+      return null
+    })
+    expect(corners, 'no node has empty space around it for a selection box')
+    if (corners) {
+      if (phone) await touch(cdp, line(corners.a, corners.b), 650)
+      else await mouseDrag(page, corners.a, corners.b, { shift: true })
+    }
     const selected = await page.locator('[data-test-spline-node].selected').count()
     expect(
       selected > 0,

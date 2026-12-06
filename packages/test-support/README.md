@@ -18,7 +18,7 @@ The statechart viewer of `@spline-ts/ember/switchyard`:
   (the edges of the transitions that flash now), `stateLabel(id)`, `edgeLabel(id)`,
   `contains(parent, child)` (the box of a compound state holds the box of a child) and
   `liveText()`. `state()` is `layout`, `ready` or `error`. `flow` is a `FlowHarness`.
-The fields of a node (a form in a node, as the Formwright demo has):
+  The fields of a node (a form in a node, as the Formwright demo has):
 
 - `NodeHarness.fieldValue(label)` reads the field with that label.
 - `NodeHarness.fillField(label, value)` types a value in it. `selectField(label, value)` selects

@@ -568,26 +568,26 @@ importers:
         specifier: ^7.29.7
         version: 7.29.17
       '@dovetail-ts/core':
-        specifier: 1.0.1
-        version: 1.0.1(@real-enums/core@2.3.1)
+        specifier: 1.0.0
+        version: 1.0.0(@real-enums/core@2.3.1)
       '@dovetail-ts/crdt':
-        specifier: 1.0.1
-        version: 1.0.1
+        specifier: 1.0.0
+        version: 1.0.0
       '@dovetail-ts/crdt-yjs':
-        specifier: 1.0.1
-        version: 1.0.1
+        specifier: 1.0.0
+        version: 1.0.0
       '@dovetail-ts/protocol':
-        specifier: 1.0.1
-        version: 1.0.1
+        specifier: 1.0.0
+        version: 1.0.0
       '@dovetail-ts/server':
-        specifier: 1.0.1
-        version: 1.0.1
+        specifier: 1.0.0
+        version: 1.0.0
       '@dovetail-ts/transport-ws':
-        specifier: 1.0.1
-        version: 1.0.1
+        specifier: 1.0.0
+        version: 1.0.0
       '@ember-formwright/ember':
-        specifier: 4.0.1
-        version: 4.0.1(@babel/core@7.29.17(supports-color@7.2.0))(@glimmer/component@2.2.1)(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.1)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.2))(ember-source@7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0))
+        specifier: 4.0.0
+        version: 4.0.0(@babel/core@7.29.17(supports-color@7.2.0))(@glimmer/component@2.2.1)(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.1)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.2))(ember-source@7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0))
       '@ember-joinery/ember':
         specifier: ^1.0.1
         version: 1.1.0(@babel/core@7.29.17(supports-color@7.2.0))(@glimmer/component@2.2.1)(@glint/template@1.11.2)(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.1)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.2))(ember-source@7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0))(supports-color@7.2.0)
@@ -595,14 +595,14 @@ importers:
         specifier: ^1.0.1
         version: 1.1.0(@babel/core@7.29.17(supports-color@7.2.0))(@glimmer/component@2.2.1)(@glint/template@1.11.2)(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.1)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.2))(ember-source@7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0))(supports-color@7.2.0)
       '@ember-marquetry/ai-sdk':
-        specifier: 2.0.0
-        version: 2.0.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@ember-marquetry/core':
-        specifier: 2.0.0
-        version: 2.0.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@ember-marquetry/sse':
-        specifier: 2.0.0
-        version: 2.0.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@ember/app-tsconfig':
         specifier: ^2.0.0
         version: 2.1.0
@@ -1507,28 +1507,28 @@ packages:
     resolution: {integrity: sha512-Vd/9EVDiu6PPJt9yAh6roZP6El1xHrdvIVGjyBsHR0RYwNHgL7FJPyIIW4fANJNG6FtyZfvlRPpFI4ZM/lubvw==}
     engines: {node: '>=18'}
 
-  '@dovetail-ts/core@1.0.1':
-    resolution: {integrity: sha512-ikCEWeFjirD7yFP+71GLIg2/LuPjoIoS3I5f9VX3Ej73OhYrPEC9xV1FVE63gbP8EK5qQld/RHUyMHiJeIegJA==}
+  '@dovetail-ts/core@1.0.0':
+    resolution: {integrity: sha512-qbDx7TjBqL3K/3njt5toUqy8KtGezStk85H8AiWhlMP2alaN+j0B9egyDX0WRx+HXZaOJMj4murhqc4soASMGw==}
     engines: {node: '>=22.12.0'}
 
-  '@dovetail-ts/crdt-yjs@1.0.1':
-    resolution: {integrity: sha512-pnkME7AD/vkNFG/bgzq8P6uNWTNj3ht5nJkLvpBrD19ujS5L7Itt/f5lswzfrzdYNDfJkgzb6z5rDLKcYefKuA==}
+  '@dovetail-ts/crdt-yjs@1.0.0':
+    resolution: {integrity: sha512-uQnC1H3QxKSniTuyVkt8dRAGYF2kLpqPUKU5g0+dYTpc9Wi0IunjwvIEPCpeTYeNNMkd+S4m0LxWHzNK5960pg==}
     engines: {node: '>=22.12.0'}
 
-  '@dovetail-ts/crdt@1.0.1':
-    resolution: {integrity: sha512-pBMcsM+ff5tQZpiFZI6sP9fs6g8b4+BUs36gjaLz/5Yg/+e7FozPqyLQcrSF1HI0Q82hkwBY67IG2rd264utKQ==}
+  '@dovetail-ts/crdt@1.0.0':
+    resolution: {integrity: sha512-5kZq6QOkZFw4G90k6UK400VcMJs7mgJj3dfl9eLwG1jvyVf+FMyeDi2RlwaLQeH4mKsJm72WWf9WVJNGnbXN1Q==}
     engines: {node: '>=22.12.0'}
 
-  '@dovetail-ts/protocol@1.0.1':
-    resolution: {integrity: sha512-+dcCTrzD8GlbuB8BHeN9FI6ZMReD3+aF4wzYHsi8HfnBIyxJQZtMhD4edJFYpt6qwfRO7QAYM88LoO6HEzl3LA==}
+  '@dovetail-ts/protocol@1.0.0':
+    resolution: {integrity: sha512-LaYEp+vj8niJ9DmOrpZ4UH26M2fUuj+QYpd5FL45fbqLPSW+qf0EBG/zdDXxIK0Bw3uQSK5nl4czf7MBwbt0cQ==}
     engines: {node: '>=22.12.0'}
 
-  '@dovetail-ts/server@1.0.1':
-    resolution: {integrity: sha512-NUMUTuToFmmHa5WZVBjkunvkYQOtrL33kNLhECmOESmOC4diLmrli38bmc7PjJhGiR/WM5fYmADvLQNbwfHd5g==}
+  '@dovetail-ts/server@1.0.0':
+    resolution: {integrity: sha512-ok7ucW99DZZaIAKpvMtlkBZlZFY3KvktB4UkNsL2ngpHu+K91foB+JkWMdtDr000b3z/+D7G5lEkSrROKnHxTQ==}
     engines: {node: '>=22.12.0'}
 
-  '@dovetail-ts/transport-ws@1.0.1':
-    resolution: {integrity: sha512-ldXtH5Zmur5n5AtOJtxQrJ2GGbia4Vl5aKHYlwRBnyG70ayUS4DkxSCSS3xWLT10uB+8wfapQh+8ROxtv8tfbQ==}
+  '@dovetail-ts/transport-ws@1.0.0':
+    resolution: {integrity: sha512-lqhO2L2grXLrvi0mrPNUcqIKRt/nEHUUmJvzWtXrU2WABu9kxMPPsVoIdo0Qv/vMsn5uvdgYYHqOD5Zzwn6Piw==}
     engines: {node: '>=22.12.0'}
 
   '@ember-data/rfc395-data@0.0.4':
@@ -1541,8 +1541,8 @@ packages:
       '@glimmer/component': '>= 2.0.0'
       ember-source: '>= 6.12.0'
 
-  '@ember-formwright/ember@4.0.1':
-    resolution: {integrity: sha512-rS/yL+gdhlrBdYzr5DgQmslRVR+A/ggjlLAe+htG+FcQ/+/6mGC2zNHFC0nzgSDHR8MGuCOfk3XVAw5kt/VEMg==}
+  '@ember-formwright/ember@4.0.0':
+    resolution: {integrity: sha512-G+ZsVCGFKTTsexCie6p9C0zf+SYbg15rshy4B0pAHQlupXHUbLALHXwlSuN1/+NYvWgW0V9/ZYESsIGuKcHT8w==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@glimmer/component': '>= 2.0.0'
@@ -1562,16 +1562,16 @@ packages:
       '@glimmer/component': '>= 2.0.0'
       ember-source: '>= 6.12.0'
 
-  '@ember-marquetry/ai-sdk@2.0.0':
-    resolution: {integrity: sha512-qFM3/3oSv3jhgKO7/Eaj+P1Y95yRCW2XTf28bledyZiNxFTI6F0hDiSB1XtXgkF0QomNYZaVY0BysTsYp1ILbQ==}
+  '@ember-marquetry/ai-sdk@1.0.0':
+    resolution: {integrity: sha512-aSBnouRMAz7BHusWfOFJ5lspk1FzdpTgIV7HKEm8AEBtGdZechjJGESzXExVozv6zDKeWqNohPsXr+z3tTBcTw==}
     engines: {node: '>=22.12.0'}
 
-  '@ember-marquetry/core@2.0.0':
-    resolution: {integrity: sha512-8H0BCySAM+TXNw95JaY2AzkoXnc6SdmhNr/gq9qdpvuL3QR+AOpOspWB7uqWhgahSRDGJbcCqOMnkg7sj49XhA==}
+  '@ember-marquetry/core@1.0.0':
+    resolution: {integrity: sha512-zehGmnDgL3j+24JxhdOAWGjMk6Fz+KKiT29AiwVQHfK1kvIgpdwwjT5jiqTQjxd61HNq/Z6RUC2OxtdYnixuvA==}
     engines: {node: '>=22.12.0'}
 
-  '@ember-marquetry/sse@2.0.0':
-    resolution: {integrity: sha512-y+bZEdzjiCa6mZ5PbzI2vh6czm2tyBkmTKitzR2NFE4pw8S37KxUtGKSaw9UO0cdoy7jAjNqCf48T8xqc8L6+g==}
+  '@ember-marquetry/sse@1.0.0':
+    resolution: {integrity: sha512-zXUKAkbNrjHh+xrtyIOkndkWsispTktaxVNxHKnTOhL/JMAQAc9k89Fna7L+4//E5HaqpGXuDLbOAz7GTYuAsg==}
     engines: {node: '>=22.12.0'}
 
   '@ember-tooling/blueprint-blueprint@0.3.0':
@@ -8817,28 +8817,28 @@ snapshots:
 
   '@csstools/css-tokenizer@3.0.4': {}
 
-  '@dovetail-ts/core@1.0.1(@real-enums/core@2.3.1)':
+  '@dovetail-ts/core@1.0.0(@real-enums/core@2.3.1)':
     dependencies:
-      '@dovetail-ts/crdt': 1.0.1
-      '@dovetail-ts/protocol': 1.0.1
+      '@dovetail-ts/crdt': 1.0.0
+      '@dovetail-ts/protocol': 1.0.0
       '@switchyard-ts/core': 0.5.0(@real-enums/core@2.3.1)
       idb: 8.0.4
     transitivePeerDependencies:
       - '@real-enums/core'
 
-  '@dovetail-ts/crdt-yjs@1.0.1':
+  '@dovetail-ts/crdt-yjs@1.0.0':
     dependencies:
-      '@dovetail-ts/crdt': 1.0.1
+      '@dovetail-ts/crdt': 1.0.0
       y-protocols: 1.0.7(yjs@13.6.33)
       yjs: 13.6.33
 
-  '@dovetail-ts/crdt@1.0.1': {}
+  '@dovetail-ts/crdt@1.0.0': {}
 
-  '@dovetail-ts/protocol@1.0.1': {}
+  '@dovetail-ts/protocol@1.0.0': {}
 
-  '@dovetail-ts/server@1.0.1':
+  '@dovetail-ts/server@1.0.0':
     dependencies:
-      '@dovetail-ts/protocol': 1.0.1
+      '@dovetail-ts/protocol': 1.0.0
       '@hono/node-server': 2.1.11(hono@4.13.23)
       hono: 4.13.23
       ws: 8.23.1
@@ -8846,9 +8846,9 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@dovetail-ts/transport-ws@1.0.1':
+  '@dovetail-ts/transport-ws@1.0.0':
     dependencies:
-      '@dovetail-ts/protocol': 1.0.1
+      '@dovetail-ts/protocol': 1.0.0
 
   '@ember-data/rfc395-data@0.0.4': {}
 
@@ -8864,7 +8864,7 @@ snapshots:
     transitivePeerDependencies:
       - '@babel/core'
 
-  '@ember-formwright/ember@4.0.1(@babel/core@7.29.17(supports-color@7.2.0))(@glimmer/component@2.2.1)(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.1)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.2))(ember-source@7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0))':
+  '@ember-formwright/ember@4.0.0(@babel/core@7.29.17(supports-color@7.2.0))(@glimmer/component@2.2.1)(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.1)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.2))(ember-source@7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0))':
     dependencies:
       '@ember/test-waiters': 4.1.2
       '@embroider/addon-shim': 1.11.0
@@ -8919,16 +8919,16 @@ snapshots:
       - ember-resources
       - supports-color
 
-  '@ember-marquetry/ai-sdk@2.0.0':
+  '@ember-marquetry/ai-sdk@1.0.0':
     dependencies:
-      '@ember-marquetry/core': 2.0.0
-      '@ember-marquetry/sse': 2.0.0
+      '@ember-marquetry/core': 1.0.0
+      '@ember-marquetry/sse': 1.0.0
 
-  '@ember-marquetry/core@2.0.0': {}
+  '@ember-marquetry/core@1.0.0': {}
 
-  '@ember-marquetry/sse@2.0.0':
+  '@ember-marquetry/sse@1.0.0':
     dependencies:
-      '@ember-marquetry/core': 2.0.0
+      '@ember-marquetry/core': 1.0.0
 
   '@ember-tooling/blueprint-blueprint@0.3.0': {}
 
