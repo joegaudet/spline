@@ -5,10 +5,33 @@
 import { describe, expect, it } from 'vitest'
 import { createCache, getValue } from '@glimmer/tracking/primitives/cache'
 import type { EdgeBase, NodeBase } from '@spline-ts/core'
-import { FlowState } from '../src/flow-state.ts'
+import { FlowState, type FlowStateOptions } from '../src/flow-state.ts'
 
 const node = (id: string, x = 0, y = 0): NodeBase => ({ id, data: {}, position: { x, y } })
 const edge = (id: string, source: string, target: string): EdgeBase => ({ id, source, target })
+
+/** A state with a pane of 1,000 by 1,000 pixels, so the culler has a view. */
+const withPane = (options?: FlowStateOptions) => {
+  const state = new FlowState(options)
+  state.setPaneSize(1_000, 1_000)
+  return state
+}
+
+/** A node element of the given size, with a source handle on its right side. */
+const element = (width: number, height: number) => {
+  const el = document.createElement('div')
+  Object.defineProperty(el, 'offsetWidth', { value: width })
+  Object.defineProperty(el, 'offsetHeight', { value: height })
+  el.getBoundingClientRect = () => new DOMRect(0, 0, width, height)
+  const handle = document.createElement('div')
+  handle.className = 'source'
+  handle.setAttribute('data-handlepos', 'right')
+  handle.getBoundingClientRect = () => new DOMRect(width - 3, height / 2 - 3, 6, 6)
+  Object.defineProperty(handle, 'offsetWidth', { value: 6 })
+  Object.defineProperty(handle, 'offsetHeight', { value: 6 })
+  el.append(handle)
+  return el
+}
 
 /** A cache over `fn` that counts its runs. */
 const counted = <T>(fn: () => T) => {
@@ -41,7 +64,7 @@ describe('FlowState nodes', () => {
   })
 
   it('runs a reader of the ids again only when the list changes', () => {
-    const state = new FlowState()
+    const state = withPane()
     const [a, b] = [node('a'), node('b')]
     state.setNodes([a, b])
     const ids = counted(() => state.nodeIds())
@@ -57,7 +80,7 @@ describe('FlowState nodes', () => {
   })
 
   it('gives the new order when only the order changes', () => {
-    const state = new FlowState()
+    const state = withPane()
     const [a, b] = [node('a'), node('b')]
     state.setNodes([a, b])
     state.setNodes([b, a])
@@ -65,7 +88,7 @@ describe('FlowState nodes', () => {
   })
 
   it('leaves out hidden nodes from the ids', () => {
-    const state = new FlowState()
+    const state = withPane()
     state.setNodes([node('a'), { ...node('b'), hidden: true }])
     expect(state.nodeIds()).toEqual(['a'])
   })
@@ -107,18 +130,89 @@ describe('FlowState nodes', () => {
     expect(handleX()).toBe(10)
   })
 
-  it('tells when each visible node has a size', () => {
+  it('tells when each node in the view has a size', () => {
     const state = new FlowState()
     const initialized = counted(() => state.nodesInitialized)
     expect(initialized.read()).toBe(false)
-    state.setNodes([{ ...node('a'), measured: { width: 10, height: 10 } }])
+    state.setNodes([{ ...node('a'), measured: { width: 10, height: 10 } }, node('far', 5_000, 0)])
+    expect(initialized.read()).toBe(false)
+    state.setPaneSize(1_000, 1_000)
     expect(initialized.read()).toBe(true)
+  })
+
+  it('tells when the flow has nodes', () => {
+    const state = new FlowState()
+    const hasNodes = counted(() => state.hasNodes)
+    expect(hasNodes.read()).toBe(false)
+    state.setNodes([node('far', 5_000, 0)])
+    expect(hasNodes.read()).toBe(true)
+    state.setNodes([node('far', 6_000, 0)])
+    hasNodes.read()
+    expect(hasNodes.runs).toBe(2)
+  })
+})
+
+describe('FlowState culler', () => {
+  it('gives no ids until the pane has a size, then the nodes in the view', () => {
+    const state = new FlowState()
+    state.setNodes([node('a', 10, 10), node('b', 900, 500), node('far', 1_200, 0)])
+    expect(state.nodeIds()).toEqual([])
+    state.setPaneSize(1_000, 600)
+    expect(state.nodeIds()).toEqual(['a', 'b'])
+  })
+
+  it('culls again when the viewport changes, and runs a reader only when the list changes', () => {
+    const state = withPane()
+    state.setNodes([node('a', 10, 10), node('far', 1_500, 0)])
+    const ids = counted(() => state.nodeIds())
+    expect(ids.read()).toEqual(['a'])
+    state.setViewport({ x: -5, y: 0, zoom: 1 })
+    ids.read()
+    expect(ids.runs).toBe(1)
+    state.setViewport({ x: 0, y: 0, zoom: 0.5 })
+    expect(ids.read()).toEqual(['a', 'far'])
+    state.setViewport({ x: -1_000, y: 0, zoom: 1 })
+    expect(ids.read()).toEqual(['far'])
+    expect(ids.runs).toBe(3)
+  })
+
+  it('culls the edges to the edges whose box meets the view', () => {
+    const state = withPane()
+    state.setNodes([
+      node('a', 10, 10),
+      node('b', 200, 10),
+      node('c', 3_000, 0),
+      node('d', 3_000, 900),
+    ])
+    state.setEdges([edge('ab', 'a', 'b'), edge('bc', 'b', 'c'), edge('cd', 'c', 'd')])
+    expect(state.edgeIds()).toEqual(['ab', 'bc'])
+  })
+
+  it('gives a node out of the view the shape of a measured node of its type', () => {
+    const state = withPane()
+    state.setNodes([node('a', 10, 10), node('far', 3_000, 400)])
+    const far = counted(() => state.edgeNode('far')?.internals.handleBounds?.source?.[0]?.x)
+    expect(far.read()).toBeUndefined()
+    state.measure([{ id: 'a', element: element(100, 40) }], 1)
+    expect(far.read()).toBe(97)
+    expect(far.runs).toBe(2)
+    expect(state.edgeNode('far')?.internals.handleBounds?.source?.[0]?.nodeId).toBe('far')
+  })
+
+  it('culls again when a measure gives a node in the view its size', () => {
+    // 'b' starts 50 px left of the view: as a point it is out, with the size of 'a' it is in.
+    const state = withPane({ viewport: { x: -100, y: 0, zoom: 1 } })
+    state.setNodes([node('a', 200, 10), node('b', 50, 100)])
+    expect(state.nodeIds()).toEqual(['a'])
+    state.measure([{ id: 'a', element: element(100, 40) }], 1)
+    expect(state.nodeIds()).toEqual(['a', 'b'])
   })
 })
 
 describe('FlowState edges and viewport', () => {
   it('runs a reader of an edge again only when that edge changes', () => {
-    const state = new FlowState()
+    const state = withPane()
+    state.setNodes([node('a'), node('b'), node('c'), node('d')])
     const [ab, bc] = [edge('ab', 'a', 'b'), edge('bc', 'b', 'c')]
     state.setEdges([ab, bc])
     const readAb = counted(() => state.edge('ab')?.target)

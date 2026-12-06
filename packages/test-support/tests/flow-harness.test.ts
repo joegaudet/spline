@@ -72,6 +72,13 @@ describe('FlowHarness', () => {
     ])
   })
 
+  it('reads the first and the last point of an edge', async () => {
+    show(FLOW)
+    const edge = await new FlowHarness(dom()).edgeWithId('e1')
+    await edge.sourcePoint.should.deep.equal({ x: 10, y: 20 })
+    await edge.targetPoint.should.deep.equal({ x: 150, y: -10 })
+  })
+
   it('reads the listeners and the modifiers on the node elements from a probe', async () => {
     show(FLOW)
     const probe = new ElementProbe().install()

@@ -40,6 +40,18 @@ class Graph {
   ]
 }
 
+/** Far to the right of a pane of 800 by 400 pixels. */
+const FAR: TaskNode[] = [task('far', 'Far', 2_000, 0), task('farther', 'Farther', 2_500, 0)]
+
+const CULLED_EDGES: Edge[] = [
+  ...EDGES,
+  { id: 'e3', source: 'b', target: 'far' },
+  { id: 'e4', source: 'far', target: 'farther' },
+]
+
+/** A viewport that shows a grid of 1,000 nodes (8,000 by 2,000 flow units) in 800 by 600 pixels. */
+const ZOOMED_OUT = { x: 0, y: 0, zoom: 0.1 }
+
 /** A grid of `count` nodes of the default type, with an edge to the next node. */
 function grid(count: number) {
   const nodes: Node[] = []
@@ -142,13 +154,55 @@ module('Ember | Flow', function (hooks) {
     await flow.nodeTexts.should.deep.equal(['X'])
   })
 
+  test('culls: renders only the nodes and the edges that meet the view of the pane', async function () {
+    const graph = new Graph()
+    const nodes = [...graph.nodes, ...FAR]
+    await render(
+      <template>
+        <div style="width: 800px; height: 400px">
+          <Flow @nodes={{nodes}} @edges={{CULLED_EDGES}} @nodeTypes={{nodeTypes}} />
+        </div>
+      </template>,
+    )
+    const flow = new FlowHarness(ember())
+    await flow.state.should.equal('ready')
+    await flow.nodeIds.should.deep.equal(['a', 'b', 'c'])
+    await flow.edgeIds.should.deep.equal(['e1', 'e2', 'e3'])
+  })
+
+  test('culls: an edge to a node out of the view ends at the handle of a node of its type', async function () {
+    const graph = new Graph()
+    const nodes = [...graph.nodes, ...FAR]
+    await render(
+      <template>
+        <div style="width: 800px; height: 400px">
+          <Flow @nodes={{nodes}} @edges={{CULLED_EDGES}} @nodeTypes={{nodeTypes}} />
+        </div>
+      </template>,
+    )
+    const flow = new FlowHarness(ember())
+    await flow.state.should.equal('ready')
+    // e1 ends at the target of 'b' (300, 0). 'far' (2,000, 0) is not rendered: e3 ends where the
+    // target of 'b' is, 1,700 flow units to the right.
+    const target = await (await flow.edgeWithId('e1')).targetPoint()
+    await flow.edgeEnds('e3').should.deep.equal({ source: 'b:source', target: null })
+    await (
+      await flow.edgeWithId('e3')
+    ).targetPoint.should.deep.equal({
+      x: target.x + 1_700,
+      y: target.y,
+    })
+  })
+
   test('FR-2: the nodes of a 1,000-node flow have 0 listeners and 0 modifiers', async function () {
     const { nodes, edges } = grid(1_000)
     const probe = new ElementProbe().install()
     try {
       await render(
         <template>
-          <div style="width: 800px; height: 600px"><Flow @nodes={{nodes}} @edges={{edges}} /></div>
+          <div style="width: 800px; height: 600px">
+            <Flow @nodes={{nodes}} @edges={{edges}} @defaultViewport={{ZOOMED_OUT}} />
+          </div>
         </template>,
       )
       const flow = new FlowHarness(ember())

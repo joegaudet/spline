@@ -44,4 +44,5 @@ has only the mount scenarios: pan and zoom come with WI-5, the drag with WI-8.
 | `drag-5k`   | 5,000  | Drag the first node for 60 frames, one move a frame. |
 
 React Flow gets its fast settings for large graphs: uncontrolled nodes and
-`onlyRenderVisibleElements`.
+`onlyRenderVisibleElements`. Spline culls by default. React Flow renders all the nodes once to
+measure them, and then culls. Spline culls before the first render.

@@ -39,8 +39,9 @@ interface EdgeView<EdgeType extends EdgeBase> extends EdgePosition {
 
 /**
  * An edge: a path between a source handle and a target handle. It reads the tags of the edge
- * and of its two nodes, so it renders again when one of them changes. It renders nothing until
- * the node layer has measured the handles of both nodes. As the node wrapper, the template has no
+ * and of its two nodes, so it renders again when one of them changes. A node out of the view has
+ * the handles of a measured node of its type (`FlowState.edgeNode`). The edge renders nothing
+ * until it has the handles of both nodes. As the node wrapper, the template has no
  * white space between its tags.
  */
 export default class EdgeWrapper<
@@ -51,8 +52,8 @@ export default class EdgeWrapper<
     const { flow, id } = this.args
     const edge = flow.edge(id)
     if (!edge) return null
-    const sourceNode = flow.node(edge.source)
-    const targetNode = flow.node(edge.target)
+    const sourceNode = flow.edgeNode(edge.source)
+    const targetNode = flow.edgeNode(edge.target)
     if (!sourceNode || !targetNode || sourceNode.hidden || targetNode.hidden) return null
     const position = getEdgePosition({
       id,

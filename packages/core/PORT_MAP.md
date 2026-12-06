@@ -24,6 +24,8 @@ The changes in each row:
 
 - `src/store/node-store.ts`, `src/store/index.ts`: `NodeStore`, the incremental store that
   replaces `adoptUserNodes`.
+- `src/store/culler.ts`: `cullNodes`, `cullEdges`, `viewRect` and `ShapeCache`, the culler that
+  replaces the use of `getNodesInside` and `isEdgeVisible` for the render.
 - `src/utils/env.ts`: `isDevelopment()`, a guard for `process.env.NODE_ENV` in a browser.
 - `src/xypanzoom/d3-zoom.ts`: the type of the event argument of d3-zoom `transform`,
   `translateBy` and `scaleTo`.
@@ -31,6 +33,7 @@ The changes in each row:
   `adoptUserNodes`.
 - `tests/store/node-store-measure.test.ts`: the tests of `NodeStore.measure` and of
   `keepMeasured`.
+- `tests/store/culler.test.ts`: the culler tests.
 - `tests/edges.test.ts`, `tests/geometry.test.ts`, `tests/viewport.test.ts`,
   `tests/handles.test.ts`, `tests/resizer.test.ts`, `tests/changes.test.ts` and
   `tests/panzoom.test.ts`: tests of the ported edge paths, bounds, viewport math, handles,

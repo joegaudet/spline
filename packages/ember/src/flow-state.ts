@@ -2,9 +2,18 @@
 // one raw Glimmer tag for each node id and each edge id (DEC-8, Lattice ADR 0001): a template
 // that reads a node consumes the tag of that node, and a change dirties only the tags of the
 // nodes that changed. So a node component renders again only when its own node changes.
+//
+// The node and edge ids are the ids that the culler keeps: the nodes and the edges that meet the
+// view of the pane. FlowState culls again when the nodes, the edges, the viewport, the size of
+// the pane or a measured size changes, and it dirties a list tag only when its list changed.
 import { consumeTag, createTag, dirtyTag } from '@glimmer/validator'
 import {
   NodeStore,
+  ShapeCache,
+  cullEdges,
+  cullNodes,
+  nodeHasDimensions,
+  viewRect,
   type DimensionChange,
   type EdgeBase,
   type InternalNodeBase,
@@ -59,12 +68,21 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   #edgeList = createTag()
   #viewportTag = createTag()
   #initializedTag = createTag()
+  #hasNodesTag = createTag()
+  #shapesTag = createTag()
 
+  /** The ids that the culler keeps. */
   #nodeIds: readonly string[] = []
-  #edges = new Map<string, EdgeType>()
   #edgeIds: readonly string[] = []
+  /** The edges that are not hidden, in order. */
+  #shownEdges: EdgeType[] = []
+  #edges = new Map<string, EdgeType>()
+  #shapes = new ShapeCache()
   #viewport: Viewport
+  /** The size of the pane in pixels. The culler keeps no node until it is known. */
+  #pane: { width: number; height: number } | null = null
   #initialized = false
+  #hasNodes = false
 
   constructor({ viewport, ...options }: FlowStateOptions<NodeType> = {}) {
     this.store = new NodeStore<NodeType>({ ...options, keepMeasured: true })
@@ -80,11 +98,18 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
       if (this.store.nodeLookup.has(id)) this.#nodeTags.dirty(id)
       else this.#nodeTags.delete(id)
     }
-    this.#syncNodeIds()
-    this.#syncInitialized()
+    const hasNodes = this.store.nodeLookup.size > 0
+    if (hasNodes !== this.#hasNodes) {
+      this.#hasNodes = hasNodes
+      dirtyTag(this.#hasNodesTag)
+    }
+    this.#cull()
   }
 
-  /** The ids of the visible nodes, in order. A reader runs again when the list changes. */
+  /**
+   * The ids of the nodes that meet the view, in order: the nodes to render. A reader runs again
+   * when the list changes.
+   */
   nodeIds(): readonly string[] {
     consumeTag(this.#nodeList)
     return this.#nodeIds
@@ -96,7 +121,25 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
     return this.store.nodeLookup.get(id)
   }
 
-  /** True when there are nodes, and each visible node has a size. */
+  /**
+   * The node of `id` for an edge. A node that is not measured (out of the view) has the size and
+   * the handles of a measured node of its type, when there is one. A reader runs again when this
+   * node changes, and when the shapes change.
+   */
+  edgeNode(id: string): InternalNodeBase<NodeType> | undefined {
+    const node = this.node(id)
+    if (!node || nodeHasDimensions(node)) return node
+    consumeTag(this.#shapesTag)
+    return this.#shapes.resolve(node)
+  }
+
+  /** True when the flow has nodes, in the view or out of it. */
+  get hasNodes(): boolean {
+    consumeTag(this.#hasNodesTag)
+    return this.#hasNodes
+  }
+
+  /** True when the pane has a size, and each node in the view has a size. */
   get nodesInitialized(): boolean {
     consumeTag(this.#initializedTag)
     return this.#initialized
@@ -109,25 +152,51 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
    */
   measure(entries: Iterable<NodeMeasurement>, scale?: number): DimensionChange[] {
     const { changes, updated } = this.store.measure(entries, scale ?? this.#viewport.zoom)
-    for (const id of updated) this.#nodeTags.dirty(id)
-    this.#syncInitialized()
+    let learned = false
+    for (const id of updated) {
+      this.#nodeTags.dirty(id)
+      const node = this.store.nodeLookup.get(id)
+      if (node && this.#shapes.learn(node)) learned = true
+    }
+    if (learned) dirtyTag(this.#shapesTag)
+    this.#cull()
     return changes
   }
 
-  /** Dirties the list tag when the visible ids or their order changed. One loop, as setNodes. */
-  #syncNodeIds(): void {
-    const ids: string[] = []
-    for (const node of this.store.nodeLookup.values()) if (!node.hidden) ids.push(node.id)
-    if (sameOrder(ids, this.#nodeIds)) return
-    this.#nodeIds = ids
-    dirtyTag(this.#nodeList)
+  /** Sets the size of the pane in pixels, and culls again. */
+  setPaneSize(width: number, height: number): void {
+    if (this.#pane && this.#pane.width === width && this.#pane.height === height) return
+    this.#pane = { width, height }
+    this.#cull()
   }
 
-  #syncInitialized(): void {
-    const initialized = this.store.nodesInitialized
-    if (initialized === this.#initialized) return
-    this.#initialized = initialized
-    dirtyTag(this.#initializedTag)
+  /**
+   * Culls the nodes and the edges, and dirties a list tag only when its list changed. A loop
+   * over the nodes and one over the edges.
+   */
+  #cull(): void {
+    const view = this.#pane && viewRect(this.#viewport, this.#pane.width, this.#pane.height)
+    const lookup = this.store.nodeLookup
+    const nodeIds = view ? cullNodes(lookup, view, this.#shapes) : []
+    if (!sameOrder(nodeIds, this.#nodeIds)) {
+      this.#nodeIds = nodeIds
+      dirtyTag(this.#nodeList)
+    }
+    const edgeIds = view ? cullEdges(this.#shownEdges, lookup, view, this.#shapes) : []
+    if (!sameOrder(edgeIds, this.#edgeIds)) {
+      this.#edgeIds = edgeIds
+      dirtyTag(this.#edgeList)
+    }
+    let initialized = view !== null && lookup.size > 0
+    for (const id of nodeIds) {
+      if (!initialized) break
+      const node = lookup.get(id)
+      initialized = node !== undefined && nodeHasDimensions(node)
+    }
+    if (initialized !== this.#initialized) {
+      this.#initialized = initialized
+      dirtyTag(this.#initializedTag)
+    }
   }
 
   // --- Edges -------------------------------------------------------------------------------
@@ -148,13 +217,14 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
         this.#edgeTags.delete(id)
       }
     }
-    const ids = edges.filter(edge => !edge.hidden).map(edge => edge.id)
-    if (sameOrder(ids, this.#edgeIds)) return
-    this.#edgeIds = ids
-    dirtyTag(this.#edgeList)
+    this.#shownEdges = edges.filter(edge => !edge.hidden)
+    this.#cull()
   }
 
-  /** The ids of the visible edges, in order. A reader runs again when the list changes. */
+  /**
+   * The ids of the edges that meet the view, in order: the edges to render. A reader runs again
+   * when the list changes.
+   */
   edgeIds(): readonly string[] {
     consumeTag(this.#edgeList)
     return this.#edgeIds
@@ -179,5 +249,6 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
     if (viewport.x === x && viewport.y === y && viewport.zoom === zoom) return
     this.#viewport = viewport
     dirtyTag(this.#viewportTag)
+    this.#cull()
   }
 }

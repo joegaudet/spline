@@ -37,5 +37,10 @@ const nodeTypes = { task: TaskNode }
 - **Static nodes.** A node element has no event listener and no modifier (FR-2). One
   ResizeObserver on the node layer measures all the nodes. A node shows when it has a size.
 - **Sizes.** `@onNodesChange` gets a dimension change for each new size.
+- **Culling.** Only the nodes and the edges in the view of the pane render. The size of a node
+  that did not render comes from a measured node of the same type. An edge to a node out of the
+  view goes to the handle that the node will have. Selected and dragged nodes always render.
+- **State.** The flow element has `data-state`: `empty` with no nodes, `measuring` until each
+  node in the view has a size, then `ready`.
 
 The flow fills its parent: give the parent a size.

@@ -140,6 +140,18 @@ export class EdgeHarness extends SplineHarness {
       { x: x2!, y: y2! },
     ]
   }
+
+  /** The first point of the path, in flow units: the end at the source. */
+  async sourcePoint(): Promise<Point> {
+    const [start] = await this.ends()
+    return start
+  }
+
+  /** The last point of the path, in flow units: the end at the target. */
+  async targetPoint(): Promise<Point> {
+    const [, end] = await this.ends()
+    return end
+  }
 }
 
 /** A Flow: the pane, the viewport, the node layer and the edge layer. */
