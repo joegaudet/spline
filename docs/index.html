@@ -271,7 +271,7 @@ img{max-width:100%;height:auto}
 .kb-row .kb-rungs li:last-child a{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
 </style><!-- /skillsaw:style -->
   </head>
-  <body class="kb"><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"tree","kb":"#","groups":[{"title":"Plan","projects":[{"title":"Spline: plan","href":"#p-prd-2026-12-06-spline-plan","docs":[{"key":"prd/2026-12-06-spline-plan","label":"PRD","title":"Spline: plan","href":"prd/2026-12-06-spline-plan/index.html"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"tree","title":"Spline knowledge base","links":[]}</script><!-- /skillsaw:crumbs -->
+  <body class="kb"><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"tree","kb":"#","groups":[{"title":"Plan","projects":[{"title":"Spline: plan","href":"#p-prd-2026-12-06-spline-plan","docs":[{"key":"prd/2026-12-06-spline-plan","label":"PRD","title":"Spline: plan","href":"prd/2026-12-06-spline-plan/index.html"},{"key":"adr/0001-touch-support","label":"ADR","title":"Touch support on every flow and demo","href":"adr/0001-touch-support/index.html"},{"key":"adr/0002-demo-app","label":"ADR","title":"The demo app and its family dependencies","href":"adr/0002-demo-app/index.html"},{"key":"adr/0003-demo-backend","label":"ADR","title":"The demo backends and their host","href":"adr/0003-demo-backend/index.html"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"tree","title":"Spline knowledge base","links":[]}</script><!-- /skillsaw:crumbs -->
     <!-- `skillsaw tree build` writes this page from the pages and tree.json. Do not edit it: edit tree.json, then build. -->
     <div class="shell">
       <nav class="toc" aria-label="Pages"></nav>
@@ -279,7 +279,7 @@ img{max-width:100%;height:auto}
         <!-- For the readers of the index: the title, the summary and the meta of the page. -->
         <header hidden>
           <h1>Spline knowledge base</h1>
-          <p class="lead">1 page in 1 group.</p>
+          <p class="lead">4 pages in 1 group.</p>
           <dl class="meta">
             <div>
               <dt>Status</dt>
@@ -301,8 +301,8 @@ img{max-width:100%;height:auto}
 <p class="kb-tags"><span class="tag">Building</span><span>Joe Gaudet</span><span>Changed 2026-12-06</span></p>
 <p class="kb-lead">Spline is a flowchart, diagram and chart library for Ember on the Glimmer engine.</p>
 <div class="kb-row" data-kind="one-pager"><h3>Feature one-pagers</h3><p class="kb-none">None yet</p></div>
-<div class="kb-row" data-kind="prd"><h3>Product requirements</h3><ul><li><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a> <span class="tag">Building</span><p>15 FRs · 7 NFRs · 20 work items · 11 future-work items · changed 2026-12-06.</p></li></ul></div>
-<div class="kb-row" data-kind="adr"><h3>Architecture decision records</h3><p class="kb-none">None yet</p></div>
+<div class="kb-row" data-kind="prd"><h3>Product requirements</h3><ul><li><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a> <span class="tag">Building</span><p>15 FRs · 8 NFRs · 23 work items · 11 future-work items · changed 2026-12-06.</p></li></ul></div>
+<div class="kb-row" data-kind="adr"><h3>Architecture decision records</h3><ul><li><a href="adr/0001-touch-support/index.html">Touch support on every flow and demo</a> <span class="tag">Accepted</span><p>Each flow and each demo works with touch: pan, pinch zoom, drag, connect and box select with a long press. 3 options · chose Pointer Events on the pane controller · changed 2026-12-06.</p></li><li><a href="adr/0002-demo-app/index.html">The demo app and its family dependencies</a> <span class="tag">Accepted</span><p>The demos are components in test-app/app/demos/. 3 options · chose Demo components in test-app, family packages as test-app dev dependencies · changed 2026-12-06.</p></li><li><a href="adr/0003-demo-backend/index.html">The demo backends and their host</a> <span class="tag">Accepted</span><p>The repo has two small servers: a Dovetail sync server and a Marquetry model proxy. 4 options · chose Fly.io for the sync server, a Vercel function for the model proxy · changed 2026-12-06.</p></li></ul></div>
 <div class="kb-row" data-kind="walkthrough"><h3>Walkthroughs</h3><p class="kb-none">None yet</p></div>
 </section>
         <section class="kb-pane" id="whats-new" aria-labelledby="whats-new-h">
@@ -319,7 +319,10 @@ img{max-width:100%;height:auto}
                 </tr>
               </thead>
               <tbody>
-                <tr><td>2026-12-06</td><td><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a></td><td>Joe Gaudet (agent)</td><td>First draft, from the research of 2026-12-05 and the interview.</td></tr>
+                <tr><td>2026-12-06</td><td><a href="adr/0001-touch-support/index.html">Touch support on every flow and demo</a></td><td>Joe Gaudet (agent)</td><td>Accepted by the maintainer (decision 8 of 2026-12-06). Adds NFR-8 and changes WI-5, WI-8 and WI-9.</td></tr>
+<tr><td>2026-12-06</td><td><a href="adr/0002-demo-app/index.html">The demo app and its family dependencies</a></td><td>Joe Gaudet (agent)</td><td>Accepted by the maintainer (decisions 3, 6, 15, 16 and 17 of 2026-12-06).</td></tr>
+<tr><td>2026-12-06</td><td><a href="adr/0003-demo-backend/index.html">The demo backends and their host</a></td><td>Joe Gaudet (agent)</td><td>Accepted by the maintainer (decision 18 of 2026-12-06). The host choice is a recommendation; the maintainer can change it at deploy time.</td></tr>
+<tr><td>2026-12-06</td><td><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a></td><td>Joe Gaudet (agent)</td><td>First draft, from the research of 2026-12-05 and the interview.</td></tr>
 <tr><td>2026-12-06</td><td><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a></td><td>Joe Gaudet (agent)</td><td>Status: Building. WI-1 to WI-4 are built on claude/spline-build, one commit for each work item.</td></tr>
 <tr><td>2026-12-06</td><td><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a></td><td>Joe Gaudet (agent)</td><td>WI-1 built: the monorepo from the Dovetail template, the gate, CI, the Pages site and the release kit.</td></tr>
 <tr><td>2026-12-06</td><td><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a></td><td>Joe Gaudet (agent)</td><td>WI-2 built: the bench harness, with the React Flow 13 reference page.</td></tr>
@@ -327,11 +330,14 @@ img{max-width:100%;height:auto}
 <tr><td>2026-12-06</td><td><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a></td><td>Joe Gaudet (agent)</td><td>WI-4 built: Flow, with static nodes and SVG edges. FR-1 passes. FR-2 passes for the node elements: a 1,000-node flow has 0 listeners and 0 modifiers on them. The pane part of FR-2 comes with WI-5. New dependencies: ember-modifier and @ember/test-waiters.</td></tr>
 <tr><td>2026-12-06</td><td><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a></td><td>Joe Gaudet (agent)</td><td>NFR-1 is measured and is above its target. The bench used 5,000 nodes, CPU throttling 4 and the median of 5 runs. The ratio of Spline to React Flow 13 is 2.02 for wall time, 1.25 for long tasks and 9.9 for heap. React Flow mounts only the nodes in view, and Spline mounts all of them until the culler of WI-6. With no culling on the two sides, the wall times are almost the same (1.9 s and 1.7 s, no throttling).</td></tr>
 <tr><td>2026-12-06</td><td><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a></td><td>Joe Gaudet (agent)</td><td>Risk found in WI-4: the Joinery CSS adds 1.3 s of style work to a 5,000-node mount, because of its :has() rules. The bench page removes the rules that are not for Spline. An app with Joinery and a large flow pays this cost until the culler makes the DOM small.</td></tr>
+<tr><td>2026-12-06</td><td><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a></td><td>Joe Gaudet (agent)</td><td>The maintainer took 20 decisions for the build to 1.0: the interaction work first, then the demos, the guide and the site. docs/plans/2026-12-06-site-and-demos.md keeps them, with the new milestones M0 to M10. The milestone chart shows the new order.</td></tr>
+<tr><td>2026-12-06</td><td><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a></td><td>Joe Gaudet (agent)</td><td>New requirement NFR-8: touch on each flow and each demo (ADR-0001). WI-5, WI-8 and WI-9 get the touch scope.</td></tr>
+<tr><td>2026-12-06</td><td><a href="prd/2026-12-06-spline-plan/index.html">Spline: plan</a></td><td>Joe Gaudet (agent)</td><td>New work items: WI-21 (Dovetail multiplayer demo), WI-22 (Marquetry AI flow demo) and WI-23 (Formwright node forms demo). ADR-0002 puts the demos in test-app/app/demos/ with the family packages as dev dependencies of test-app. ADR-0003 adds a sync server on Fly.io and a model proxy on a Vercel function, each with a fallback in the page.</td></tr>
               </tbody>
             </table>
           </div>
         </section>
-        <p class="foot">Built by skillsaw from 1 page and tree.json.</p>
+        <p class="foot">Built by skillsaw from 4 pages and tree.json.</p>
       </main>
     </div>
     <!-- skillsaw:script --><script>
