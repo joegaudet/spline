@@ -107,6 +107,11 @@ export class NodeHarness extends SplineHarness {
   async handles(): Promise<HandleHarness[]> {
     return this.handle.all()
   }
+
+  /** The side of each handle of the node, in order: `top`, `right`, `bottom` or `left`. */
+  async handleSides(): Promise<(string | null)[]> {
+    return this.handle.map(handle => handle.position())
+  }
 }
 
 /** An edge of a flow: an SVG path between two handles. */

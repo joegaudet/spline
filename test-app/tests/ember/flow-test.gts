@@ -8,6 +8,7 @@ import { tracked } from '@glimmer/tracking'
 import type { TOC } from '@ember/component/template-only'
 import { ember } from '@harnessed-ts/ember'
 import { Flow, Handle, type Edge, type Node, type NodeProps } from '@spline-ts/ember'
+import { Position } from '@spline-ts/core'
 import { ElementProbe, FlowHarness } from '@spline-ts/test-support'
 
 type TaskNode = Node<{ label: string }, 'task'>
@@ -138,6 +139,29 @@ module('Ember | Flow', function (hooks) {
     )
     await rerender()
     await flow.nodeTexts.should.deep.equal(['a=1', 'b=1', 'c=2'])
+  })
+
+  test('gives a default node its label, a target on the top side and a source on the bottom side', async function () {
+    const nodes: Node[] = [
+      { id: 'x', position: { x: 0, y: 0 }, data: { label: 'X' } },
+      { id: 'n', position: { x: 0, y: 100 }, data: { label: 7 } },
+      {
+        id: 'r',
+        position: { x: 200, y: 0 },
+        data: {},
+        sourcePosition: Position.Right,
+        targetPosition: Position.Left,
+      },
+    ]
+    await render(
+      <template>
+        <div style="width: 400px; height: 200px"><Flow @nodes={{nodes}} /></div>
+      </template>,
+    )
+    const flow = new FlowHarness(ember())
+    await flow.nodeTexts.should.deep.equal(['X', '7', ''])
+    await (await flow.nodeWithId('x')).handleSides.should.deep.equal(['top', 'bottom'])
+    await (await flow.nodeWithId('r')).handleSides.should.deep.equal(['left', 'right'])
   })
 
   test('gives a node component the size that the node layer measured', async function () {
