@@ -11,4 +11,5 @@ Router.map(function () {
   this.route('bench')
   // A plain flow, to try the interaction by hand.
   this.route('playground')
+  this.route('playground-charts')
 })

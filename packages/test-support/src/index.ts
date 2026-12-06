@@ -20,3 +20,17 @@ export type { GestureOptions, PagePoint, PointerKind } from './pointer'
 export { WatchHarness, watch } from './watch'
 export { PaletteHarness } from './palette-harness'
 export { focusedNodeId, moveTo } from './pointer'
+export {
+  CanvasHarness,
+  ChordHarness,
+  GanttHarness,
+  LineHarness,
+  MarkHarness,
+  PlotChartHarness,
+  RelationalChartHarness,
+  SankeyHarness,
+  ScatterHarness,
+  SunburstHarness,
+  TreemapHarness,
+} from './chart-harness'
+export type { PointerOptions } from './chart-harness'

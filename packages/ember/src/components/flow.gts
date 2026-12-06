@@ -25,6 +25,7 @@ import '../styles/spline.css'
 import EdgeLayer from './edge-layer.gts'
 import NodeLayer from './node-layer.gts'
 import FlowOverlays from './flow-overlays.gts'
+import LodLayer from './lod-layer.gts'
 import Background from './background.gts'
 import Controls from './controls.gts'
 import MiniMap from './minimap.gts'
@@ -192,6 +193,12 @@ export interface FlowSignature<NodeType extends NodeBase, EdgeType extends EdgeB
     isValidConnection?: (connection: Connection) => boolean
     /** Called with the viewport after each pan and zoom. */
     onViewportChange?: (viewport: Viewport) => void
+    /**
+     * The level of detail (WI-7): below this zoom, a canvas draws each node as a box and each
+     * edge as a line, and only the pinned nodes stay in the DOM. The default is 0.25 for a flow
+     * of 2,000 nodes or more. 0 turns it off.
+     */
+    lodThreshold?: number
     /** Called for each key press on the pane that the flow does not use. */
     onKeyDown?: (event: KeyboardEvent) => void
     /** Called after the Delete key or `deleteSelection` removed nodes and edges. */
@@ -267,7 +274,19 @@ export default class Flow<
    * render. The layers get `this.state`, which has no tag: when `@nodes` changes, only the nodes
    * that changed render again (DEC-8).
    */
-  sync = (nodes: readonly NodeType[] | undefined, edges: readonly EdgeType[] | undefined): void => {
+  sync = (
+    nodes: readonly NodeType[] | undefined,
+    edges: readonly EdgeType[] | undefined,
+    _lodThreshold?: number,
+  ): void => {
+    const threshold = this.args.lodThreshold
+    this.state.setLod(
+      threshold === 0
+        ? null
+        : threshold === undefined
+          ? { threshold: 0.25, minNodes: 2000 }
+          : { threshold, minNodes: 0 },
+    )
     if (nodes !== this.#nodes) {
       this.#nodes = nodes
       this.state.setNodes(nodes ?? [])
@@ -712,7 +731,7 @@ export default class Flow<
   }
 
   <template>
-    {{this.sync @nodes @edges}}
+    {{this.sync @nodes @edges @lodThreshold}}
     <div class='spline' data-state={{this.status}} data-test-spline-flow ...attributes>
       <div
         class='spline-pane'
@@ -725,6 +744,7 @@ export default class Flow<
         {{this.interact}}
         {{this.autoFit this.status}}
       >
+        <LodLayer @flow={{this.state}} />
         <div class='spline-viewport' style={{this.viewportStyle}} data-test-spline-viewport>
           <EdgeLayer @flow={{this.state}} @edgeTypes={{@edgeTypes}} />
           <NodeLayer

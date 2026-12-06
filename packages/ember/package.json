@@ -55,6 +55,7 @@
     "@ember/test-waiters": "^4.1.2",
     "@embroider/addon-shim": "^1.10.3",
     "@spline-ts/core": "workspace:*",
+    "@spline-ts/webgl": "workspace:*",
     "decorator-transforms": "^2.4.0",
     "ember-modifier": "^4.3.0"
   },

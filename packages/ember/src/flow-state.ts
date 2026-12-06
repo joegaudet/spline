@@ -112,6 +112,12 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   #connection: ConnectionLine | null = null
   #helperLines: HelperLineState | null = null
   #selectionRect: Rect | null = null
+  /** The level of detail (WI-7): below `threshold`, the canvas layer draws the nodes. */
+  #lod: { threshold: number; minNodes: number } | null = null
+  #lodActive = false
+  #lodTag = createTag()
+  /** Dirtied on each change of the nodes, the edges or a drag: the canvas layer packs again. */
+  #versionTag = createTag()
   #activeTag = createTag()
   #liveTag = createTag()
   #historyTag = createTag()
@@ -147,6 +153,7 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
 
   /** Sets the node list. Only the tags of the changed nodes change. */
   setNodes(nodes: readonly NodeType[]): void {
+    this.#bump()
     const updated = this.store.setNodes(nodes)
     if (updated.size > 0) {
       const ids = [...this.store.nodeLookup.keys()]
@@ -337,6 +344,7 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
    * read them, and render again; the node components do not. The store does not change.
    */
   setLivePositions(positions: ReadonlyMap<string, XYPosition>): void {
+    if (this.#lodActive) this.#bump()
     for (const [id, position] of positions) {
       this.#live.set(id, position)
       this.#liveTags.dirty(id)
@@ -466,6 +474,7 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
    */
   measure(entries: Iterable<NodeMeasurement>, scale?: number): DimensionChange[] {
     const { changes, updated, moved } = this.store.measure(entries, scale ?? this.#viewport.zoom)
+    if (updated.size > 0 || moved.size > 0) this.#bump()
     let learned = false
     for (const id of moved) this.#nodeTags.dirty(id)
     for (const id of updated) {
@@ -497,13 +506,27 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
     if (this.#focused) pinned.add(this.#focused)
     const active = this.#active
     if (active !== null) pinned.add(active)
-    let nodeIds = view ? cullNodes(lookup, view, this.#shapes, pinned) : []
+    const lod = this.#lod
+    const lodActive =
+      lod !== null && this.#viewport.zoom < lod.threshold && lookup.size >= lod.minNodes
+    if (lodActive !== this.#lodActive) {
+      this.#lodActive = lodActive
+      dirtyTag(this.#lodTag)
+    }
+    let nodeIds = !view
+      ? []
+      : lodActive
+        ? [...lookup.values()]
+            .filter(node => node.selected || node.dragging || pinned.has(node.id))
+            .map(node => node.id)
+        : cullNodes(lookup, view, this.#shapes, pinned)
     if (this.#collapsed.size > 0) nodeIds = nodeIds.filter(id => !this.#collapsed.has(id))
     if (!sameOrder(nodeIds, this.#nodeIds)) {
       this.#nodeIds = nodeIds
       dirtyTag(this.#nodeList)
     }
-    const edgeIds = view ? cullEdges(this.#visibleEdges(), lookup, view, this.#shapes) : []
+    const edgeIds =
+      view && !lodActive ? cullEdges(this.#visibleEdges(), lookup, view, this.#shapes) : []
     if (!sameOrder(edgeIds, this.#edgeIds)) {
       this.#edgeIds = edgeIds
       dirtyTag(this.#edgeList)
@@ -538,6 +561,46 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
     return edges
   }
 
+  /**
+   * Turns the level of detail on: below the zoom `threshold`, with `minNodes` nodes or more, the
+   * canvas layer draws the nodes and the edges, and the node layer keeps only the pinned nodes.
+   * Null turns it off.
+   */
+  setLod(lod: { threshold: number; minNodes: number } | null): void {
+    const old = this.#lod
+    if (
+      old === lod ||
+      (old && lod && old.threshold === lod.threshold && old.minNodes === lod.minNodes)
+    )
+      return
+    this.#lod = lod
+    this.#cull()
+  }
+
+  /** True when the canvas layer draws the flow (below the threshold). */
+  get lodActive(): boolean {
+    consumeTag(this.#lodTag)
+    return this.#lodActive
+  }
+
+  #versionCount = 0
+
+  #bump(): void {
+    this.#versionCount++
+    dirtyTag(this.#versionTag)
+  }
+
+  /** A number that changes with each change of the nodes, the edges or the live positions. */
+  get version(): number {
+    consumeTag(this.#versionTag)
+    return this.#versionCount
+  }
+
+  /** The edges that are not hidden, with the ends of collapsed groups. */
+  visibleEdges(): EdgeBase[] {
+    return this.#visibleEdges()
+  }
+
   // --- Edges -------------------------------------------------------------------------------
 
   /** Sets the edge list. Only the tags of the changed edges change. */
@@ -557,6 +620,7 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
       }
     }
     this.#shownEdges = edges.filter(edge => !edge.hidden)
+    this.#bump()
     this.#cull()
   }
 
