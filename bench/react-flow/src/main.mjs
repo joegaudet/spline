@@ -11,8 +11,8 @@ const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
 const root = createRoot(document.getElementById('flow'))
 let flow = null
 
-/** Renders a flow of `count` nodes, and waits until its nodes are on the page. */
-async function mount(count) {
+/** Renders a flow of `count` nodes at `zoom`, and waits until its nodes are on the page. */
+async function mount(count, zoom = 1) {
   const { nodes, edges } = makeGraph(count)
   let ready
   const initialized = new Promise(resolve => (ready = resolve))
@@ -23,7 +23,7 @@ async function mount(count) {
       h(ReactFlow, {
         defaultNodes: nodes,
         defaultEdges: edges,
-        defaultViewport: { x: 0, y: 0, zoom: 1 },
+        defaultViewport: { x: 0, y: 0, zoom },
         minZoom: 0.1,
         onlyRenderVisibleElements: true,
         onInit: instance => ready(instance),
@@ -68,7 +68,7 @@ async function drag(frames) {
 
 async function run(name) {
   const scenario = SCENARIOS[name]
-  if (scenario.kind === 'mount') return mount(scenario.nodes)
+  if (scenario.kind === 'mount') return mount(scenario.nodes, scenario.zoom)
   if (scenario.kind === 'drag') return drag(scenario.frames)
   for (let i = 1; i <= scenario.frames; i++) {
     flow.setViewport(viewportAt(scenario.kind, i, scenario.frames))

@@ -75,6 +75,8 @@ export class NodeStore<NodeType extends NodeBase = NodeBase> {
   #selected = 0
   /** The last number that a root parent got in the 'auto' z-index mode. */
   #rootParents = 0
+  /** In `measure()`: the ids of the nodes whose position or z changed. */
+  #moved: Set<string> | null = null
 
   constructor(options: NodeStoreOptions<NodeType> = {}) {
     this.#nodeOrigin = options.nodeOrigin ?? [0, 0]
@@ -139,12 +141,26 @@ export class NodeStore<NodeType extends NodeBase = NodeBase> {
   /**
    * Reads the size and the handles of node elements. A node changes when its size changed, when
    * it has no handle bounds yet, or with `force`. A new size places the node and its descendants
-   * again. Returns a dimension change for each new size, and the ids of the changed nodes.
+   * again. Returns a dimension change for each new size, the ids of the changed nodes, and the
+   * ids of the nodes whose position or z changed (`moved`): with a node origin, or in a resized
+   * parent. For the other changed nodes, only the size and the handles changed.
    *
    * `zoom` is the page pixels of one flow unit. Upstream gives the zoom of the viewport; a caller
    * that knows the scale of the page around the flow (a CSS transform) gives the zoom times it.
    */
   measure(
+    entries: Iterable<NodeMeasurement>,
+    zoom: number,
+  ): { changes: DimensionChange[]; updated: Set<string>; moved: Set<string> } {
+    const moved = (this.#moved = new Set<string>())
+    try {
+      return { ...this.#measure(entries, zoom), moved }
+    } finally {
+      this.#moved = null
+    }
+  }
+
+  #measure(
     entries: Iterable<NodeMeasurement>,
     zoom: number,
   ): { changes: DimensionChange[]; updated: Set<string> } {
@@ -351,6 +367,12 @@ export class NodeStore<NodeType extends NodeBase = NodeBase> {
   /** Writes an internal node to both lookups. */
   #put(node: InternalNodeBase<NodeType>, updated: Set<string>) {
     const old = this.nodeLookup.get(node.id)
+    if (old && this.#moved) {
+      const [a, b] = [old.internals, node.internals]
+      const { x, y } = a.positionAbsolute
+      if (x !== b.positionAbsolute.x || y !== b.positionAbsolute.y || a.z !== b.z)
+        this.#moved.add(node.id)
+    }
     if (old) this.#count(old, -1)
     this.#count(node, 1)
     this.nodeLookup.set(node.id, node)

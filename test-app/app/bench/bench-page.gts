@@ -25,6 +25,7 @@ declare global {
 interface Graph {
   nodes: Node[]
   edges: Edge[]
+  viewport: { x: number; y: number; zoom: number }
 }
 
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
@@ -65,7 +66,11 @@ export default class BenchPage extends Component {
 
   /** Mounts a flow of the size of the scenario, and waits as the React Flow page does. */
   async run(name: Name): Promise<void> {
-    this.graph = makeGraph(SCENARIOS[name].nodes)
+    const scenario: { nodes: number; zoom?: number } = SCENARIOS[name]
+    this.graph = {
+      ...makeGraph(scenario.nodes),
+      viewport: { x: 0, y: 0, zoom: scenario.zoom ?? 1 },
+    }
     while (!document.querySelector('.spline-node')) await frame()
     await frame()
     await frame()
@@ -74,7 +79,11 @@ export default class BenchPage extends Component {
   <template>
     <div class="spline-bench">
       {{#if this.graph}}
-        <Flow @nodes={{this.graph.nodes}} @edges={{this.graph.edges}} />
+        <Flow
+          @nodes={{this.graph.nodes}}
+          @edges={{this.graph.edges}}
+          @defaultViewport={{this.graph.viewport}}
+        />
       {{/if}}
     </div>
   </template>
