@@ -457,7 +457,7 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
   <p>Decision 18 of the maintainer asks for real backends for the family demos. The multiplayer demo (WI-21) uses a Dovetail sync server. The AI flow demo (WI-22) uses a Marquetry model proxy. The agent cannot make accounts or keys, so the maintainer deploys them.</p>
   <p>The sync server keeps a WebSocket open for each user. A Vercel function cannot keep a WebSocket open: a function ends when its response ends, and it has a maximum duration.</p>
   <p>The model proxy is a request and a streamed response (Server-Sent Events). A Vercel function can stream a response. The proxy keeps the model key on the server, so the page never sees it.</p>
-  <p>The site is static on GitHub Pages (<code>joegaudet.com/spline/</code>). A demo must work with no server, for a fork, for a test and when a server is down.</p>
+  <p>The site is static on GitHub Pages (<code>ember-workbench.dev/spline/</code>). A demo must work with no server, for a fork, for a test and when a server is down.</p>
 
 </section>
 
