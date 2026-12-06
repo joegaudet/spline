@@ -64,6 +64,8 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   readonly store: NodeStore<NodeType>
 
   #nodeTags = new TagMap()
+  /** A measure dirties the size tag of a node, and its node tag only when it moved the node. */
+  #sizeTags = new TagMap()
   #edgeTags = new TagMap()
   #nodeList = createTag()
   #edgeList = createTag()
@@ -96,8 +98,13 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
   setNodes(nodes: readonly NodeType[]): void {
     const updated = this.store.setNodes(nodes)
     for (const id of updated) {
-      if (this.store.nodeLookup.has(id)) this.#nodeTags.dirty(id)
-      else this.#nodeTags.delete(id)
+      if (this.store.nodeLookup.has(id)) {
+        this.#nodeTags.dirty(id)
+        this.#sizeTags.dirty(id)
+      } else {
+        this.#nodeTags.delete(id)
+        this.#sizeTags.delete(id)
+      }
     }
     const hasNodes = this.store.nodeLookup.size > 0
     if (hasNodes !== this.#hasNodes) {
@@ -116,10 +123,20 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
     return this.#nodeIds
   }
 
-  /** The internal node of `id`. A reader runs again when this node changes. */
+  /**
+   * The internal node of `id`. A reader runs again when the app changes this node, or when a
+   * measure moves it. A measure that changes only the size and the handles does not run it again:
+   * read them with `nodeSize` or `edgeNode`. So a node does not render again after its measure.
+   */
   node(id: string): InternalNodeBase<NodeType> | undefined {
     this.#nodeTags.consume(id)
     return this.store.nodeLookup.get(id)
+  }
+
+  /** The measured size of the node `id`. A reader runs again when it changes. */
+  nodeSize(id: string): { width?: number; height?: number } | undefined {
+    this.#sizeTags.consume(id)
+    return this.store.nodeLookup.get(id)?.measured
   }
 
   /**
@@ -129,6 +146,7 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
    */
   edgeNode(id: string): InternalNodeBase<NodeType> | undefined {
     const node = this.node(id)
+    this.#sizeTags.consume(id)
     if (!node || hasHandles(node)) return node
     consumeTag(this.#shapesTag)
     return this.#shapes.resolve(node)
@@ -152,10 +170,11 @@ export class FlowState<NodeType extends NodeBase = NodeBase, EdgeType extends Ed
    * the zoom. Returns the dimension changes, for `onNodesChange`.
    */
   measure(entries: Iterable<NodeMeasurement>, scale?: number): DimensionChange[] {
-    const { changes, updated } = this.store.measure(entries, scale ?? this.#viewport.zoom)
+    const { changes, updated, moved } = this.store.measure(entries, scale ?? this.#viewport.zoom)
     let learned = false
+    for (const id of moved) this.#nodeTags.dirty(id)
     for (const id of updated) {
-      this.#nodeTags.dirty(id)
+      this.#sizeTags.dirty(id)
       const node = this.store.nodeLookup.get(id)
       if (node && this.#shapes.learn(node)) learned = true
     }

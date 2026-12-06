@@ -103,11 +103,13 @@ describe('FlowState nodes', () => {
     expect(state.nodeIds()).toEqual(['a'])
   })
 
-  it('runs a reader of a node again when the store measures it', () => {
+  it('runs a reader of the size again when the store measures a node, not a reader of the node', () => {
     const state = new FlowState()
     state.setNodes([node('a')])
-    const width = counted(() => state.node('a')?.measured.width)
+    const width = counted(() => state.nodeSize('a')?.width)
+    const position = counted(() => state.node('a')?.internals.positionAbsolute.x)
     expect(width.read()).toBeUndefined()
+    expect(position.read()).toBe(0)
     const element = document.createElement('div')
     Object.defineProperty(element, 'offsetWidth', { value: 120 })
     Object.defineProperty(element, 'offsetHeight', { value: 30 })
@@ -117,6 +119,27 @@ describe('FlowState nodes', () => {
     ])
     expect(width.read()).toBe(120)
     expect(width.runs).toBe(2)
+    position.read()
+    expect(position.runs).toBe(1)
+  })
+
+  it('runs a reader of a node again when a measure moves it (a node origin)', () => {
+    const state = new FlowState({ nodeOrigin: [0.5, 0.5] })
+    state.setNodes([node('a', 100, 100)])
+    const position = counted(() => state.node('a')?.internals.positionAbsolute.x)
+    expect(position.read()).toBe(100)
+    state.measure([{ id: 'a', element: element(40, 20) }], 1)
+    expect(position.read()).toBe(80)
+    expect(position.runs).toBe(2)
+  })
+
+  it('runs a reader of an edge node again when the store measures it', () => {
+    const state = new FlowState()
+    state.setNodes([node('a')])
+    const bounds = counted(() => state.edgeNode('a')?.internals.handleBounds?.source?.length)
+    expect(bounds.read()).toBeUndefined()
+    state.measure([{ id: 'a', element: element(40, 20) }], 1)
+    expect(bounds.read()).toBe(1)
   })
 
   it('measures the handles at the scale that the caller gives, else at the zoom', () => {

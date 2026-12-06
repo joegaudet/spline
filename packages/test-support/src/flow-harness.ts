@@ -98,7 +98,7 @@ export class NodeHarness extends SplineHarness {
     return translateOf((await this.self.attribute('style')) ?? '')
   }
 
-  /** True when the node shows: the node layer shows a node when it has measured it. */
+  /** True when the node element is visible. */
   async isVisible(): Promise<boolean> {
     return this.self.isVisible()
   }

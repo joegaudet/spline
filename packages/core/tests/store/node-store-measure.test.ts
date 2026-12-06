@@ -84,16 +84,26 @@ describe('NodeStore.measure', () => {
       node('c', 90, 90, { parentId: 'p', extent: 'parent', measured: { width: 20, height: 20 } }),
     ])
     expect(store.nodeLookup.get('c')!.internals.positionAbsolute).toEqual({ x: 180, y: 180 })
-    store.measure([{ id: 'p', element: element(200, 200) }], 1)
+    const { moved } = store.measure([{ id: 'p', element: element(200, 200) }], 1)
     expect(store.nodeLookup.get('c')!.internals.positionAbsolute).toEqual({ x: 190, y: 190 })
     expect(store.parentLookup.get('p')!.get('c')).toBe(store.nodeLookup.get('c'))
+    expect(moved).toEqual(new Set(['c']))
   })
 
   it('moves a node with a centre origin when its size is known', () => {
     const store = new NodeStore({ nodeOrigin: [0.5, 0.5] })
     store.setNodes([node('a', 100, 100)])
-    store.measure([{ id: 'a', element: element(100, 40) }], 1)
+    const { moved } = store.measure([{ id: 'a', element: element(100, 40) }], 1)
     expect(store.nodeLookup.get('a')!.internals.positionAbsolute).toEqual({ x: 50, y: 80 })
+    expect(moved).toEqual(new Set(['a']))
+  })
+
+  it('does not tell a node as moved when only its size and handles change', () => {
+    const store = new NodeStore()
+    store.setNodes([node('a', 100, 100)])
+    const { updated, moved } = store.measure([{ id: 'a', element: element(100, 40) }], 1)
+    expect(updated).toEqual(new Set(['a']))
+    expect(moved).toEqual(new Set())
   })
 
   it('clears the handle bounds of a hidden node', () => {

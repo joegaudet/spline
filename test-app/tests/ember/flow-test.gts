@@ -130,14 +130,32 @@ module('Ember | Flow', function (hooks) {
         </div>
       </template>,
     )
-    // Two renders for each node: the first one, and the one after the node layer measured it.
+    // One render for each node: the measure does not render a node again.
     const flow = new FlowHarness(ember())
-    await flow.nodeTexts.should.deep.equal(['a=2', 'b=2', 'c=2'])
+    await flow.nodeTexts.should.deep.equal(['a=1', 'b=1', 'c=1'])
     graph.nodes = graph.nodes.map(node =>
       node.id === 'c' ? { ...node, position: { x: 400, y: 250 } } : node,
     )
     await rerender()
-    await flow.nodeTexts.should.deep.equal(['a=2', 'b=2', 'c=3'])
+    await flow.nodeTexts.should.deep.equal(['a=1', 'b=1', 'c=2'])
+  })
+
+  test('gives a node component the size that the node layer measured', async function () {
+    const SizedNode: TOC<{ Args: NodeProps<TaskNode> }> = <template>
+      <div style="width: 120px; height: 30px">{{@width}}x{{@height}}</div>
+    </template>
+    const sized = { task: SizedNode }
+    const nodes = [task('a', 'Alpha', 0, 0)]
+    await render(
+      <template>
+        <div style="width: 400px; height: 200px">
+          <Flow @nodes={{nodes}} @nodeTypes={{sized}} />
+        </div>
+      </template>,
+    )
+    const flow = new FlowHarness(ember())
+    await flow.state.should.equal('ready')
+    await flow.nodeTexts.should.deep.equal(['120x30'])
   })
 
   test('shows a node of a type with no component as a default node', async function () {
