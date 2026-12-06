@@ -27,4 +27,6 @@ jobs:
           node-version: 24.11.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The bench tests (bench/*.test.mjs, in the unit step) drive the Playwright Chromium.
+      - run: npx playwright install --with-deps chromium
       - run: pnpm gate

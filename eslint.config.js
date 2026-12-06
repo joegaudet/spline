@@ -73,11 +73,16 @@ export default tseslint.config(
   },
   {
     // The scripts are plain Node modules. No TypeScript project has them.
-    files: ['scripts/**/*.mjs', ...emberFiles.map(glob => `${glob}/*.mjs`)],
+    files: ['scripts/**/*.mjs', 'bench/**/*.mjs', ...emberFiles.map(glob => `${glob}/*.mjs`)],
     languageOptions: {
       parserOptions: { projectService: false, project: null },
       globals: globals.node,
     },
+  },
+  {
+    // The bench pages, and the parts of bench/run.mjs that run in the page, use the browser.
+    files: ['bench/**/*.mjs'],
+    languageOptions: { globals: globals.browser },
   },
   prettier,
 )

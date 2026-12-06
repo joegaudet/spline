@@ -73,4 +73,5 @@ changed upstream since the pinned version. Port the upstream tests first, and se
 - All component, guide and story tests use the harnesses and the `@harnessed-ts/should`
   matchers. They do not use `assert.*`, `expect(...)` or raw DOM queries. Unit tests of plain
   logic use Vitest `expect`.
-- A performance claim needs a bench scenario (`pnpm bench`) with a ratio to React Flow 13.
+- A performance claim needs a bench scenario (`pnpm bench`, see `bench/README.md`) with a
+  ratio to React Flow 13.

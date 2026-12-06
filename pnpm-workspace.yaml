@@ -2,6 +2,7 @@ packages:
   - 'packages/*'
   - 'test-app'
   - 'docs-app'
+  - 'bench/react-flow'
 
 allowBuilds:
   core-js: false
