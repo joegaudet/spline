@@ -12,6 +12,13 @@ The parts of Flow:
   `position()`, `dragBy(dx, dy, options)` and `wheel(deltaY)`.
 - `FlowHarness.nodeInset()`: the smallest distance from a node to a side of the pane.
 
+The statechart viewer of `@spline-ts/ember/switchyard`:
+
+- `StatechartHarness`: `activeStateIds()` (the paths of the active states), `flashedEdgeIds()`
+  (the edges of the transitions that flash now), `stateLabel(id)`, `edgeLabel(id)`,
+  `contains(parent, child)` (the box of a compound state holds the box of a child) and
+  `liveText()`. `state()` is `layout`, `ready` or `error`. `flow` is a `FlowHarness`.
+
 Part of [Spline](https://joegaudet.com/spline/), an Ember Workbench tool. The plan is in
 [docs/prd/2026-12-06-spline-plan](../../docs/prd/2026-12-06-spline-plan/index.html).
 

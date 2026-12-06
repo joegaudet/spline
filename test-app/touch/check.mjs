@@ -32,6 +32,8 @@ export const CHECKS = {
   'large-graph': ['pan', 'pinch'],
   listeners: ['pan', 'pinch', 'drag', 'connect', 'box'],
   packages: ['pan', 'pinch'],
+  // The statechart viewer is read-only: no drag, no connect.
+  switchyard: ['pan', 'pinch', 'box'],
 }
 
 function serve() {
