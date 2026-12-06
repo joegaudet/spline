@@ -9,6 +9,11 @@
 // For the 'basic' and 'manual' z-index modes, the lookups are the same as those that
 // `adoptUserNodes` makes (tests/store/node-store.test.ts). In the 'auto' mode, a root parent
 // gets its number when it first has a child, and it keeps that number when it changes.
+//
+// `measure()` replaces upstream `updateNodeInternals`: it writes through the store, and it takes
+// the scale from the caller, so it does not read the computed style of the viewport.
+import { dimensionChange } from '../changes/create'
+import type { DimensionChange } from '../changes/types'
 import type {
   CoordinateExtent,
   InternalNodeBase,
@@ -19,6 +24,7 @@ import type {
   ZIndexMode,
 } from '../types'
 import { infiniteExtent } from '../utils/constants'
+import { getDimensions, getHandleBounds } from '../utils/dom'
 import {
   ROOT_PARENT_Z_INCREMENT,
   SELECTED_NODE_Z,
@@ -37,6 +43,19 @@ export type NodeStoreOptions<NodeType extends NodeBase = NodeBase> = {
   zIndexMode?: ZIndexMode
   /** Values for each node. A field of the node replaces the value. */
   defaults?: Partial<NodeType>
+  /**
+   * Spline: when the app gives a node again with no `measured` size, keep the size and the handle
+   * bounds that the store measured. A ResizeObserver measures the element again when its size
+   * changes. Off by default, as in `adoptUserNodes`.
+   */
+  keepMeasured?: boolean
+}
+
+/** A node element to measure. `force` measures the handles again when the size is the same. */
+export type NodeMeasurement = {
+  id: string
+  element: HTMLDivElement
+  force?: boolean
 }
 
 export class NodeStore<NodeType extends NodeBase = NodeBase> {
@@ -50,6 +69,7 @@ export class NodeStore<NodeType extends NodeBase = NodeBase> {
   readonly #zIndexMode: ZIndexMode
   readonly #selectedNodeZ: number
   readonly #defaults: Partial<NodeType>
+  readonly #keepMeasured: boolean
   /** The visible nodes that have no measured width or height. */
   #unmeasured = 0
   #selected = 0
@@ -61,6 +81,7 @@ export class NodeStore<NodeType extends NodeBase = NodeBase> {
     this.#nodeExtent = options.nodeExtent ?? infiniteExtent
     this.#zIndexMode = options.zIndexMode ?? 'basic'
     this.#defaults = options.defaults ?? {}
+    this.#keepMeasured = options.keepMeasured ?? false
     const elevate = options.elevateNodesOnSelect ?? true
     this.#selectedNodeZ = elevate && !isManualZIndexMode(this.#zIndexMode) ? SELECTED_NODE_Z : 0
   }
@@ -113,6 +134,66 @@ export class NodeStore<NodeType extends NodeBase = NodeBase> {
   /** Removes the nodes with the given ids. Returns the ids of the internal nodes that changed. */
   removeNodes(ids: Iterable<string>): Set<string> {
     return this.#apply([], [...ids])
+  }
+
+  /**
+   * Reads the size and the handles of node elements. A node changes when its size changed, when
+   * it has no handle bounds yet, or with `force`. A new size places the node and its descendants
+   * again. Returns a dimension change for each new size, and the ids of the changed nodes.
+   *
+   * `zoom` is the page pixels of one flow unit. Upstream gives the zoom of the viewport; a caller
+   * that knows the scale of the page around the flow (a CSS transform) gives the zoom times it.
+   */
+  measure(
+    entries: Iterable<NodeMeasurement>,
+    zoom: number,
+  ): { changes: DimensionChange[]; updated: Set<string> } {
+    const updated = new Set<string>()
+    const changes: DimensionChange[] = []
+    const resized = new Set<string>()
+    for (const { id, element, force } of entries) {
+      const node = this.nodeLookup.get(id)
+      if (!node) continue
+      if (node.hidden) {
+        if (node.internals.handleBounds)
+          this.#put({ ...node, internals: { ...node.internals, handleBounds: undefined } }, updated)
+        continue
+      }
+      const dimensions = getDimensions(element)
+      const resizedNow =
+        node.measured.width !== dimensions.width || node.measured.height !== dimensions.height
+      if (!dimensions.width || !dimensions.height) continue
+      if (!resizedNow && node.internals.handleBounds && !force) continue
+      const bounds = element.getBoundingClientRect()
+      const measuredNode = { ...node, measured: dimensions }
+      this.#put(
+        {
+          ...measuredNode,
+          internals: {
+            ...node.internals,
+            positionAbsolute: node.parentId
+              ? node.internals.positionAbsolute
+              : getPositionAbsolute(measuredNode, this.#nodeOrigin, this.#nodeExtent),
+            handleBounds: {
+              source: getHandleBounds('source', element, bounds, zoom, id),
+              target: getHandleBounds('target', element, bounds, zoom, id),
+            },
+          },
+        },
+        updated,
+      )
+      if (resizedNow) {
+        changes.push(dimensionChange(id, dimensions))
+        resized.add(id)
+      }
+    }
+    // A new size moves a child with an origin or a parent extent, and the children of a parent.
+    const placed = new Set<string>()
+    for (const id of resized) {
+      if (!placed.has(id) && !this.#hasDirtyAncestor(id, resized, placed))
+        this.#place(id, updated, placed)
+    }
+    return { changes, updated }
   }
 
   #apply(changed: readonly NodeType[], removed: readonly string[]): Set<string> {
@@ -168,16 +249,19 @@ export class NodeStore<NodeType extends NodeBase = NodeBase> {
 
   /** A new internal node, as upstream `adoptUserNodes` makes it. */
   #create(userNode: NodeType, old: InternalNodeBase<NodeType> | undefined) {
+    // With keepMeasured, a node with no size and no handles keeps what the store measured.
+    const keep = this.#keepMeasured && old && !userNode.measured && !userNode.handles
+    const measured = keep
+      ? old.measured
+      : { width: userNode.measured?.width, height: userNode.measured?.height }
+    const sized = keep ? { ...userNode, measured } : userNode
     const internal: InternalNodeBase<NodeType> = {
       ...this.#defaults,
       ...userNode,
-      measured: {
-        width: userNode.measured?.width,
-        height: userNode.measured?.height,
-      },
+      measured,
       internals: {
-        positionAbsolute: getPositionAbsolute(userNode, this.#nodeOrigin, this.#nodeExtent),
-        handleBounds: parseHandles(userNode, old),
+        positionAbsolute: getPositionAbsolute(sized, this.#nodeOrigin, this.#nodeExtent),
+        handleBounds: keep ? old.internals.handleBounds : parseHandles(userNode, old),
         z: calculateZ(userNode, this.#selectedNodeZ, this.#zIndexMode),
         userNode,
         isParent: (this.parentLookup.get(userNode.id)?.size ?? 0) > 0,

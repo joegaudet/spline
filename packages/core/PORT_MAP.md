@@ -29,6 +29,8 @@ The changes in each row:
   `translateBy` and `scaleTo`.
 - `tests/store/node-store.test.ts`: the NodeStore tests, with property tests against
   `adoptUserNodes`.
+- `tests/store/node-store-measure.test.ts`: the tests of `NodeStore.measure` and of
+  `keepMeasured`.
 - `tests/edges.test.ts`, `tests/geometry.test.ts`, `tests/viewport.test.ts`,
   `tests/handles.test.ts`, `tests/resizer.test.ts`, `tests/changes.test.ts` and
   `tests/panzoom.test.ts`: tests of the ported edge paths, bounds, viewport math, handles,

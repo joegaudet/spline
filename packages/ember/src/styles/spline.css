@@ -1,0 +1,109 @@
+/* The base styles of Spline. Each value that a theme changes is a custom property. */
+.spline {
+  --spline-node-color: #1a192b;
+  --spline-node-background: #fff;
+  --spline-node-border: #1a192b;
+  --spline-edge-stroke: #b1b1b7;
+  --spline-handle-color: #1a192b;
+  --spline-handle-border: #fff;
+
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  direction: ltr;
+}
+
+.spline-pane {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* The pan and the zoom. Its box is the box of the pane, moved and scaled. */
+.spline-viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.spline-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.spline-edge-path {
+  fill: none;
+  stroke: var(--spline-edge-stroke);
+  stroke-width: 1;
+}
+
+.spline-nodes {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.spline-node {
+  position: absolute;
+  box-sizing: border-box;
+  transform-origin: 0 0;
+  pointer-events: all;
+  user-select: none;
+  cursor: default;
+}
+
+.spline-node-default,
+.spline-node-input,
+.spline-node-output {
+  width: 150px;
+  padding: 10px;
+  border: 1px solid var(--spline-node-border);
+  border-radius: 3px;
+  background: var(--spline-node-background);
+  color: var(--spline-node-color);
+  font-size: 12px;
+  text-align: center;
+}
+
+.spline-handle {
+  position: absolute;
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--spline-handle-border);
+  border-radius: 100%;
+  background: var(--spline-handle-color);
+  pointer-events: none;
+}
+
+.spline-handle-top {
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.spline-handle-right {
+  top: 50%;
+  right: 0;
+  transform: translate(50%, -50%);
+}
+
+.spline-handle-bottom {
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%);
+}
+
+.spline-handle-left {
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+}

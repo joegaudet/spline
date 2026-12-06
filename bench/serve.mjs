@@ -2,6 +2,9 @@
 // A static server for the bench pages, because a module script does not load from file://.
 //
 //   node bench/serve.mjs [dir] [port]    serves bench/react-flow/dist at http://127.0.0.1:4180/
+//
+// A path with no file and no extension gets the index.html of `dir`: it is a route of an app
+// with a router, as the bench page of test-app (/bench).
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { dirname, extname, join, normalize, resolve } from 'node:path'
@@ -26,6 +29,7 @@ export function serve(dir, port = 0) {
     let file = normalize(join(root, path))
     if (!file.startsWith(root)) return response.writeHead(403).end()
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
+    if (!existsSync(file) && extname(file) === '') file = join(root, 'index.html')
     if (!existsSync(file)) return response.writeHead(404).end()
     response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' })
     createReadStream(file).pipe(response)

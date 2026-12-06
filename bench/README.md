@@ -17,13 +17,20 @@ after a garbage collection.
 ## Run it
 
 ```bash
+pnpm build && pnpm --filter test-app build         # build Spline and the test app
 pnpm bench:build                                   # build the React Flow page
-node bench/serve.mjs bench/react-flow/dist 4180 &  # serve it
-pnpm bench --url <the Spline page> --compare http://127.0.0.1:4180/
+node bench/serve.mjs test-app/dist 4181 &          # serve the Spline page at /bench
+node bench/serve.mjs bench/react-flow/dist 4180 &  # serve the React Flow page
+pnpm bench --url http://127.0.0.1:4181/bench --compare http://127.0.0.1:4180/
 ```
 
-The Spline page comes with WI-4, in `test-app`. Until then, `--url http://127.0.0.1:4180/`
-measures React Flow alone.
+The Spline page is the `/bench` route of `test-app` (`test-app/app/bench/`). A path of an app
+route has no file, so `serve.mjs` gives it `index.html`. The page removes the CSS rules that are
+not for Spline: the test app loads the Joinery CSS for its stories, and the React Flow page has
+only the CSS of React Flow.
+
+The Spline page has the scenarios that the flow can run. In WI-4 the flow is read-only, so it
+has only the mount scenarios: pan and zoom come with WI-5, the drag with WI-8.
 
 ## The scenarios
 
