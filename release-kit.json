@@ -5,5 +5,5 @@
     "packages": "packages/*",
     "legalFiles": ["LICENSE", "NOTICE"]
   },
-  "pages": false
+  "pages": true
 }
