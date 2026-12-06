@@ -24,6 +24,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./elk-worker": {
+      "types": "./dist/elk-worker.d.ts",
+      "default": "./dist/elk-worker.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -41,7 +45,33 @@
   "dependencies": {
     "@spline-ts/core": "workspace:*"
   },
+  "peerDependencies": {
+    "d3-dag": "^2.0.0",
+    "d3-force": "^3.0.0",
+    "d3-hierarchy": "^3.1.2",
+    "elkjs": "^0.11.1 || ^0.12.0"
+  },
+  "peerDependenciesMeta": {
+    "d3-dag": {
+      "optional": true
+    },
+    "d3-force": {
+      "optional": true
+    },
+    "d3-hierarchy": {
+      "optional": true
+    },
+    "elkjs": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@types/d3-force": "^3.0.10",
+    "@types/d3-hierarchy": "^3.1.7",
+    "d3-dag": "^2.0.0",
+    "d3-force": "^3.0.1",
+    "d3-hierarchy": "^3.1.2",
+    "elkjs": "0.11.1",
     "tsup": "^8.5.1"
   },
   "publishConfig": {
