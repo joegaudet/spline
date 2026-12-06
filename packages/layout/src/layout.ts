@@ -1,13 +1,14 @@
-import { ENGINES } from './engines'
+import { resolveEngine } from './registry'
 import type { LayoutEdge, LayoutNode, LayoutOptions, LayoutResult } from './types'
 
 /**
- * Computes new positions for the nodes. The engine loads on the first call, and the call throws
- * `MissingPeerError` when its optional peer is not installed. ELK runs in a module worker in the
- * browser.
+ * Computes new positions for the nodes with the engine of the options: an engine object of a
+ * subpath (`import { elk } from '@spline-ts/layout/elk'`), or the name of a registered engine.
+ * This entry imports no engine, so a bundler adds only the engines that the app imports.
  *
  * @example
- * const { positions, edges } = await layout(nodes, edges, { engine: 'elk', direction: 'RIGHT' })
+ * import { elk } from '@spline-ts/layout/elk'
+ * const { positions, edges } = await layout(nodes, edges, { engine: elk, direction: 'RIGHT' })
  */
 export async function layout(
   nodes: readonly LayoutNode[],
@@ -15,7 +16,5 @@ export async function layout(
   options: LayoutOptions,
 ): Promise<LayoutResult> {
   options.signal?.throwIfAborted()
-  const run = Object.hasOwn(ENGINES, options.engine) ? ENGINES[options.engine] : undefined
-  if (!run) throw new Error(`@spline-ts/layout: unknown layout engine "${options.engine}"`)
-  return run(nodes, edges, options)
+  return resolveEngine(options.engine).layout(nodes, edges, options)
 }

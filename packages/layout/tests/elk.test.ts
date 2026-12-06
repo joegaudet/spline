@@ -1,6 +1,7 @@
 // ELK: the worker protocol, the routes of the edges and the sub-flows.
 import { describe, expect, it } from 'vitest'
 import { layout, nodeSize } from '@spline-ts/layout'
+import { elk } from '@spline-ts/layout/elk'
 import { createElkClient, type ElkWorkerLike } from '../src/elk-protocol'
 import { chain, diamond, overlaps } from './graphs'
 
@@ -79,7 +80,7 @@ describe('the ELK worker protocol', () => {
 describe('layout() with elk', () => {
   it('gives the route of each edge, from the border of the source to the target', async () => {
     const { nodes, edges } = chain()
-    const result = await layout(nodes, edges, { engine: 'elk', worker: false })
+    const result = await layout(nodes, edges, { engine: elk, worker: false })
     const route = result.edges.get('a-b')
     expect(route?.length).toBeGreaterThanOrEqual(2)
     const a = result.positions.get('a')!
@@ -99,7 +100,7 @@ describe('layout() with elk', () => {
       { id: 'a-b', source: 'a', target: 'b' },
       { id: 'b-c', source: 'b', target: 'c' },
     ]
-    const result = await layout(nodes, edges, { engine: 'elk' })
+    const result = await layout(nodes, edges, { engine: elk })
     const size = result.sizes.get('group')
     expect(size).toBeDefined()
     for (const id of ['a', 'b']) {
@@ -121,7 +122,7 @@ describe('layout() with elk', () => {
   it('uses the ELK options of the app over its own', async () => {
     const { nodes, edges } = diamond()
     const result = await layout(nodes, edges, {
-      engine: 'elk',
+      engine: elk,
       elkOptions: { 'elk.direction': 'RIGHT' },
     })
     expect(result.positions.get('b')!.x).toBeGreaterThan(result.positions.get('a')!.x)
@@ -135,7 +136,7 @@ describe('layout() with elk', () => {
       return fakeElkWorker()
     }
     const { layoutElk } = await import('../src/engines/elk')
-    const result = await layoutElk(nodes, edges, { engine: 'elk' }, undefined, worker)
+    const result = await layoutElk(nodes, edges, { engine: elk }, undefined, worker)
     expect(result.positions.size).toBe(3)
     expect(made).toBe(1)
   })

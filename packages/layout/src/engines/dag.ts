@@ -1,28 +1,20 @@
 // The d3-dag adapter (MIT): a Sugiyama layout of the top nodes.
-import type * as D3Dag from 'd3-dag'
+import * as d3 from 'd3-dag'
 import type { GraphNode } from 'd3-dag'
 import type { XYPosition } from '@spline-ts/core'
 import { acyclic, emptyResult, frameSize, fromCenters, orient, resolve, topLevel } from '../graph'
-import { loadPeer, type Peer } from '../peer'
+import { syncEngine } from './sync'
 import type { LayoutEdge, LayoutNode, LayoutOptions, LayoutResult } from '../types'
-
-type DagModule = typeof D3Dag
-
-const PACKAGE = 'd3-dag'
-const importDag = (): Promise<DagModule> => import('d3-dag')
 
 /** Above this count of nodes, the layout uses the fast operators, not the simplex ones. */
 export const FAST_DAG_SIZE = 100
 
 /** Lays out the top nodes with the Sugiyama layout of d3-dag. Each edge gets its points. */
-export async function layoutDag(
+export function layoutDag(
   nodes: readonly LayoutNode[],
   edges: readonly LayoutEdge[],
   options: LayoutOptions,
-  peer?: Peer<DagModule>,
-): Promise<LayoutResult> {
-  options.signal?.throwIfAborted()
-  const d3 = await loadPeer(PACKAGE, peer?.importer ?? importDag, peer?.key)
+): LayoutResult {
   options.signal?.throwIfAborted()
   const flat = topLevel(nodes, edges)
   if (flat.nodes.length === 0) return emptyResult()
@@ -61,3 +53,6 @@ export async function layoutDag(
   }
   return fromCenters(flat.nodes, centers, routes)
 }
+
+/** The d3-dag engine (MIT). */
+export const dag = syncEngine('dag', layoutDag)

@@ -1,7 +1,21 @@
 import type { EdgeBase, NodeBase, XYPosition } from '@spline-ts/core'
 
-/** The layout engines. Each one is an optional peer dependency. */
-export type LayoutEngine = 'elk' | 'dag' | 'tree' | 'force'
+/** The names of the engines of the package. Each one has a subpath and an optional peer. */
+export type LayoutEngineName = 'elk' | 'dag' | 'tree' | 'force'
+
+/**
+ * A layout engine. Each subpath exports one (`import { dag } from '@spline-ts/layout/dag'`).
+ * An app can write its own engine, and give it a name with `registerEngine()`.
+ */
+export interface LayoutEngine {
+  /** The name of the engine, as in `registerEngine()`. */
+  readonly name: string
+  layout(
+    nodes: readonly LayoutNode[],
+    edges: readonly LayoutEdge[],
+    options: LayoutOptions,
+  ): Promise<LayoutResult>
+}
 
 /** The direction of the layers: from the sources to the targets. */
 export type LayoutDirection = 'RIGHT' | 'LEFT' | 'DOWN' | 'UP'
@@ -23,7 +37,11 @@ export interface LayoutSpacing {
 }
 
 export interface LayoutOptions {
-  engine: LayoutEngine
+  /**
+   * The engine object of a subpath, or the name of a registered engine. The import of a
+   * subpath registers its engine (`import '@spline-ts/layout/dag'`, then `engine: 'dag'`).
+   */
+  engine: LayoutEngine | string
   /** The direction of the edges. Default: `'DOWN'`. */
   direction?: LayoutDirection
   spacing?: LayoutSpacing

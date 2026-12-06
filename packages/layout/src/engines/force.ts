@@ -1,6 +1,6 @@
 // The d3-force adapter (ISC): a force layout of the top nodes, with a fixed count of ticks and a
 // seeded random source, so the same input gives the same result.
-import type * as D3Force from 'd3-force'
+import * as d3 from 'd3-force'
 import type { SimulationLinkDatum, SimulationNodeDatum } from 'd3-force'
 import type { XYPosition } from '@spline-ts/core'
 import {
@@ -13,13 +13,8 @@ import {
   resolve,
   topLevel,
 } from '../graph'
-import { loadPeer, type Peer } from '../peer'
+import { syncEngine } from './sync'
 import type { LayoutEdge, LayoutNode, LayoutOptions, LayoutResult } from '../types'
-
-type ForceModule = typeof D3Force
-
-const PACKAGE = 'd3-force'
-const importForce = (): Promise<ForceModule> => import('d3-force')
 
 /** The count of ticks of the simulation. */
 export const FORCE_TICKS = 300
@@ -64,14 +59,11 @@ function separate(bodies: Body[], gap: number): void {
 }
 
 /** Lays out the top nodes with d3-force. A force pulls each node to its layer. */
-export async function layoutForce(
+export function layoutForce(
   nodes: readonly LayoutNode[],
   edges: readonly LayoutEdge[],
   options: LayoutOptions,
-  peer?: Peer<ForceModule>,
-): Promise<LayoutResult> {
-  options.signal?.throwIfAborted()
-  const d3 = await loadPeer(PACKAGE, peer?.importer ?? importForce, peer?.key)
+): LayoutResult {
   options.signal?.throwIfAborted()
   const flat = topLevel(nodes, edges)
   if (flat.nodes.length === 0) return emptyResult()
@@ -112,3 +104,6 @@ export async function layoutForce(
   for (const body of bodies) centers.set(body.id, orient(body.x!, body.y!, direction))
   return fromCenters(flat.nodes, centers)
 }
+
+/** The d3-force engine (ISC): 300 ticks with a seeded random source. */
+export const force = syncEngine('force', layoutForce)
