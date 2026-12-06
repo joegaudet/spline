@@ -3,6 +3,7 @@ import { htmlSafe, type SafeString } from '@ember/template'
 import type Owner from '@ember/owner'
 import { buildWaiter } from '@ember/test-waiters'
 import { modifier } from 'ember-modifier'
+import type { WithBoundArgs } from '@glint/template'
 import {
   PanOnScrollMode,
   XYPanZoom,
@@ -14,6 +15,7 @@ import {
   type NodeBase,
   type NodeChange,
   type NodeOrigin,
+  type Padding,
   type PanZoomInstance,
   type Rect,
   type Viewport,
@@ -23,6 +25,9 @@ import '../styles/spline.css'
 import EdgeLayer from './edge-layer.gts'
 import NodeLayer from './node-layer.gts'
 import FlowOverlays from './flow-overlays.gts'
+import Background from './background.gts'
+import Controls from './controls.gts'
+import MiniMap from './minimap.gts'
 import { FlowState, type FlowStateOptions } from '../flow-state.ts'
 import { DEFAULT_TEXTS, FlowEditor, type FlowTexts } from '../flow-editor.ts'
 import { PaneController, type PaneControllerHost } from '../pane-controller.ts'
@@ -32,8 +37,11 @@ const paneWaiter = buildWaiter('@spline-ts/ember:pane-size')
 
 /** The options of `fitView`. */
 export interface FitViewOptions {
-  /** The space around the nodes: a part of the pane (0.1) or pixels ('20px'). Default 0.1. */
-  padding?: number
+  /**
+   * The space around the nodes. A number is pixels (as in the port of @xyflow/system 1.0.1),
+   * `'20px'` is pixels, and `'5%'` is a part of the pane on each side. Default `'5%'`.
+   */
+  padding?: Padding
   /** The time of the move in milliseconds. 0 (the default) moves at once. */
   duration?: number
   /** Only these nodes. */
@@ -42,13 +50,17 @@ export interface FitViewOptions {
   maxZoom?: number
 }
 
-/** The instance API of a flow. `Flow` yields it. */
-export interface FlowApi<
+/** The instance API of a flow: the state and the methods. The parts of Flow take it as `@flow`. */
+export interface FlowInstance<
   NodeType extends NodeBase = NodeBase,
   EdgeType extends EdgeBase = EdgeBase,
 > {
   /** The state of the flow, for the parts of Flow (Background, Controls, MiniMap). */
   readonly state: FlowState<NodeType, EdgeType>
+  /** The smallest zoom (`@minZoom`). */
+  readonly minZoom: number
+  /** The largest zoom (`@maxZoom`). */
+  readonly maxZoom: number
   fitView(options?: FitViewOptions): Promise<void>
   zoomIn(options?: { duration?: number }): Promise<void>
   zoomOut(options?: { duration?: number }): Promise<void>
@@ -93,6 +105,19 @@ export interface FlowApi<
   /** An id from `base` that no node and no edge has. */
   uniqueId(base: string): string
 }
+
+/** The parts of Flow, with the flow bound: `<flow.Background />`. */
+export interface FlowParts<NodeType extends NodeBase = NodeBase> {
+  Background: WithBoundArgs<typeof Background, 'flow'>
+  Controls: WithBoundArgs<typeof Controls, 'flow'>
+  MiniMap: WithBoundArgs<typeof MiniMap<NodeType>, 'flow'>
+}
+
+/** What `Flow` yields: the instance API and the parts. */
+export type FlowApi<
+  NodeType extends NodeBase = NodeBase,
+  EdgeType extends EdgeBase = EdgeBase,
+> = FlowInstance<NodeType, EdgeType> & FlowParts<NodeType>
 
 export interface FlowSignature<NodeType extends NodeBase, EdgeType extends EdgeBase> {
   Element: HTMLDivElement
@@ -186,7 +211,8 @@ export default class Flow<
   /** The state of the flow. The node and edge layers read it. */
   readonly state: FlowState<NodeType, EdgeType>
   /** The instance API. */
-  readonly api: FlowApi<NodeType, EdgeType>
+  readonly api: FlowInstance<NodeType, EdgeType>
+  #yielded: FlowApi<NodeType, EdgeType> | null = null
 
   #nodes: readonly NodeType[] | undefined
   #edges: readonly EdgeType[] | undefined
@@ -381,14 +407,15 @@ export default class Flow<
       get state() {
         return flow.state
       },
+      // The lock of Controls turns off the three.
       get nodesDraggable() {
-        return !flow.state.locked && (flow.args.nodesDraggable ?? true)
+        return (flow.args.nodesDraggable ?? true) && !flow.state.locked
       },
       get nodesConnectable() {
-        return !flow.state.locked && (flow.args.nodesConnectable ?? true)
+        return (flow.args.nodesConnectable ?? true) && !flow.state.locked
       },
       get elementsSelectable() {
-        return !flow.state.locked && (flow.args.elementsSelectable ?? true)
+        return (flow.args.elementsSelectable ?? true) && !flow.state.locked
       },
       get snapGrid() {
         return flow.args.snapToGrid ? (flow.args.snapGrid ?? [15, 15]) : null
@@ -437,7 +464,21 @@ export default class Flow<
     }
   }
 
-  #makeApi(): FlowApi<NodeType, EdgeType> {
+  /**
+   * The object that Flow yields: the instance API, with the parts bound to it. The template
+   * curries the parts; the first call puts them on the API object, so the yield is always the
+   * same object.
+   */
+  withParts = (
+    Background: FlowParts<NodeType>['Background'],
+    Controls: FlowParts<NodeType>['Controls'],
+    MiniMap: FlowParts<NodeType>['MiniMap'],
+  ): FlowApi<NodeType, EdgeType> => {
+    this.#yielded ??= Object.assign(this.api, { Background, Controls, MiniMap })
+    return this.#yielded
+  }
+
+  #makeApi(): FlowInstance<NodeType, EdgeType> {
     const state = this.state
     const flow = this as Flow<NodeType, EdgeType>
     const move = async (viewport: Viewport, duration = 0) => {
@@ -456,6 +497,12 @@ export default class Flow<
     }
     return {
       state,
+      get minZoom() {
+        return flow.minZoom
+      },
+      get maxZoom() {
+        return flow.maxZoom
+      },
       fitView: async (options = {}) => {
         const pane = state.paneSize
         if (!pane) return
@@ -482,7 +529,7 @@ export default class Flow<
           pane.height,
           options.minZoom ?? flow.minZoom,
           options.maxZoom ?? flow.maxZoom,
-          options.padding ?? 0.1,
+          options.padding ?? '5%',
         )
         await move(viewport, options.duration)
       },
@@ -604,7 +651,13 @@ export default class Flow<
         aria-live='polite'
         data-test-spline-live
       >{{this.state.liveMessage}}</div>
-      {{yield this.api}}
+      {{yield
+        (this.withParts
+          (component Background flow=this.api)
+          (component Controls flow=this.api)
+          (component MiniMap flow=this.api)
+        )
+      }}
     </div>
   </template>
 }

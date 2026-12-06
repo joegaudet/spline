@@ -1,10 +1,25 @@
 /**
- * @spline-ts/ember: the Spline components. WI-4: Flow, with static nodes and SVG edges.
+ * @spline-ts/ember: the Spline components. Flow, with static nodes and SVG edges, and its parts:
+ * Background, Controls and MiniMap.
  */
 export { FlowState } from './flow-state.ts'
 export type { FlowStateOptions } from './flow-state.ts'
 export { default as Flow } from './components/flow.gts'
-export type { FitViewOptions, FlowApi, FlowSignature } from './components/flow.gts'
+export type {
+  FitViewOptions,
+  FlowApi,
+  FlowInstance,
+  FlowParts,
+  FlowSignature,
+} from './components/flow.gts'
+export { default as Background } from './components/background.gts'
+export type { BackgroundSignature, BackgroundVariant } from './components/background.gts'
+export { default as Controls } from './components/controls.gts'
+export type { ControlsSignature, PanelPosition } from './components/controls.gts'
+export { default as MiniMap } from './components/minimap.gts'
+export type { MiniMapNodeColor, MiniMapSignature } from './components/minimap.gts'
+export { minimapView } from './minimap-view.ts'
+export type { MinimapView } from './minimap-view.ts'
 export { default as Handle } from './components/handle.gts'
 export { default as NodeResizer } from './components/node-resizer.gts'
 export type { NodeResizerSignature } from './components/node-resizer.gts'

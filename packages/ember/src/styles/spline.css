@@ -481,3 +481,195 @@
   border-radius: 8px;
   background: var(--spline-node-background);
 }
+
+/* --- The parts of Flow (WI-17) ------------------------------------------------------------- */
+
+/* The tokens of the parts. The controls take the tokens of Joinery (`--background`, `--border`,
+   `--muted`, `--ring`, `--radius`) when the page has them, and else these values. */
+.spline {
+  --spline-background-pattern: #91919a;
+  --spline-panel-background: var(--background, #fff);
+  --spline-panel-color: var(--foreground, #1a192b);
+  --spline-panel-border: var(--border, #e4e4e7);
+  --spline-panel-hover: var(--muted, #f4f4f5);
+  --spline-panel-ring: var(--ring, #a1a1aa);
+  --spline-panel-radius: var(--radius, 0.625rem);
+  --spline-panel-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  --spline-minimap-background: var(--background, #fff);
+  --spline-minimap-node: #e2e2e2;
+  --spline-minimap-node-stroke: transparent;
+  --spline-minimap-mask: rgb(240 240 240 / 60%);
+  --spline-minimap-mask-stroke: transparent;
+}
+
+:where(.dark) .spline,
+.spline.dark {
+  --spline-background-pattern: #52525b;
+  --spline-panel-background: var(--background, #18181b);
+  --spline-panel-color: var(--foreground, #f4f4f5);
+  --spline-panel-border: var(--border, #3f3f46);
+  --spline-panel-hover: var(--muted, #27272a);
+  --spline-panel-ring: var(--ring, #71717a);
+  --spline-panel-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+  --spline-minimap-background: var(--background, #141418);
+  --spline-minimap-node: #3f3f46;
+  --spline-minimap-mask: rgb(11 11 16 / 60%);
+}
+
+/* The background is under the pane, and has no listener. */
+.spline-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.spline-background-mark {
+  fill: var(--spline-background-pattern);
+  stroke: var(--spline-background-pattern);
+}
+
+.spline-background-dots .spline-background-mark {
+  stroke: none;
+}
+
+.spline-background-lines .spline-background-mark,
+.spline-background-cross .spline-background-mark {
+  fill: none;
+}
+
+/* A panel in a corner of the flow, over the pane. */
+.spline-panel {
+  position: absolute;
+  z-index: 5;
+  margin: 15px;
+}
+
+.spline-panel-top-left {
+  top: 0;
+  left: 0;
+}
+
+.spline-panel-top-right {
+  top: 0;
+  right: 0;
+}
+
+.spline-panel-bottom-left {
+  bottom: 0;
+  left: 0;
+}
+
+.spline-panel-bottom-right {
+  bottom: 0;
+  right: 0;
+}
+
+/* The controls: a vertical group of outline icon buttons, as the button group of Joinery. */
+.spline-controls {
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--spline-panel-shadow);
+  border-radius: var(--spline-panel-radius);
+}
+
+.spline-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--spline-panel-border);
+  background: var(--spline-panel-background);
+  color: var(--spline-panel-color);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.spline-control:not(:first-child) {
+  border-top: 0;
+}
+
+.spline-control:first-child {
+  border-top-left-radius: var(--spline-panel-radius);
+  border-top-right-radius: var(--spline-panel-radius);
+}
+
+.spline-control:last-child {
+  border-bottom-left-radius: var(--spline-panel-radius);
+  border-bottom-right-radius: var(--spline-panel-radius);
+}
+
+.spline-control:hover:not(:disabled) {
+  background: var(--spline-panel-hover);
+}
+
+.spline-control:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--spline-panel-ring) 50%, transparent);
+}
+
+.spline-control:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.spline-control svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.spline-control[aria-pressed='true'] {
+  background: var(--spline-panel-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spline-control {
+    transition: none;
+  }
+}
+
+/* The minimap. A finger on it pans the flow, not the page. */
+.spline-minimap {
+  overflow: hidden;
+  border: 1px solid var(--spline-panel-border);
+  border-radius: var(--spline-panel-radius);
+  background: var(--spline-minimap-background);
+  box-shadow: var(--spline-panel-shadow);
+}
+
+.spline-minimap-svg {
+  display: block;
+  touch-action: none;
+}
+
+.spline-minimap-svg.pannable {
+  cursor: grab;
+}
+
+.spline-minimap-node {
+  fill: var(--spline-minimap-node);
+  stroke: var(--spline-minimap-node-stroke);
+}
+
+.spline-minimap-mask {
+  fill: var(--spline-minimap-mask);
+  stroke: var(--spline-minimap-mask-stroke);
+}

@@ -231,12 +231,6 @@ export class PaneController<NodeType extends NodeBase, EdgeType extends EdgeBase
   // --- Gestures ----------------------------------------------------------------------------
 
   #pointerDown(event: PointerEvent): void {
-    console.log(
-      'DBG down',
-      event.pointerType,
-      (event.target as Element).className,
-      this.#gesture?.kind,
-    )
     const kind = kindOf(event)
     if (kind === 'mouse' && event.button !== 0) return
     this.#down.add(event.pointerId)

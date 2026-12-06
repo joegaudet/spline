@@ -42,7 +42,12 @@ class Playground extends Component {
         @helperLines={{true}}
         @fitView={{true}}
         @ariaLabel="Playground flow"
-      />
+        as |flow|
+      >
+        <flow.Background @variant="dots" />
+        <flow.Controls />
+        <flow.MiniMap @pannable={{true}} @zoomable={{true}} />
+      </Flow>
     </main>
   </template>
 }
