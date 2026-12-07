@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
+import { Button, Textarea } from '@ember-joinery/ember'
 import { Flow, type Edge, type FlowApi, type Node } from '@spline-ts/ember'
 import { updateEdges, updateNodes, type EdgeChange, type NodeChange } from '@spline-ts/core'
 
@@ -49,8 +50,8 @@ export default class SaveLoad extends Component {
   }
   // #endregion
 
-  edit = (event: Event) => {
-    this.json = (event.target as HTMLTextAreaElement).value
+  edit = (value: string) => {
+    this.json = value
   }
 
   <template>
@@ -65,14 +66,24 @@ export default class SaveLoad extends Component {
         as |flow|
       >
         <div class='spline-panel spline-panel-top-right example-toolbar'>
-          <button type='button' {{on 'click' (fn this.save flow)}}>Save</button>
-          <button type='button' {{on 'click' (fn this.load flow)}}>Load</button>
+          <Button
+            @variant='outline'
+            @size='sm'
+            type='button'
+            {{on 'click' (fn this.save flow)}}
+          >Save</Button>
+          <Button
+            @variant='outline'
+            @size='sm'
+            type='button'
+            {{on 'click' (fn this.load flow)}}
+          >Load</Button>
         </div>
       </Flow>
     </div>
     <label class='example-json'>
       <span>Saved JSON (edit it, then click Load)</span>
-      <textarea rows='6' value={{this.json}} {{on 'input' this.edit}}></textarea>
+      <Textarea rows='6' @value={{this.json}} @onValueChange={{this.edit}} />
     </label>
     {{#if this.error}}<p class='example-log'>{{this.error}}</p>{{/if}}
   </template>

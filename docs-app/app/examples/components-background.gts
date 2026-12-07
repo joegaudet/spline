@@ -1,7 +1,7 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
+import { Toggle } from '@ember-joinery/ember'
 import { Flow, type BackgroundVariant, type Node } from '@spline-ts/ember'
 
 const nodes: Node[] = [{ id: 'a', position: { x: 60, y: 60 }, data: { label: 'Drag the pane' } }]
@@ -14,16 +14,17 @@ export default class BackgroundExample extends Component {
     this.variant = variant
   }
 
-  isPicked = (variant: BackgroundVariant) => (variant === this.variant ? 'true' : 'false')
+  isPicked = (variant: BackgroundVariant) => variant === this.variant
 
   <template>
     <div class='example-toolbar' role='group' aria-label='Variant'>
       {{#each VARIANTS as |variant|}}
-        <button
-          type='button'
-          aria-pressed={{this.isPicked variant}}
-          {{on 'click' (fn this.pick variant)}}
-        >{{variant}}</button>
+        <Toggle
+          @variant='outline'
+          @size='sm'
+          @pressed={{this.isPicked variant}}
+          @onPressedChange={{fn this.pick variant}}
+        >{{variant}}</Toggle>
       {{/each}}
     </div>
     <div class='example-flow'>

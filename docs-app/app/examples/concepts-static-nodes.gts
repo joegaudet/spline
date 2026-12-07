@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
 import type { TOC } from '@ember/component/template-only'
+import { Button } from '@ember-joinery/ember'
 import { Flow, Handle, NodeToolbar, type Node, type NodeProps } from '@spline-ts/ember'
 import { updateNodes, type NodeChange } from '@spline-ts/core'
 
@@ -16,7 +17,12 @@ const StepNodeComponent: TOC<{ Args: NodeProps<StepNode> }> = <template>
   <span style={{LABEL}}>{{@data.label}} ({{@data.runs}})</span>
   {{#if @engaged}}
     <NodeToolbar @label='Actions of {{@data.label}}'>
-      <button type='button' {{on 'click' (fn @data.run @id)}}>Run</button>
+      <Button
+        @variant='outline'
+        @size='sm'
+        type='button'
+        {{on 'click' (fn @data.run @id)}}
+      >Run</Button>
     </NodeToolbar>
   {{/if}}
   <Handle @type='source' @position='right' />

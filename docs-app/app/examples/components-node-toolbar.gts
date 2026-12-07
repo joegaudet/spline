@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
 import type { TOC } from '@ember/component/template-only'
+import { Button } from '@ember-joinery/ember'
 import { Flow, Handle, NodeToolbar, type Node, type NodeProps } from '@spline-ts/ember'
 import { updateNodes, type NodeChange } from '@spline-ts/core'
 
@@ -20,8 +21,18 @@ const ReviewNodeComponent: TOC<{ Args: NodeProps<ReviewNode> }> = <template>
   <div style={{LABEL}}>{{@data.label}}: {{@data.status}}</div>
   {{#if @engaged}}
     <NodeToolbar @position='top' @label='Review {{@data.label}}'>
-      <button type='button' {{on 'click' (fn @data.setStatus @id 'approved')}}>Approve</button>
-      <button type='button' {{on 'click' (fn @data.setStatus @id 'rejected')}}>Reject</button>
+      <Button
+        @variant='outline'
+        @size='sm'
+        type='button'
+        {{on 'click' (fn @data.setStatus @id 'approved')}}
+      >Approve</Button>
+      <Button
+        @variant='outline'
+        @size='sm'
+        type='button'
+        {{on 'click' (fn @data.setStatus @id 'rejected')}}
+      >Reject</Button>
     </NodeToolbar>
   {{/if}}
   <Handle @type='source' @position='right' />

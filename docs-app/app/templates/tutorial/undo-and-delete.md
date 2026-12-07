@@ -20,9 +20,9 @@ remove = (flow: FlowApi<StepNode>) => flow.deleteSelection()
 ```gts
 <Flow @nodes={{this.nodes}} @edges={{this.edges}} as |flow|>
   <div class='spline-panel spline-panel-top-right'>
-    <button type='button' disabled={{if flow.canUndo false true}} {{on 'click' (fn this.undo flow)}}>Undo</button>
-    <button type='button' disabled={{if flow.canRedo false true}} {{on 'click' (fn this.redo flow)}}>Redo</button>
-    <button type='button' {{on 'click' (fn this.remove flow)}}>Delete</button>
+    <Button @variant='outline' @size='sm' type='button' disabled={{if flow.canUndo false true}} {{on 'click' (fn this.undo flow)}}>Undo</Button>
+    <Button @variant='outline' @size='sm' type='button' disabled={{if flow.canRedo false true}} {{on 'click' (fn this.redo flow)}}>Redo</Button>
+    <Button @variant='outline' @size='sm' type='button' {{on 'click' (fn this.remove flow)}}>Delete</Button>
   </div>
 </Flow>
 ```

@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
+import { Button } from '@ember-joinery/ember'
 import { Flow, type FlowApi, type Node } from '@spline-ts/ember'
 import type { Viewport } from '@spline-ts/core'
 
@@ -45,9 +46,20 @@ export default class ViewportExample extends Component {
         as |flow|
       >
         <div class='spline-panel spline-panel-top-right example-toolbar'>
-          <button type='button' {{on 'click' (fn this.zoomIn flow)}}>Zoom in</button>
-          <button type='button' {{on 'click' (fn this.fit flow)}}>Fit view</button>
-          <button type='button' {{on 'click' (fn this.centerOnC flow)}}>Center on C</button>
+          <Button
+            @variant='outline'
+            @size='sm'
+            type='button'
+            {{on 'click' (fn this.zoomIn flow)}}
+          >Zoom in</Button>
+          <Button @variant='outline' @size='sm' type='button' {{on 'click' (fn this.fit flow)}}>Fit
+            view</Button>
+          <Button
+            @variant='outline'
+            @size='sm'
+            type='button'
+            {{on 'click' (fn this.centerOnC flow)}}
+          >Center on C</Button>
         </div>
       </Flow>
     </div>

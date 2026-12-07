@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
+import { Button } from '@ember-joinery/ember'
 import { Flow, Palette, type Edge, type FlowApi, type PaletteItem } from '@spline-ts/ember'
 import { addEdge, updateEdges, updateNodes } from '@spline-ts/core'
 import type { Connection, EdgeChange, NodeChange, XYPosition } from '@spline-ts/core'
@@ -73,21 +74,27 @@ export default class TutorialUndoDelete extends Component {
       >
         <Palette @flow={{flow}} @items={{items}} @createNode={{createNode}} @label='Steps' />
         <div class='spline-panel spline-panel-top-right example-toolbar'>
-          <button
+          <Button
+            @variant='outline'
+            @size='sm'
             type='button'
             disabled={{if flow.canUndo false true}}
             {{on 'click' (fn this.undo flow)}}
-          >Undo</button>
-          <button
+          >Undo</Button>
+          <Button
+            @variant='outline'
+            @size='sm'
             type='button'
             disabled={{if flow.canRedo false true}}
             {{on 'click' (fn this.redo flow)}}
-          >Redo</button>
-          <button
+          >Redo</Button>
+          <Button
+            @variant='outline'
+            @size='sm'
             type='button'
             disabled={{this.nothingSelected}}
             {{on 'click' (fn this.remove flow)}}
-          >Delete</button>
+          >Delete</Button>
         </div>
       </Flow>
     </div>
