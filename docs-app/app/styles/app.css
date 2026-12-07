@@ -32,6 +32,38 @@
   }
 }
 
+/* The Joinery controls of the examples take the guide colours, so they follow the light and dark scheme. */
+:root {
+  --background: var(--g-bg);
+  --foreground: var(--g-fg);
+  --primary: var(--g-accent);
+  --primary-foreground: var(--g-bg);
+  --secondary: var(--g-surface);
+  --secondary-foreground: var(--g-fg);
+  --muted: var(--g-surface);
+  --muted-foreground: var(--g-muted);
+  --accent: var(--g-accent-soft);
+  --accent-foreground: var(--g-fg);
+  --border: var(--g-border);
+  --input: var(--g-border);
+  --ring: var(--g-accent);
+}
+
+/* A flow canvas stays white in both schemes, so the controls on it keep the light colours. */
+.example-flow:not(.dark) {
+  --background: #ffffff;
+  --foreground: #172026;
+  --secondary: #f4f7f8;
+  --secondary-foreground: #172026;
+  --muted: #f4f7f8;
+  --muted-foreground: #51606a;
+  --accent: rgb(190 24 93 / 0.1);
+  --accent-foreground: #172026;
+  --border: #dfe6ea;
+  --input: #dfe6ea;
+  --ring: #be185d;
+}
+
 /* The tests audit the light colours (tests/helpers). */
 :root.light {
   color-scheme: light;
@@ -526,26 +558,6 @@ html {
   gap: 0.5rem;
 }
 
-.example-toolbar button {
-  padding: 0.35rem 0.75rem;
-  border: 1px solid var(--g-border);
-  border-radius: 8px;
-  background: var(--g-bg);
-  color: var(--g-fg);
-  font: 600 0.85rem var(--g-font);
-  cursor: pointer;
-}
-
-.example-toolbar button:disabled {
-  color: var(--g-muted);
-  cursor: not-allowed;
-}
-
-.example-toolbar button:focus-visible {
-  outline: 2px solid var(--g-accent);
-  outline-offset: 1px;
-}
-
 .example-live output,
 .example-live .example-log {
   display: block;
@@ -683,10 +695,5 @@ html {
 }
 
 .example-json textarea {
-  padding: 0.5rem;
-  border: 1px solid var(--g-border);
-  border-radius: 8px;
-  background: var(--g-bg);
-  color: var(--g-fg);
   font: 0.8rem/1.5 var(--g-mono);
 }

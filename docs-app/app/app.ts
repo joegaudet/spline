@@ -5,6 +5,7 @@ import loadInitializers from 'ember-load-initializers'
 import config from 'docs-app/config/environment'
 // The palette is a Joinery component: it needs the Joinery tokens and styles.
 import '@ember-joinery/ember/tokens.css'
+import '@ember-joinery/ember/themes/zinc.css'
 import '@ember-joinery/ember/joinery.css'
 import './styles/app.css'
 import './styles/workbench-footer.css'

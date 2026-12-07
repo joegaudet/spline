@@ -6,7 +6,7 @@ import { waitForPromise } from '@ember/test-waiters'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
-import { Button } from '@ember-joinery/ember'
+import { Button, Textarea } from '@ember-joinery/ember'
 import { Flow, type Edge, type FlowApi, type Node } from '@spline-ts/ember'
 import { updateNodes, type NodeChange } from '@spline-ts/core'
 import './pipeline.css'
@@ -54,8 +54,8 @@ export default class PipelineDemo extends Component<PipelineSignature> {
     this.#flow = flow
   }
 
-  edit = (event: Event) => {
-    this.text = (event.target as HTMLTextAreaElement).value
+  edit = (value: string) => {
+    this.text = value
   }
 
   setDirection = (direction: 'RIGHT' | 'DOWN') => {
@@ -116,7 +116,12 @@ export default class PipelineDemo extends Component<PipelineSignature> {
     <div class="pl-demo" data-test-demo="pipeline">
       <form class="pl-editor" aria-label="Mermaid source" {{on "submit" this.submit}}>
         <label for="pl-text">Mermaid</label>
-        <textarea id="pl-text" spellcheck="false" {{on "input" this.edit}}>{{this.text}}</textarea>
+        <Textarea
+          id="pl-text"
+          spellcheck="false"
+          @value={{this.text}}
+          @onValueChange={{this.edit}}
+        />
         {{#if this.error}}
           <p class="pl-error" role="alert" data-test-pl-error>{{this.error}}</p>
         {{/if}}
