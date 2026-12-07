@@ -1,10 +1,10 @@
-// The config of the model proxy: till.yml, through src/till.gen.ts, with the env var names that
+// The config of the model proxy: till.yml, through src/till.gen.js, with the env var names that
 // Vercel sets. No network. It is in test/till/ because the root `pnpm test` runs
 // test/*.test.js with no install of this folder, and this test needs @till-ts/node.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { load } from '@till-ts/node'
-import { manifest } from '../../src/till.gen.ts'
+import { manifest } from '../../src/till.gen.js'
 
 test('reads the env vars, with the defaults of the model and the rate limit', async () => {
   const env = await load(manifest, { mode: 'env', source: { ANTHROPIC_API_KEY: 'key' } })

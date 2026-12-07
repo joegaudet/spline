@@ -16,10 +16,11 @@ host installs it. The root `pnpm install` does not install them, and `pnpm gate`
 their tests (see "Tests").
 
 Each server reads its config with [Till](https://joegaudet.com/till/). `till.yml` in each folder
-names the keys, and `till gen` writes `src/till.gen.ts` from it. At start, `load()` of
+names the keys, and `till gen` writes the manifest from it (`sync/src/till.gen.ts`,
+`model-proxy/src/till.gen.js`). At start, `load()` of
 `@till-ts/node` reads the env vars of the tables below, which the host sets. It stops the start
 if a necessary key is missing or a value has the wrong type. After a change to `till.yml`, run
-`npx @till-ts/cli gen` in the folder and commit `src/till.gen.ts`.
+`npx @till-ts/cli gen` in the folder and commit the manifest.
 
 ## The sync server (`sync/`)
 

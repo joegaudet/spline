@@ -1,4 +1,5 @@
-# The config of the model proxy. `till gen` writes src/till.gen.ts from this file.
+# The config of the model proxy. `till gen` writes src/till.gen.js from this file. It is a JS
+# file, so the Vercel function imports a file that is on disk, as it does for src/proxy.js.
 # The host (Vercel) sets the values as env vars with these names.
 version: 1
 
@@ -31,4 +32,4 @@ keys:
     description: The requests a minute from one address.
 
 gen:
-  ts: src/till.gen.ts
+  ts: src/till.gen.js
