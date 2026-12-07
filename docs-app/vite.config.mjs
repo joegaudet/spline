@@ -10,7 +10,7 @@ import { kolay } from 'kolay/vite'
 RegExp.escape ??= text => text.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&')
 
 export default defineConfig({
-  // The guide is served from joegaudet.com/spline/guide/.
+  // The guide is served from ember-workbench.dev/spline/guide/.
   base: process.env.SPLINE_GUIDE ? '/spline/guide/' : '/',
   plugins: [
     classicEmberSupport(),

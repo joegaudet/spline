@@ -9,7 +9,7 @@
     "url": "git+https://github.com/joegaudet/spline.git",
     "directory": "packages/test-support"
   },
-  "homepage": "https://joegaudet.com/spline/",
+  "homepage": "https://ember-workbench.dev/spline/",
   "bugs": "https://github.com/joegaudet/spline/issues",
   "keywords": [
     "testing",
