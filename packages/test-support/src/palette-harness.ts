@@ -13,6 +13,11 @@ export class PaletteHarness extends SplineHarness {
   @ByTestId('spline-palette-item') private accessor items!: Query
   @ByTestId('spline-palette-label') private accessor itemLabels!: Query
 
+  /** The accessible name of the list. */
+  async label(): Promise<string | null> {
+    return this.self.attribute('aria-label')
+  }
+
   /** The label of each item, in order. */
   async labels(): Promise<string[]> {
     return this.itemLabels.map(async label => (await label.text()).trim())

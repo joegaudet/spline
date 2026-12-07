@@ -1,6 +1,8 @@
 import Component from '@glimmer/component'
 import { modifier } from 'ember-modifier'
 import type { NodeBase, XYPosition } from '@spline-ts/core'
+import { t } from '../i18n.ts'
+import { messages } from '../messages.ts'
 import type { FlowApi } from './flow.gts'
 
 /** An item of the palette: the type and the data of the node that it adds. */
@@ -141,7 +143,7 @@ export default class Palette<NodeType extends NodeBase> extends Component<
     <div
       class='spline-palette spline-nopan'
       role='list'
-      aria-label={{if @label @label 'Nodes'}}
+      aria-label={{if @label @label (t messages.paletteLabel)}}
       data-test-spline-palette
       {{this.listen}}
       ...attributes

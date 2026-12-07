@@ -2,6 +2,8 @@
 // GmbH) @ 13.0.3: zoom in, zoom out, fit the view, and lock the flow.
 import Component from '@glimmer/component'
 import { on } from '@ember/modifier'
+import { t } from '../i18n.ts'
+import { messages } from '../messages.ts'
 import type { FitViewOptions, FlowInstance } from './flow.gts'
 
 export type PanelPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
@@ -130,7 +132,7 @@ export default class Controls extends Component<ControlsSignature> {
     <div
       class='spline-panel spline-panel-{{this.position}} spline-controls spline-nopan nowheel'
       role='group'
-      aria-label={{if @ariaLabel @ariaLabel 'Flow controls'}}
+      aria-label={{if @ariaLabel @ariaLabel (t messages.controlsLabel)}}
       data-position={{this.position}}
       data-test-spline-controls
       {{on 'click' this.onClick}}
@@ -141,8 +143,8 @@ export default class Controls extends Component<ControlsSignature> {
         <button
           type='button'
           class='spline-control'
-          aria-label='Zoom in'
-          title='Zoom in'
+          aria-label={{t messages.controlsZoomIn}}
+          title={{t messages.controlsZoomIn}}
           disabled={{this.atMaxZoom}}
           data-spline-control='zoom-in'
           data-test-spline-controls-zoom-in
@@ -154,8 +156,8 @@ export default class Controls extends Component<ControlsSignature> {
         <button
           type='button'
           class='spline-control'
-          aria-label='Zoom out'
-          title='Zoom out'
+          aria-label={{t messages.controlsZoomOut}}
+          title={{t messages.controlsZoomOut}}
           disabled={{this.atMinZoom}}
           data-spline-control='zoom-out'
           data-test-spline-controls-zoom-out
@@ -169,8 +171,8 @@ export default class Controls extends Component<ControlsSignature> {
         <button
           type='button'
           class='spline-control'
-          aria-label='Fit view'
-          title='Fit view'
+          aria-label={{t messages.controlsFitView}}
+          title={{t messages.controlsFitView}}
           data-spline-control='fit-view'
           data-test-spline-controls-fit-view
         >
@@ -183,9 +185,9 @@ export default class Controls extends Component<ControlsSignature> {
         <button
           type='button'
           class='spline-control'
-          aria-label='Lock'
+          aria-label={{t messages.controlsLock}}
           aria-pressed={{this.lockedText}}
-          title='Lock'
+          title={{t messages.controlsLock}}
           data-spline-control='lock'
           data-test-spline-controls-lock
         >

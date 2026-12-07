@@ -31,7 +31,9 @@ import Background from './background.gts'
 import Controls from './controls.gts'
 import MiniMap from './minimap.gts'
 import { FlowState, type FlowStateOptions } from '../flow-state.ts'
-import { DEFAULT_TEXTS, FlowEditor, type FlowTexts } from '../flow-editor.ts'
+import { FlowEditor, textsWith, type FlowTexts } from '../flow-editor.ts'
+import { t, translate } from '../i18n.ts'
+import { messages } from '../messages.ts'
 import { PaneController, type PaneControllerHost } from '../pane-controller.ts'
 import type { Edge, EdgeTypes, Node, NodeTypes } from '../types.ts'
 
@@ -393,6 +395,14 @@ export default class Flow<
     })
   }
 
+  /** The texts of the live region: `@texts`, then the translator, then English. */
+  get #texts(): FlowTexts {
+    return {
+      ...textsWith((message, values) => translate(this, message, values)),
+      ...this.args.texts,
+    }
+  }
+
   #makeEditor(): FlowEditor<NodeType, EdgeType> {
     const flow = this as Flow<NodeType, EdgeType>
     return new FlowEditor<NodeType, EdgeType>({
@@ -406,7 +416,10 @@ export default class Flow<
         return flow.#edges ?? []
       },
       get texts() {
-        return { ...DEFAULT_TEXTS, ...flow.args.texts }
+        return flow.#texts
+      },
+      get groupLabel() {
+        return translate(flow, messages.groupDefaultLabel)
       },
       get editable() {
         return !flow.state.locked && (flow.args.nodesDraggable ?? true)
@@ -572,7 +585,7 @@ export default class Flow<
         else flow.args.onAction?.(action, nodeId, event)
       },
       announce: (kind, ids) => {
-        const texts = { ...DEFAULT_TEXTS, ...flow.args.texts }
+        const texts = flow.#texts
         const [first, second] = ids
         if (kind === 'connected' && first && second)
           flow.state.announce(texts.connected(flow.editor.label(first), flow.editor.label(second)))
@@ -761,8 +774,8 @@ export default class Flow<
       <div
         class='spline-pane'
         role='application'
-        aria-roledescription='flow'
-        aria-label={{if @ariaLabel @ariaLabel 'Flow'}}
+        aria-roledescription={{t messages.flowRole}}
+        aria-label={{if @ariaLabel @ariaLabel (t messages.flowLabel)}}
         tabindex={{if this.state.hasNodes '-1' '0'}}
         data-test-spline-pane
         {{this.observePane}}

@@ -1,4 +1,7 @@
 import type { TOC } from '@ember/component/template-only'
+import { hash } from '@ember/helper'
+import { t } from '../../i18n.ts'
+import { messages } from '../../messages.ts'
 import Handle from '../handle.gts'
 import { labelOf } from './label.ts'
 import type { NodeProps } from '../../types.ts'
@@ -14,7 +17,10 @@ const GroupNode: TOC<{ Args: NodeProps }> = <template>
       class='spline-group-toggle nodrag'
       data-spline-action='toggle-collapse'
       aria-expanded={{if @data.collapsed 'false' 'true'}}
-      aria-label='{{if @data.collapsed "Expand" "Collapse"}} {{labelOf @data}}'
+      aria-label={{t
+        (if @data.collapsed messages.groupExpand messages.groupCollapse)
+        (hash label=(labelOf @data))
+      }}
       data-test-spline-collapse
     >{{if @data.collapsed '+' '−'}}</button><span>{{labelOf @data}}</span></div><Handle
     @type='source'
