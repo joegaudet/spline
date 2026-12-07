@@ -6,6 +6,7 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { modifier } from 'ember-modifier'
 import type { TOC } from '@ember/component/template-only'
+import { Button } from '@ember-joinery/ember'
 import { Flow, Handle, NodeToolbar, type Edge, type Node, type NodeProps } from '@spline-ts/ember'
 import { addEdge, updateNodes, type Connection, type NodeChange } from '@spline-ts/core'
 import { ListenerCount } from './probe.ts'
@@ -20,8 +21,8 @@ const ItemNode: TOC<{ Args: NodeProps<Item> }> = <template>
   <span class="ln-label">{{@data.label}}</span>
   {{#if @engaged}}
     <NodeToolbar @label="Actions of {{@data.label}}">
-      <button type="button" class="ln-button" {{on "click" noop}}>Edit</button>
-      <button type="button" class="ln-button" {{on "click" noop}}>Copy</button>
+      <Button @variant="outline" @size="xs" type="button" {{on "click" noop}}>Edit</Button>
+      <Button @variant="outline" @size="xs" type="button" {{on "click" noop}}>Copy</Button>
     </NodeToolbar>
   {{/if}}
   <Handle @type="source" @position="right" />
