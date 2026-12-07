@@ -180,6 +180,11 @@
   tab-size: 2;
 }
 
+/* The browser gives <code> its own monospace font: take the font of the <pre>. */
+.demo-code code {
+  font: inherit;
+}
+
 .demo-code .tok-key {
   color: var(--tok-key);
 }
@@ -251,6 +256,11 @@
   background: #d97706;
 }
 
+/* The bar of the demo page touches the edges of the window. */
+body:has(.demo-bar) {
+  margin: 0;
+}
+
 /* The bar of the demo page: the bar of each Workbench site (BRAND.md sections 2 and 13). It is
    dark in both themes, 56px high. */
 .demo-bar {
@@ -261,6 +271,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  box-sizing: border-box;
   min-height: 56px;
   padding: 0 16px;
   background: #0b0b14;
