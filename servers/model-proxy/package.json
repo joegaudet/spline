@@ -6,11 +6,13 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node --test 'test/*.test.js'",
+    "test": "node --test 'test/**/*.test.js'",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.17.0"
+    "@anthropic-ai/sdk": "1.17.0",
+    "@till-ts/core": "0.1.0",
+    "@till-ts/node": "0.1.0"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

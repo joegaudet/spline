@@ -1,5 +1,6 @@
 // @ts-check
-// The entry of the sync server: `node src/main.js`. It reads the environment:
+// The entry of the sync server: `node src/main.js`. Till reads the config (till.yml) from the
+// env vars that the host sets, and stops the start if a key is missing or bad:
 //
 // - PORT: the port. Default 8080.
 // - SPLINE_ALLOWED_ORIGINS: the origins of the pages that can connect, separated by commas, as
@@ -7,10 +8,13 @@
 // - SPLINE_MAX_DOCS: the flow documents that the server keeps in memory. Default 500.
 import console from 'node:console'
 import process from 'node:process'
+import { load } from '@till-ts/node'
 import { startSyncServer } from './server.js'
+import { manifest } from './till.gen.ts'
 
-const allowedOrigins = (process.env.SPLINE_ALLOWED_ORIGINS ?? '')
-  .split(',')
+const env = await load(manifest, { mode: 'env' })
+
+const allowedOrigins = env.SPLINE_ALLOWED_ORIGINS.split(',')
   .map(origin => origin.trim())
   .filter(Boolean)
 if (allowedOrigins.length === 0) {
@@ -19,9 +23,9 @@ if (allowedOrigins.length === 0) {
 }
 
 const server = await startSyncServer({
-  port: Number(process.env.PORT) || 8080,
+  port: env.PORT,
   allowedOrigins,
-  maxDocs: Number(process.env.SPLINE_MAX_DOCS) || 500,
+  maxDocs: env.SPLINE_MAX_DOCS,
 })
 console.log(`sync: listening on port ${server.port}, origins ${allowedOrigins.join(', ')}`)
 

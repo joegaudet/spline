@@ -15,6 +15,13 @@ The two folders are not in the pnpm workspace. Each folder has its own `package.
 host installs it. The root `pnpm install` does not install them, and `pnpm gate` does not run
 their tests (see "Tests").
 
+Each server reads its config with [Till](https://joegaudet.com/till/). `till.yml` in each folder
+names the keys, and `till gen` writes the manifest from it (`sync/src/till.gen.ts`,
+`model-proxy/src/till.gen.js`). At start, `load()` of
+`@till-ts/node` reads the env vars of the tables below, which the host sets. It stops the start
+if a necessary key is missing or a value has the wrong type. After a change to `till.yml`, run
+`npx @till-ts/cli gen` in the folder and commit the manifest.
+
 ## The sync server (`sync/`)
 
 A Node server that runs `@dovetail-ts/server` with the WebSocket transport. Each flow has one
@@ -134,6 +141,12 @@ model client, so it needs no install:
 
 ```bash
 node --test 'servers/model-proxy/test/*.test.js'
+```
+
+The test of the config of the proxy (`test/till/`) needs the packages of the folder:
+
+```bash
+cd servers/model-proxy && npm install && npm test
 ```
 
 The test of the sync server starts the server on a free port, and syncs a change between two
