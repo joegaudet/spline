@@ -20,10 +20,10 @@ Install `@spline-ts/ember` and `@spline-ts/core`. Add the other packages when yo
 - `@spline-ts/charts`: Sankey, treemap, sunburst, chord and Gantt. A v2 add-on.
 - `@spline-ts/test-support`: a harness for each component, for `@harnessed-ts/should`.
 
-Site: https://joegaudet.com/spline/
-Guide: https://joegaudet.com/spline/guide/
-Stories: https://joegaudet.com/spline/stories/
-Live demos: https://joegaudet.com/spline/demo/
+Site: https://ember-workbench.dev/spline/
+Guide: https://ember-workbench.dev/spline/guide/
+Stories: https://ember-workbench.dev/spline/stories/
+Live demos: https://ember-workbench.dev/spline/demo/
 Source: https://github.com/joegaudet/spline
 npm: https://www.npmjs.com/org/spline-ts
 
