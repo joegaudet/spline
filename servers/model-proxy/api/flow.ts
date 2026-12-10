@@ -1,17 +1,21 @@
 // POST /api/flow: the model proxy of the Spline AI flow demo (WI-22, ADR-0003), as one
 // streaming Vercel function. src/proxy.js has the logic and its tests; this file connects the
-// Anthropic API to it. Read servers/README.md for the environment variables.
+// Anthropic API to it. Till reads the config (till.yml) from the env vars that Vercel sets.
+// Read servers/README.md for the environment variables.
 import Anthropic from '@anthropic-ai/sdk'
+import { load } from '@till-ts/node'
 import { createFlowHandler, parseOrigins } from '../src/proxy.js'
 import { SYSTEM_PROMPT } from '../src/prompt.js'
+import { manifest } from '../src/till.gen.js'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
-const model = process.env.SPLINE_MODEL || 'claude-sonnet-5-5'
+const env = await load(manifest, { mode: 'env' })
+const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY })
+const model = env.SPLINE_MODEL
 
 const handler = createFlowHandler({
-  allowedOrigins: parseOrigins(process.env.SPLINE_ALLOWED_ORIGINS),
+  allowedOrigins: parseOrigins(env.SPLINE_ALLOWED_ORIGINS),
   rateLimit: {
-    limit: Number(process.env.SPLINE_RATE_LIMIT) || 10,
+    limit: env.SPLINE_RATE_LIMIT,
     windowMs: 60_000,
   },
   model: {
