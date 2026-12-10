@@ -36,3 +36,4 @@ export {
 } from './chart-harness'
 export type { PointerOptions } from './chart-harness'
 export { DemoHarness, DemoPaneHarness } from './demo-harness'
+export { HeadingAnchorHarness } from './heading-anchor-harness'
