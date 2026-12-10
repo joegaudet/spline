@@ -1,0 +1,35 @@
+# The config of the model proxy. `till gen` writes src/till.gen.js from this file. It is a JS
+# file, so the Vercel function imports a file that is on disk, as it does for src/proxy.js.
+# The host (Vercel) sets the values as env vars with these names.
+version: 1
+
+environments:
+  development: { local: true }
+  production: {}
+
+keys:
+  # shortcut: optional, because no store holds the key yet and Vercel sets it. Put it in a
+  # store, add the references, and remove `optional` to get the start check.
+  ANTHROPIC_API_KEY:
+    kind: secret
+    optional: true
+    description: The key of the Claude API. The Anthropic client refuses a missing key.
+
+  SPLINE_MODEL:
+    kind: server
+    default: claude-sonnet-5-5
+    description: The model.
+
+  SPLINE_ALLOWED_ORIGINS:
+    kind: server
+    optional: true
+    description: The origins that can call, separated by commas.
+
+  SPLINE_RATE_LIMIT:
+    kind: server
+    type: int
+    default: 10
+    description: The requests a minute from one address.
+
+gen:
+  ts: src/till.gen.js
