@@ -1,6 +1,7 @@
 // A person of the org chart: initials, name, title, and a button that shows or hides the people
 // under them. The button has no listener: Flow calls @onAction with its `data-spline-action`.
 import type { TOC } from '@ember/component/template-only'
+import { Button } from '@ember-joinery/ember'
 import { Handle, type NodeProps } from '@spline-ts/ember'
 import type { Person } from './people.ts'
 
@@ -23,7 +24,9 @@ const PersonNode: TOC<{ Args: NodeProps<Person> }> = <template>
       <span class="oc-title">{{@data.title}}</span>
     </span>
     {{#if @data.reports}}
-      <button
+      <Button
+        @variant="outline"
+        @size="xs"
         type="button"
         class="oc-toggle nodrag"
         data-spline-action="toggle-reports"
@@ -33,7 +36,7 @@ const PersonNode: TOC<{ Args: NodeProps<Person> }> = <template>
           'Show'
           'Hide'
         }} the {{@data.reports}} reports of {{@data.label}}"
-      >{{if @data.collapsed "+" "−"}}{{@data.reports}}</button>
+      >{{if @data.collapsed "+" "−"}}{{@data.reports}}</Button>
     {{/if}}
   </div>
   <Handle

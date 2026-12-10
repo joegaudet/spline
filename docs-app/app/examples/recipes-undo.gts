@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
+import { Button } from '@ember-joinery/ember'
 import { Flow, type FlowApi, type Node } from '@spline-ts/ember'
 import { updateNodes, type NodeChange } from '@spline-ts/core'
 
@@ -44,18 +45,32 @@ export default class UndoRecipe extends Component {
         as |flow|
       >
         <div class='spline-panel spline-panel-top-left example-toolbar'>
-          <button type='button' {{on 'click' (fn this.shout flow)}}>Upper case</button>
-          <button type='button' {{on 'click' (fn this.rename flow)}}>Rename B</button>
-          <button
+          <Button
+            @variant='outline'
+            @size='sm'
+            type='button'
+            {{on 'click' (fn this.shout flow)}}
+          >Upper case</Button>
+          <Button
+            @variant='outline'
+            @size='sm'
+            type='button'
+            {{on 'click' (fn this.rename flow)}}
+          >Rename B</Button>
+          <Button
+            @variant='outline'
+            @size='sm'
             type='button'
             disabled={{if flow.canUndo false true}}
             {{on 'click' (fn this.undo flow)}}
-          >Undo</button>
-          <button
+          >Undo</Button>
+          <Button
+            @variant='outline'
+            @size='sm'
             type='button'
             disabled={{if flow.canRedo false true}}
             {{on 'click' (fn this.redo flow)}}
-          >Redo</button>
+          >Redo</Button>
         </div>
       </Flow>
     </div>

@@ -37,7 +37,7 @@ centerOnC = (flow: FlowApi) => flow.setCenter(975, 420, { zoom: 1 })
 
 ```gts
 <Flow @nodes={{nodes}} @edges={{edges}} as |flow|>
-  <button type='button' {{on 'click' (fn this.zoomIn flow)}}>Zoom in</button>
+  <Button @variant='outline' @size='sm' type='button' {{on 'click' (fn this.zoomIn flow)}}>Zoom in</Button>
 </Flow>
 ```
 
