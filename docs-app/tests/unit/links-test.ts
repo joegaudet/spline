@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { routablePath } from 'docs-app/links'
 
 const ROOT = '/spline/guide/'
-const HERE = 'https://joegaudet.com/spline/guide/getting-started/introduction.md'
+const HERE = 'https://ember-workbench.dev/spline/guide/getting-started/introduction.md'
 
 module('Unit | routablePath', function () {
   test('a link inside the guide becomes an app-relative path', function (assert) {

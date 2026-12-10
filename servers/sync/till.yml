@@ -1,0 +1,29 @@
+# The config of the sync server. `till gen` writes src/till.gen.ts from this file.
+# The host (Fly.io, fly.toml) sets the values as env vars with these names.
+version: 1
+
+environments:
+  development: { local: true }
+  production: {}
+
+keys:
+  PORT:
+    kind: server
+    type: int
+    default: 8080
+    description: The port.
+
+  SPLINE_ALLOWED_ORIGINS:
+    kind: server
+    description: The origins of the pages that can connect, separated by commas.
+    development: http://localhost:4200
+    production: https://joegaudet.com
+
+  SPLINE_MAX_DOCS:
+    kind: server
+    type: int
+    default: 500
+    description: The flow documents that the server keeps in memory.
+
+gen:
+  ts: src/till.gen.ts

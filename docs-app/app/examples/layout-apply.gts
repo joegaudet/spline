@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
 import { waitForPromise } from '@ember/test-waiters'
+import { Button } from '@ember-joinery/ember'
 import { Flow, type Edge, type FlowApi, type Node } from '@spline-ts/ember'
 import { updateNodes, type NodeChange, type XYPosition } from '@spline-ts/core'
 
@@ -51,12 +52,19 @@ export default class LayoutApply extends Component {
         as |flow|
       >
         <div class='spline-panel spline-panel-top-right example-toolbar'>
-          <button type='button' {{on 'click' (fn arrange flow)}}>Arrange in a row</button>
-          <button
+          <Button
+            @variant='outline'
+            @size='sm'
+            type='button'
+            {{on 'click' (fn arrange flow)}}
+          >Arrange in a row</Button>
+          <Button
+            @variant='outline'
+            @size='sm'
             type='button'
             disabled={{if flow.canUndo false true}}
             {{on 'click' (fn this.undo flow)}}
-          >Undo</button>
+          >Undo</Button>
         </div>
       </Flow>
     </div>
