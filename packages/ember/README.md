@@ -3,7 +3,7 @@
 Spline for Ember: Flow, the node and edge layers, Handle, Background, Controls, MiniMap and the
 editor parts.
 
-Part of [Spline](https://joegaudet.com/spline/), an Ember Workbench tool.
+Part of [Spline](https://ember-workbench.dev/spline/), an Ember Workbench tool.
 
 ## Flow
 
@@ -193,7 +193,7 @@ object with a value for each side.
 
 ## The statechart viewer (FR-14, WI-19)
 
-`@spline-ts/ember/switchyard` shows a [Switchyard](https://joegaudet.com/switchyard/) machine as
+`@spline-ts/ember/switchyard` shows a [Switchyard](https://ember-workbench.dev/switchyard/) machine as
 a flow. Each state is a node, and each transition is an edge with its event. The viewer shows the
 active states, and the edge of each transition that the machine takes flashes.
 
