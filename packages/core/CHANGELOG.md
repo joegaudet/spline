@@ -1,5 +1,11 @@
 # @spline-ts/core
 
+## 1.1.0
+
+### Patch Changes
+
+- 6e680f4: The homepage and the docs links are now on https://ember-workbench.dev/.
+
 ## 1.0.0
 
 ### Major Changes
