@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
+import { Button } from '@ember-joinery/ember'
 import { Flow, Palette, type Edge, type FlowApi, type PaletteItem } from '@spline-ts/ember'
 import { addEdge, updateEdges, updateNodes } from '@spline-ts/core'
 import type { Connection, EdgeChange, NodeChange, XYPosition } from '@spline-ts/core'
@@ -85,17 +86,26 @@ export default class TutorialSaveLoad extends Component {
       >
         <Palette @flow={{flow}} @items={{items}} @createNode={{createNode}} @label='Steps' />
         <div class='spline-panel spline-panel-top-right example-toolbar'>
-          <button
+          <Button
+            @variant='outline'
+            @size='sm'
             type='button'
             disabled={{if flow.canUndo false true}}
             {{on 'click' (fn this.undo flow)}}
-          >Undo</button>
-          <button type='button' {{on 'click' (fn this.save flow)}}>Save</button>
-          <button
+          >Undo</Button>
+          <Button
+            @variant='outline'
+            @size='sm'
+            type='button'
+            {{on 'click' (fn this.save flow)}}
+          >Save</Button>
+          <Button
+            @variant='outline'
+            @size='sm'
             type='button'
             disabled={{if this.saved false true}}
             {{on 'click' (fn this.load flow)}}
-          >Load</button>
+          >Load</Button>
         </div>
       </Flow>
     </div>

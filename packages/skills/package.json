@@ -1,0 +1,52 @@
+{
+  "name": "@spline-ts/skills",
+  "version": "1.0.0",
+  "description": "Installs the Spline agent skill into the .claude/ directory of a repo.",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "agent",
+    "skill",
+    "spline"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/spline.git",
+    "directory": "packages/skills"
+  },
+  "homepage": "https://joegaudet.com/spline/",
+  "bugs": "https://github.com/joegaudet/spline/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "spline-skills": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc --build && tsup",
+    "prepack": "node ../../scripts/legal-files.mjs . && tsup"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

@@ -6,6 +6,7 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
 import { modifier } from 'ember-modifier'
+import { Button } from '@ember-joinery/ember'
 import type { ComponentLike } from '@glint/template'
 import type { DemoInfo } from './registry.ts'
 
@@ -98,7 +99,9 @@ export default class DemoFrame extends Component<DemoFrameSignature> {
           <p>{{@demo.summary}}</p>
         </div>
         <div class="demo-tabs" role="tablist" aria-label="{{@demo.title}} views">
-          <button
+          <Button
+            @variant="ghost"
+            @size="sm"
             type="button"
             role="tab"
             id="demo-tab-{{@demo.id}}-demo"
@@ -106,8 +109,10 @@ export default class DemoFrame extends Component<DemoFrameSignature> {
             aria-controls="demo-panel-{{@demo.id}}"
             data-test-demo-tab="demo"
             {{on "click" (fn this.select "demo")}}
-          >Demo</button>
-          <button
+          >Demo</Button>
+          <Button
+            @variant="ghost"
+            @size="sm"
             type="button"
             role="tab"
             id="demo-tab-{{@demo.id}}-code"
@@ -115,7 +120,7 @@ export default class DemoFrame extends Component<DemoFrameSignature> {
             aria-controls="demo-panel-{{@demo.id}}"
             data-test-demo-tab="code"
             {{on "click" (fn this.select "code")}}
-          >Code</button>
+          >Code</Button>
         </div>
       </header>
       <div
@@ -129,11 +134,13 @@ export default class DemoFrame extends Component<DemoFrameSignature> {
             {{#if this.files}}
               <div class="demo-files" role="group" aria-label="Files">
                 {{#each this.files as |file index|}}
-                  <button
+                  <Button
+                    @variant="ghost"
+                    @size="sm"
                     type="button"
                     aria-pressed={{if (this.isFile index) "true" "false"}}
                     {{on "click" (fn this.selectFile index)}}
-                  >{{file.name}}</button>
+                  >{{file.name}}</Button>
                 {{/each}}
               </div>
               <pre tabindex="0" data-test-demo-code><code>{{this.code}}</code></pre>

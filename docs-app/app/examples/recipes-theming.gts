@@ -1,6 +1,6 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
+import { Toggle } from '@ember-joinery/ember'
 import { Flow, type Node } from '@spline-ts/ember'
 
 const nodes: Node[] = [
@@ -13,15 +13,20 @@ const VIEWPORT = { x: 32, y: 40, zoom: 1 }
 export default class Theming extends Component {
   @tracked dark = false
 
-  toggle = () => {
-    this.dark = !this.dark
+  setDark = (dark: boolean) => {
+    this.dark = dark
   }
 
   <template>
     <div class='example-toolbar'>
-      <button type='button' aria-pressed={{if this.dark 'true' 'false'}} {{on 'click' this.toggle}}>
+      <Toggle
+        @variant='outline'
+        @size='sm'
+        @pressed={{this.dark}}
+        @onPressedChange={{this.setDark}}
+      >
         Dark
-      </button>
+      </Toggle>
     </div>
     {{! The .dark class on an element around the flow turns on the dark tokens. }}
     <div
