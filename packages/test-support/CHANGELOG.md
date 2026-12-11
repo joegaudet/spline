@@ -1,5 +1,18 @@
 # @spline-ts/test-support
 
+## 1.1.0
+
+### Minor Changes
+
+- d0c2f56: The built-in strings of `@spline-ts/ember` go through msgid. Each aria-label, title, role description and live-region text is a message in `@spline-ts/ember/messages` (`{ id, message, plural? }`). Register a `translator:main` in the app to translate them: `owner.register('translator:main', translator, { instantiate: false })`. Without a translator, the strings stay in English. An argument (`@ariaLabel`, `@label`, `@texts`) still wins over the translator.
+
+  `FlowHarness.label()`, `NodeHarness.collapseLabel()` and `PaletteHarness.label()` read the new accessible names.
+
+### Patch Changes
+
+- 6e680f4: The homepage and the docs links are now on https://ember-workbench.dev/.
+- 37c9510: Add `HeadingAnchorHarness`. It finds the link that a guide heading has to itself, and reads its `href`.
+
 ## 1.0.0
 
 ### Major Changes
