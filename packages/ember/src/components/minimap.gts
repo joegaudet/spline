@@ -5,6 +5,8 @@ import { htmlSafe, type SafeString } from '@ember/template'
 import { createCache, getValue } from '@glimmer/tracking/primitives/cache'
 import { modifier } from 'ember-modifier'
 import { getBoundsOfRects, type EdgeBase, type NodeBase, type Rect } from '@spline-ts/core'
+import { t } from '../i18n.ts'
+import { messages } from '../messages.ts'
 import { minimapView, type MinimapView } from '../minimap-view.ts'
 import type { FlowInstance } from './flow.gts'
 import type { PanelPosition } from './controls.gts'
@@ -217,7 +219,7 @@ export default class MiniMap<NodeType extends NodeBase = NodeBase> extends Compo
         viewBox={{this.viewBox}}
         class='spline-minimap-svg{{if @pannable " pannable"}}'
         role='img'
-        aria-label={{if @ariaLabel @ariaLabel 'Mini map'}}
+        aria-label={{if @ariaLabel @ariaLabel (t messages.minimapLabel)}}
         data-test-spline-minimap-svg
         {{this.interact}}
       >

@@ -17,7 +17,9 @@ import {
   type Rect,
   type XYPosition,
 } from '@spline-ts/core'
+import { format, type Message } from './message-format.ts'
 import type { FlowState } from './flow-state.ts'
+import { messages } from './messages.ts'
 
 /** The texts of the live region (WI-12), as `ariaLabelConfig` of React Flow. */
 export interface FlowTexts {
@@ -35,19 +37,33 @@ export interface FlowTexts {
 
 const round = (n: number) => Math.round(n * 100) / 100
 
-export const DEFAULT_TEXTS: FlowTexts = {
-  moved: (label, { x, y }) => `${label} moved to ${round(x)}, ${round(y)}.`,
-  moveMany: count => `${count} nodes moved.`,
-  connected: (source, target) => `${source} connected to ${target}.`,
-  deleted: (nodes, edges) =>
-    `${nodes} ${nodes === 1 ? 'node' : 'nodes'} and ${edges} ${edges === 1 ? 'edge' : 'edges'} deleted.`,
-  pasted: nodes => `${nodes} ${nodes === 1 ? 'node' : 'nodes'} pasted.`,
-  resized: (label, width, height) => `${label} resized to ${round(width)} by ${round(height)}.`,
-  undone: () => 'Undone.',
-  redone: () => 'Redone.',
-  grouped: count => `${count} nodes grouped.`,
-  collapsed: (label, collapsed) => `${label} ${collapsed ? 'collapsed' : 'expanded'}.`,
+/** Translates a message: `translate` with the context of a component, or `format` of msgid. */
+export type Translate = (message: Message, values?: Record<string, unknown>) => string
+
+/** The texts of the live region, from `messages` through `tr`. */
+export function textsWith(tr: Translate): FlowTexts {
+  const m = messages
+  return {
+    moved: (label, { x, y }) => tr(m.liveMoved, { label, x: round(x), y: round(y) }),
+    moveMany: count => tr(m.liveMoveMany, { count }),
+    connected: (source, target) => tr(m.liveConnected, { source, target }),
+    deleted: (nodes, edges) =>
+      tr(m.liveDeleted, {
+        nodes: tr(m.liveNodeCount, { count: nodes }),
+        edges: tr(m.liveEdgeCount, { count: edges }),
+      }),
+    pasted: count => tr(m.livePasted, { count }),
+    resized: (label, width, height) =>
+      tr(m.liveResized, { label, width: round(width), height: round(height) }),
+    undone: () => tr(m.liveUndone),
+    redone: () => tr(m.liveRedone),
+    grouped: count => tr(m.liveGrouped, { count }),
+    collapsed: (label, collapsed) => tr(collapsed ? m.liveCollapsed : m.liveExpanded, { label }),
+  }
 }
+
+/** The texts of the live region in English. */
+export const DEFAULT_TEXTS: FlowTexts = textsWith(format)
 
 /** What the editor needs from its Flow. */
 export interface FlowEditorHost<NodeType extends NodeBase, EdgeType extends EdgeBase> {
@@ -56,6 +72,8 @@ export interface FlowEditorHost<NodeType extends NodeBase, EdgeType extends Edge
   readonly nodes: readonly NodeType[]
   readonly edges: readonly EdgeType[]
   readonly texts: FlowTexts
+  /** The label of a new group. */
+  readonly groupLabel: string
   readonly editable: boolean
   readonly gridStep: [number, number]
   emitNodes(changes: NodeChange<NodeType>[]): void
@@ -346,7 +364,7 @@ export class FlowEditor<NodeType extends NodeBase, EdgeType extends EdgeBase> {
     const ids = selected.filter(node => node.parentId === first.parentId).map(node => node.id)
     const id = this.uniqueId('group')
     this.#commit(
-      groupNodes(this.#host.nodes, ids, id, 20, { data: { label: 'Group' } }),
+      groupNodes(this.#host.nodes, ids, id, 20, { data: { label: this.#host.groupLabel } }),
       this.#host.edges,
     )
     this.#state.announce(this.#host.texts.grouped(ids.length))

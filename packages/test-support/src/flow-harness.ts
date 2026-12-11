@@ -252,6 +252,11 @@ export class NodeHarness extends SplineHarness {
     await tap(centerOf(await button.boundingBox()), options)
   }
 
+  /** The accessible name of the collapse button of a group node. */
+  async collapseLabel(): Promise<string | null> {
+    return this.collapseButton.attribute('aria-label')
+  }
+
   /** A click on the collapse button of a group node. */
   async toggleCollapse(): Promise<void> {
     await tap(centerOf(await this.collapseButton.boundingBox()))
@@ -338,6 +343,11 @@ export class FlowHarness extends SplineHarness {
   @ByTestId('spline-connection-line') private accessor connectionLine!: Query
   @ByTestId('spline-helper-lines') private accessor helperLineLayer!: Query
   @ByTestId('spline-selection') private accessor selectionBox!: Query
+
+  /** The accessible name of the pane. */
+  async label(): Promise<string | null> {
+    return this.pane.attribute('aria-label')
+  }
 
   /** How many nodes the node layer shows. */
   async nodeCount(): Promise<number> {

@@ -7,6 +7,8 @@ import type { LayoutEngine } from '@spline-ts/layout'
 import type { InspectionEvent, MachineConfig } from '@switchyard-ts/core'
 import Flow, { type FlowApi } from '../components/flow.gts'
 import type { EdgeTypes, NodeTypes } from '../types.ts'
+import { translate } from '../i18n.ts'
+import { messages } from '../messages.ts'
 import {
   activeStateIds,
   machineGraph,
@@ -161,13 +163,15 @@ export default class StatechartViewer extends Component<StatechartViewerSignatur
   }
 
   get label(): string {
-    return this.args.ariaLabel ?? 'Statechart'
+    return this.args.ariaLabel ?? translate(this, messages.statechartLabel)
   }
 
   /** The text of the live region: the active states. */
   get liveText(): string {
     const configuration = this.configuration
-    return configuration.length ? `Active: ${configuration.join(', ')}` : ''
+    return configuration.length
+      ? translate(this, messages.statechartActive, { states: configuration.join(', ') })
+      : ''
   }
 
   /**
@@ -200,9 +204,9 @@ export default class StatechartViewer extends Component<StatechartViewerSignatur
       if (again) await this.#flow?.fitView({ duration: 200 })
     } catch (error) {
       if (abort.signal.aborted || this.#destroyed) return
-      this.layoutError = `The layout of the statechart failed: ${
-        error instanceof Error ? error.message : String(error)
-      }`
+      this.layoutError = translate(this, messages.statechartLayoutError, {
+        error: error instanceof Error ? error.message : String(error),
+      })
     }
   }
 

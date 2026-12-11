@@ -1,6 +1,8 @@
 import Component from '@glimmer/component'
 import { modifier } from 'ember-modifier'
 import type { NodeBase, NodeChange } from '@spline-ts/core'
+import { translate } from '../i18n.ts'
+import { messages } from '../messages.ts'
 import { nodeView } from './node-view.ts'
 import { NodeMeasurer } from '../node-measurer.ts'
 import type { FlowState } from '../flow-state.ts'
@@ -28,6 +30,11 @@ export interface NodeLayerSignature<NodeType extends NodeBase> {
 export default class NodeLayer<NodeType extends NodeBase> extends Component<
   NodeLayerSignature<NodeType>
 > {
+  /** The role description of each node: one lookup for the layer, not one for each node. */
+  get nodeRole(): string {
+    return translate(this, messages.nodeRole)
+  }
+
   get ids(): readonly string[] {
     return this.args.flow.nodeIds()
   }
@@ -50,7 +57,7 @@ export default class NodeLayer<NodeType extends NodeBase> extends Component<
               style={{view.style}}
               data-id={{id}}
               role='group'
-              aria-roledescription='node'
+              aria-roledescription={{this.nodeRole}}
               aria-label={{view.label}}
               tabindex={{view.status.tabIndex}}
               data-test-spline-node
