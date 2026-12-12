@@ -1,0 +1,48 @@
+{
+  "name": "@spline-ts/cli",
+  "version": "1.1.0",
+  "description": "Copy the components of Spline into your Ember app, and update them: shadcn's `add`, for Ember.",
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/spline.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://ember-workbench.dev/spline/guide/getting-started/copy.md",
+  "bugs": "https://github.com/joegaudet/spline/issues",
+  "keywords": [
+    "ember",
+    "flow",
+    "diagram",
+    "shadcn",
+    "cli"
+  ],
+  "type": "module",
+  "bin": {
+    "spline": "./bin/spline.mjs"
+  },
+  "exports": {
+    ".": "./lib/copy.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "registry",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "node lib/build-registry.mjs",
+    "prepack": "node ../../scripts/legal-files.mjs . && node lib/build-registry.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

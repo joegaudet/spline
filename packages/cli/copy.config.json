@@ -1,0 +1,31 @@
+{
+  "command": "spline",
+  "config": "spline.json",
+  "path": "app/spline",
+  "noun": "component",
+  "sources": [
+    {
+      "package": "packages/ember",
+      "as": "",
+      "include": ["components/**/*.gts"],
+      "exclude": ["components/*-layer.gts", "components/flow-overlays.gts"]
+    },
+    { "package": "packages/charts", "as": "charts", "include": ["components/*.gts"] }
+  ],
+  "notes": [
+    {
+      "unless": "@spline-ts/ember",
+      "items": [
+        "base-edge",
+        "default-node",
+        "group-node",
+        "handle",
+        "input-node",
+        "node-resizer",
+        "node-toolbar",
+        "output-node"
+      ],
+      "text": "A node, an edge, Handle, NodeResizer or NodeToolbar shows in a Flow, and Flow brings the CSS of Spline. Without a copy of Flow, copy it too (npx @spline-ts/cli add flow), or install @spline-ts/ember."
+    }
+  ]
+}

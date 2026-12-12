@@ -33,3 +33,6 @@ bench/results/
 
 # The upstream checkout of `pnpm upstream:diff`.
 .upstream/
+
+# Built by packages/cli/lib/build-registry.mjs (the build and prepack scripts of @spline-ts/cli).
+packages/cli/registry/
