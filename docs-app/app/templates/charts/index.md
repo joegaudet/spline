@@ -13,6 +13,13 @@ Small charts (bar, line, area and pie) are in `@ember-joinery/chart`.
 pnpm add @spline-ts/charts
 ```
 
+Or copy the source of a chart into your app, so that you can change it
+([Copy components](../getting-started/copy.md)):
+
+```sh
+npx @spline-ts/cli add sankey
+```
+
 ## Accessibility
 
 - A relational chart is one `<figure role="img">` with the name of `@label`.

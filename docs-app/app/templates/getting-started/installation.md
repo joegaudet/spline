@@ -10,6 +10,13 @@ pnpm add @spline-ts/core @spline-ts/ember
 `@spline-ts/core` has the change helpers (`updateNodes`, `updateEdges` and `addEdge`) and the
 types. `@spline-ts/ember` has the components.
 
+Or copy the source of a component into your app, so that you can change it
+([Copy components](copy.md)):
+
+```sh
+npx @spline-ts/cli add flow
+```
+
 ## The styles
 
 `Flow` imports its own styles (`spline.css`). You do not import a CSS file. The styles use

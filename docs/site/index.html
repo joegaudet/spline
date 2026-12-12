@@ -242,6 +242,14 @@
               <span class="prompt" aria-hidden="true">$</span
               ><code>pnpm add @spline-ts/ember @spline-ts/core</code>
             </p>
+            <p class="install">
+              <span class="prompt" aria-hidden="true">$</span
+              ><code>npx @spline-ts/cli add flow</code>
+            </p>
+            <p class="demo-caption">
+              Install the packages, or copy the source in and own it.
+              <a href="guide/getting-started/copy.md">Copy components</a>.
+            </p>
           </div>
         </div>
         <div>
@@ -567,6 +575,35 @@
         <p>Spline needs ember-source 6.12 or later. The Ember packages are v2 add-ons.</p>
         <pre data-lang="bash"><code><span class="t">pnpm</span> add @spline-ts/ember @spline-ts/core
 <span class="t">pnpm</span> add -D @spline-ts/test-support</code></pre>
+        <h3>Or copy the source in</h3>
+        <p>
+          To change the markup or the behavior of a component, copy its source into your app with
+          <code>@spline-ts/cli</code>. Its <code>spline</code> command is the
+          <code>add</code> command of shadcn/ui, for Ember, with the same options. A copy keeps the
+          CSS classes and the test selectors of Spline. The CLI installs the npm packages that the
+          copies import, for example the engine, <code>@spline-ts/core</code>. To update a copy, run
+          <code>add</code> again. It shows what changed, and it updates the copies that you did not
+          change. It never overwrites your changes without a question.
+        </p>
+        <div class="pair">
+          <pre data-lang="bash"><code><span class="c"># Copy it in.</span>
+<span class="t">npx</span> @spline-ts/cli add flow
+<span class="c"># Later: see what changed.</span>
+<span class="t">npx</span> @spline-ts/cli add flow --diff
+<span class="c"># Take the new version.</span>
+<span class="t">npx</span> @spline-ts/cli add flow --overwrite</code></pre>
+          <pre
+            data-lang="json"
+          ><code><span class="c">// spline.json: where the copies are, and what the CLI wrote</span>
+{
+  <span class="s">"path"</span>: <span class="s">"app/spline"</span>,
+  <span class="s">"files"</span>: { <span class="s">"components/flow.gts"</span>: <span class="s">"2736308b…"</span> }
+}</code></pre>
+        </div>
+        <p>
+          The guide page <a href="guide/getting-started/copy.md">Copy components</a> has the options
+          and the update steps.
+        </p>
         <p class="label-above">A first flow</p>
         <p>
           <code>Flow</code> does not change your nodes. It sends changes, and
@@ -601,6 +638,38 @@
     &lt;/<span class="k">div</span>&gt;
   &lt;/<span class="k">template</span>&gt;
 }</code></pre>
+        <p>
+          As with shadcn/ui, you can own the code.
+          <code>npx @spline-ts/cli add default-node</code> copies the source of the default node
+          into your app, so that you can change it. It also copies the Handle that the node uses.
+          The copy goes in the same <code>Flow</code>, it still uses the CSS of Spline, and
+          <code>FlowHarness</code> still tests it.
+        </p>
+        <div class="pair">
+          <div>
+            <p class="label-above">Copy it in</p>
+            <pre data-lang="bash"><code>$ <span class="t">npx</span> @spline-ts/cli add default-node
+Created app/spline/components/nodes/default-node.gts
+Created app/spline/components/nodes/label.ts
+Created app/spline/types.ts
+Created app/spline/components/handle.gts</code></pre>
+          </div>
+          <div>
+            <p class="label-above">Your copy, tested by the same harness</p>
+            <pre
+              data-lang="glimmer-ts"
+            ><code><span class="k">import</span> DefaultNode <span class="k">from</span> <span class="s">'my-app/spline/components/nodes/default-node.gts'</span>
+<span class="k">import</span> { FlowHarness } <span class="k">from</span> <span class="s">'@spline-ts/test-support'</span>
+
+<span class="k">const</span> nodeTypes = { default: DefaultNode }
+<span class="k">await</span> render(&lt;<span class="k">template</span>&gt;
+  &lt;<span class="t">Flow</span> @nodes={{nodes}} @nodeTypes={{nodeTypes}} /&gt;
+&lt;/<span class="k">template</span>&gt;)
+
+<span class="k">const</span> flow = <span class="k">new</span> <span class="t">FlowHarness</span>(ember())
+<span class="k">await</span> flow.nodeTexts.should.deep.equal([<span class="s">'Start'</span>, <span class="s">'End'</span>])</code></pre>
+          </div>
+        </div>
         <p>
           Read the <a href="guide/getting-started/introduction.md">introduction</a> and the
           <a href="guide/getting-started/installation.md">installation page</a> of the
