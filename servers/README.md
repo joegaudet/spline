@@ -15,7 +15,7 @@ The two folders are not in the pnpm workspace. Each folder has its own `package.
 host installs it. The root `pnpm install` does not install them, and `pnpm gate` does not run
 their tests (see "Tests").
 
-Each server reads its config with [Till](https://joegaudet.com/till/). `till.yml` in each folder
+Each server reads its config with [Till](https://ember-workbench.dev/till/). `till.yml` in each folder
 names the keys, and `till gen` writes the manifest from it (`sync/src/till.gen.ts`,
 `model-proxy/src/till.gen.js`). At start, `load()` of
 `@till-ts/node` reads the env vars of the tables below, which the host sets. It stops the start
