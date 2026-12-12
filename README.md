@@ -9,15 +9,16 @@ released yet.
 
 ## Packages
 
-| Package                   | Contents                                                              |
-| ------------------------- | --------------------------------------------------------------------- |
-| `@spline-ts/core`         | The engine: the node store, geometry, edge paths and the controllers. |
-| `@spline-ts/ember`        | `Flow`, the node and edge layers, and the parts.                      |
-| `@spline-ts/webgl`        | The WebGL2 layer for large graphs and large-data charts.              |
-| `@spline-ts/layout`       | ELK in a worker, d3-dag, d3-hierarchy and d3-force.                   |
-| `@spline-ts/io`           | Mermaid, DOT, JSON Canvas and ELK JSON in; SVG, PNG and JSON out.     |
-| `@spline-ts/charts`       | Sankey, Treemap, Sunburst, Chord, Gantt, and large-data charts.       |
-| `@spline-ts/test-support` | Harnesses for the components.                                         |
+| Package                   | Contents                                                                                     |
+| ------------------------- | -------------------------------------------------------------------------------------------- |
+| `@spline-ts/core`         | The engine: the node store, geometry, edge paths and the controllers.                        |
+| `@spline-ts/ember`        | `Flow`, the node and edge layers, and the parts.                                             |
+| `@spline-ts/webgl`        | The WebGL2 layer for large graphs and large-data charts.                                     |
+| `@spline-ts/layout`       | ELK in a worker, d3-dag, d3-hierarchy and d3-force.                                          |
+| `@spline-ts/io`           | Mermaid, DOT, JSON Canvas and ELK JSON in; SVG, PNG and JSON out.                            |
+| `@spline-ts/charts`       | Sankey, Treemap, Sunburst, Chord, Gantt, and large-data charts.                              |
+| `@spline-ts/test-support` | Harnesses for the components.                                                                |
+| `@spline-ts/cli`          | A CLI that copies the source of the components into your app: `npx @spline-ts/cli add flow`. |
 
 ## Docs
 

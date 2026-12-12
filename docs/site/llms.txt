@@ -19,6 +19,9 @@ Install `@spline-ts/ember` and `@spline-ts/core`. Add the other packages when yo
 - `@spline-ts/webgl`: the canvas layer for large graphs and large scatters.
 - `@spline-ts/charts`: Sankey, treemap, sunburst, chord and Gantt. A v2 add-on.
 - `@spline-ts/test-support`: a harness for each component, for `@harnessed-ts/should`.
+- `@spline-ts/cli`: the `spline` command. `npx @spline-ts/cli add flow` copies the source of a
+  component into your app, as shadcn/ui does. Guide page:
+  https://ember-workbench.dev/spline/guide/getting-started/copy.md
 
 Site: https://ember-workbench.dev/spline/
 Guide: https://ember-workbench.dev/spline/guide/
