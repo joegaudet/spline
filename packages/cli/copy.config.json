@@ -15,7 +15,17 @@
   "notes": [
     {
       "unless": "@spline-ts/ember",
-      "text": "A copy of a node, an edge, Handle, NodeResizer or NodeToolbar shows in a Flow, and Flow brings the CSS of Spline. Copy Flow too (npx @spline-ts/cli add flow), or install @spline-ts/ember."
+      "items": [
+        "base-edge",
+        "default-node",
+        "group-node",
+        "handle",
+        "input-node",
+        "node-resizer",
+        "node-toolbar",
+        "output-node"
+      ],
+      "text": "A node, an edge, Handle, NodeResizer or NodeToolbar shows in a Flow, and Flow brings the CSS of Spline. Without a copy of Flow, copy it too (npx @spline-ts/cli add flow), or install @spline-ts/ember."
     }
   ]
 }
